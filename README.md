@@ -2,7 +2,7 @@
 
 <h1 align="center">NextStep</h1>
 
-<p align="center">Aprendiendo de manera gratuita, como debe de ser.<br>
+<p align="center">Aprendiendo de manera gratuita, tal como debería ser.<br>
 <em>Learning for free, just as it should be.</em></p>
 
 <p align="center"><a href="https://github.com/Uquenttin/nextstep/releases/latest"><b>Descargar para Windows</b></a></p>
