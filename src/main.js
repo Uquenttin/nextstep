@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const yt = require('./youtube');
+const cuenta = require('./cuenta');
 
 const DATOS = () => path.join(app.getPath('userData'), 'nextstep-datos.json');
 const RAIZ = path.join(__dirname, '..', 'app');
@@ -12,19 +13,29 @@ let ventana = null, puerto = 0;
 const permitidos = new Set(); // vídeos locales que el usuario eligió
 
 if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => { if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.focus(); } });
+// nextstep://auth devuelve el inicio de sesión de Google o GitHub a la app
+if (process.defaultApp && process.argv[1]) app.setAsDefaultProtocolClient(cuenta.ESQUEMA, process.execPath, [path.resolve(process.argv[1])]);
+else app.setAsDefaultProtocolClient(cuenta.ESQUEMA);
+const enlaceAuth = argv => (argv || []).find(a => typeof a === 'string' && a.startsWith(cuenta.ESQUEMA + '://'));
+app.on('second-instance', (e, argv) => {
+  const u = enlaceAuth(argv); if (u) cuenta.volverDeNavegador(u);
+  if (ventana) { if (ventana.isMinimized()) ventana.restore(); ventana.focus(); }
+});
+app.on('open-url', (e, u) => { e.preventDefault(); cuenta.volverDeNavegador(u); });
 
 // Servidor local: la interfaz se sirve desde http://127.0.0.1 para que el reproductor de YouTube funcione
 function servidor() {
   return new Promise(ok => {
     const s = http.createServer((req, res) => {
+      // Solo se responde a la propia app (evita ataques de DNS rebinding desde webs)
+      if (req.headers.host !== `127.0.0.1:${puerto}` || req.method !== 'GET') { res.writeHead(403); return res.end(); }
       const u = new URL(req.url, 'http://127.0.0.1');
       if (u.pathname === '/video') return servirVideo(u.searchParams.get('p'), req, res);
       let ruta = path.normalize(path.join(RAIZ, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
-      if (!ruta.startsWith(RAIZ)) { res.writeHead(403); return res.end(); }
+      if (!ruta.startsWith(RAIZ + path.sep)) { res.writeHead(403); return res.end(); }
       fs.readFile(ruta, (e, b) => {
         if (e) { res.writeHead(404); return res.end(); }
-        res.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+        res.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
         res.end(b);
       });
     });
@@ -64,39 +75,63 @@ async function crearVentana() {
     width: 1280, height: 820, minWidth: 900, minHeight: 600,
     backgroundColor: '#111214', title: 'NextStep', autoHideMenuBar: true, show: false,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false }
   });
   ventana.once('ready-to-show', () => ventana.show());
-  ventana.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  ventana.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  ventana.webContents.on('will-attach-webview', e => e.preventDefault());
   ventana.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(`http://127.0.0.1:${puerto}`)) { e.preventDefault(); shell.openExternal(url); } });
   ventana.loadURL(`http://127.0.0.1:${puerto}/`);
+  const u = enlaceAuth(process.argv); if (u) cuenta.volverDeNavegador(u);
 }
 
 // ---------- IPC ----------
-ipcMain.on('datos:cargar', e => { e.returnValue = leerDatos(); });
-ipcMain.handle('datos:guardar', (e, d) => { escribirDatos(d); return true; });
-ipcMain.handle('yt:info', (e, id) => yt.video(id));
-ipcMain.handle('yt:lista', (e, id) => yt.lista(id));
-ipcMain.handle('externo', (e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle('version', () => app.getVersion());
-ipcMain.handle('mp4:elegir', async () => {
+// Solo la interfaz de NextStep puede llamar al proceso principal (nunca un vídeo o un iframe)
+const deLaApp = e => { try { return !!e.senderFrame && e.senderFrame === ventana.webContents.mainFrame && new URL(e.senderFrame.url).origin === `http://127.0.0.1:${puerto}`; } catch (x) { return false; } };
+const manejar = (canal, fn) => ipcMain.handle(canal, (e, ...a) => { if (!deLaApp(e)) throw new Error('No permitido'); return fn(e, ...a); });
+// Las acciones de cuenta devuelven {ok, datos} o {ok:false, error} con un mensaje en español
+const seguro = fn => async (e, ...a) => { try { return { ok: true, datos: await fn(...a) }; } catch (x) { return { ok: false, error: x instanceof cuenta.ErrorCuenta ? x.message : 'Algo ha fallado. Inténtalo de nuevo.' }; } };
+ipcMain.on('datos:cargar', e => { e.returnValue = deLaApp(e) ? leerDatos() : {}; });
+manejar('datos:guardar', (e, d) => { if (!d || typeof d !== 'object' || Array.isArray(d)) return false; escribirDatos(d); return true; });
+manejar('yt:info', (e, id) => yt.video(String(id)));
+manejar('yt:lista', (e, id) => yt.lista(String(id)));
+manejar('externo', (e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
+manejar('version', () => app.getVersion());
+manejar('cuenta:estado', () => cuenta.estado());
+manejar('cuenta:entrar', seguro(p => cuenta.entrarCon(p)));
+manejar('cuenta:codigo', seguro(c => cuenta.enviarCodigo(c)));
+manejar('cuenta:verificar', seguro((c, k) => cuenta.verificarCodigo(c, k)));
+manejar('cuenta:salir', seguro(() => cuenta.salir()));
+manejar('cuenta:nombre', seguro(n => cuenta.cambiarNombre(n)));
+manejar('comunidad:listar', seguro(() => cuenta.listar()));
+manejar('comunidad:publicar', seguro(c => cuenta.publicar(c)));
+manejar('comunidad:valorar', seguro((id, n) => cuenta.valorar(id, n)));
+manejar('comunidad:miValoracion', seguro(id => cuenta.miValoracion(id)));
+manejar('comunidad:borrar', seguro(id => cuenta.borrar(id)));
+manejar('mp4:elegir', async () => {
   const r = await dialog.showOpenDialog(ventana, { title: 'Elige vídeos', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Vídeos', extensions: ['mp4', 'm4v', 'webm'] }] });
   if (r.canceled) return [];
   return r.filePaths.map(p => { permitidos.add(p); return { ruta: p, nombre: path.basename(p).replace(/\.[^.]+$/, '') }; });
 });
-ipcMain.handle('copia:exportar', async (e, texto) => {
+manejar('copia:exportar', async (e, texto) => {
+  if (typeof texto !== 'string') return false;
   const r = await dialog.showSaveDialog(ventana, { title: 'Guardar copia de seguridad', defaultPath: `NextStep-copia-${new Date().toISOString().slice(0, 10)}.json`, filters: [{ name: 'Copia de NextStep', extensions: ['json'] }] });
   if (r.canceled) return false;
   fs.writeFileSync(r.filePath, texto); return true;
 });
-ipcMain.handle('copia:importar', async () => {
+manejar('copia:importar', async () => {
   const r = await dialog.showOpenDialog(ventana, { title: 'Abrir copia de seguridad', properties: ['openFile'], filters: [{ name: 'Copia de NextStep', extensions: ['json'] }] });
   if (r.canceled) return null;
+  if (fs.statSync(r.filePaths[0]).size > 50e6) return null;
   return fs.readFileSync(r.filePaths[0], 'utf8');
 });
 
 // YouTube necesita un Referer válido para reproducir vídeos insertados
 app.whenReady().then(() => {
+  // Ningún permiso del navegador (cámara, micrófono, ubicación, notificaciones…) salvo la pantalla completa
+  session.defaultSession.setPermissionRequestHandler((wc, permiso, cb) => cb(permiso === 'fullscreen'));
+  session.defaultSession.setPermissionCheckHandler((wc, permiso) => permiso === 'fullscreen');
+  cuenta.iniciar(est => { if (ventana && !ventana.isDestroyed()) ventana.webContents.send('cuenta', est); });
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://www.youtube.com/*', 'https://www.youtube-nocookie.com/*'] }, (d, cb) => {
     d.requestHeaders['Referer'] = `http://127.0.0.1:${puerto}/`;
     cb({ requestHeaders: d.requestHeaders });
@@ -112,5 +147,5 @@ app.whenReady().then(() => {
     } catch (e) {}
   }
 });
-ipcMain.handle('actualizar:reiniciar', () => { try { require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) {} });
+manejar('actualizar:reiniciar', () => { try { require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) {} });
 app.on('window-all-closed', () => app.quit());

@@ -11,5 +11,21 @@ contextBridge.exposeInMainWorld('ns', {
   externo: u => ipcRenderer.invoke('externo', u),
   version: () => ipcRenderer.invoke('version'),
   alActualizar: fn => ipcRenderer.on('actualizacion', (e, x) => fn(x)),
-  reiniciar: () => ipcRenderer.invoke('actualizar:reiniciar')
+  reiniciar: () => ipcRenderer.invoke('actualizar:reiniciar'),
+  cuenta: {
+    estado: () => ipcRenderer.invoke('cuenta:estado'),
+    entrar: p => ipcRenderer.invoke('cuenta:entrar', p),
+    codigo: c => ipcRenderer.invoke('cuenta:codigo', c),
+    verificar: (c, k) => ipcRenderer.invoke('cuenta:verificar', c, k),
+    salir: () => ipcRenderer.invoke('cuenta:salir'),
+    nombre: n => ipcRenderer.invoke('cuenta:nombre', n),
+    alCambiar: fn => ipcRenderer.on('cuenta', (e, x) => fn(x))
+  },
+  comunidad: {
+    listar: () => ipcRenderer.invoke('comunidad:listar'),
+    publicar: c => ipcRenderer.invoke('comunidad:publicar', c),
+    valorar: (id, n) => ipcRenderer.invoke('comunidad:valorar', id, n),
+    miValoracion: id => ipcRenderer.invoke('comunidad:miValoracion', id),
+    borrar: id => ipcRenderer.invoke('comunidad:borrar', id)
+  }
 });
