@@ -192,9 +192,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')return cerrar();if(S
  else if(e.key.toLowerCase()==='n')$('#sig').click();else if(e.key.toLowerCase()==='m'){e.preventDefault();document.querySelector('[data-a=marca]').click()}else if(e.key.toLowerCase()==='f')document.querySelector('[data-a=full]').click()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrar()});
 setInterval(()=>{const h=$('#hora');if(h)h.textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})},10000);
-const URL_CAT='https://raw.githubusercontent.com/Uquenttin/nextstep/main/app/catalogo.json';
+const URL_CAT='https://raw.githubusercontent.com/Uquenttin/nextstep/main/app/';
+// el catálogo se divide en varias partes: catalogo.json lista la versión y los archivos
+async function leerCatalogo(base,opc){const idx=await (await fetch(base+'catalogo.json',opc)).json();if(idx.cursos)return idx;
+ const ps=await Promise.all((idx.partes||[]).map(p=>fetch(base+p,opc).then(r=>{if(!r.ok)throw new Error(p);return r.json()})));return{version:idx.version,cursos:ps.flatMap(p=>p.cursos)}}
 async function iniciar(){let cat=null;
- try{cat=await (await fetch('catalogo.json')).json()}catch(e){cat={version:0,cursos:[]}}
+ try{cat=await leerCatalogo('',{})}catch(e){cat={version:0,cursos:[]}}
  const guardado=st.get('catRemoto',null);if(guardado&&guardado.version>cat.version)cat=guardado;
  CATALOGO=cat.cursos.map(normalizar);
  const h0=location.hash.slice(1);if(VISTAS.includes(h0))S.v=h0;
@@ -202,5 +205,5 @@ async function iniciar(){let cat=null;
  aplicar();pintar();
  if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v});NS.alActualizar(()=>modal(`<h3>Nueva versión lista</h3><p>Se ha descargado una actualización de NextStep. Reinicia para usarla.</p><div class="row"><button class="btn ghost" data-a="cerrar">Más tarde</button><button class="btn pri" data-a="reiniciar">Reiniciar ahora</button></div>`))}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
- try{const r=await fetch(URL_CAT,{cache:'no-store'});if(r.ok){const n=await r.json();if(n.version>cat.version&&Array.isArray(n.cursos)){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}
+ try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}
 iniciar();
