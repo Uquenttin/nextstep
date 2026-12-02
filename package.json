@@ -1,0 +1,64 @@
+{
+  "name": "nextstep",
+  "productName": "NextStep",
+  "version": "0.1.0",
+  "description": "Convierte vídeos de YouTube en cursos paso a paso.",
+  "main": "src/main.js",
+  "author": "Uquenttin",
+  "license": "MIT",
+  "homepage": "https://github.com/Uquenttin/nextstep",
+  "scripts": {
+    "start": "electron .",
+    "icono": "node build/icono.js",
+    "dist": "npm run icono && electron-builder --win --x64",
+    "release": "npm run icono && electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "6.3.9"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "@resvg/resvg-js": "2.6.2"
+  },
+  "build": {
+    "appId": "io.github.uquenttin.nextstep",
+    "productName": "NextStep",
+    "files": [
+      "src/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "NextStep",
+      "artifactName": "NextStep-Setup-${version}.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Uquenttin",
+        "repo": "nextstep",
+        "releaseType": "release"
+      }
+    ]
+  }
+}
