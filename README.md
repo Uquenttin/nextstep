@@ -2,8 +2,8 @@
 
 <h1 align="center">NextStep</h1>
 
-<p align="center">Convierte vídeos de YouTube en cursos paso a paso, al estilo Duolingo.<br>
-<em>Turn YouTube videos into step-by-step courses, Duolingo style.</em></p>
+<p align="center">Aprendiendo de manera gratuita, como debe de ser.<br>
+<em>Learning for free, just as it should be.</em></p>
 
 <p align="center"><a href="https://github.com/Uquenttin/nextstep/releases/latest"><b>Descargar para Windows</b></a></p>
 
