@@ -22,7 +22,7 @@ async function completar(c){if(!esLigero(c))return c;if(!NS)throw new Error('Abr
  const P=c.lang==='en'?'Part':'Parte';fases.forEach((f,i)=>f.t=c.fases[i]&&c.fases[i].t||`${P} ${i+1}: ${f.lec[0].t.slice(0,40)}`);
  const paso=Math.max(1,Math.floor(lec.length/6)),temas=[];
  for(let i=0;i<lec.length&&temas.length<6;i+=paso){const t=lec[i].t.replace(/ \(\d+\/\d+\)$/,'');if(!temas.includes(t)&&!/^(intro|introducción|introduction|presentación|conclus|outro|despedida|próximos pasos)/i.test(t))temas.push(t)}
- const dur=x.dur||c.dur,datos={fases,temas:c.temas.length?c.temas:temas,dur,n:lec.length,ligero:false};
+ const dur=x.dur||c.dur,datos={fases,temas:c.temas.length?c.temas:temas,dur,n:lec.length,ligero:false,yt:{vistas:x.vistas||0,megusta:x.megusta||''}};
  if(c.descAuto)datos.desc=c.lang==='en'?`A course by ${c.autor} in ${lec.length} lessons and ${hm(Math.round(dur/60))} of video. It covers ${datos.temas.slice(0,3).join(', ')} and more, following the chapters published by the creator.`:`Curso de ${c.autor} en ${lec.length} lecciones y ${hm(Math.round(dur/60))} de vídeo. Recorre ${datos.temas.slice(0,3).join(', ').toLowerCase()} y más, siguiendo los capítulos que publicó el autor.`;
  st.set('cf.'+c.id,datos);Object.assign(c,datos);return c}
 

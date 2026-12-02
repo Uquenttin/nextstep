@@ -65,7 +65,10 @@ async function video(id) {
     }
     if (unicos.length && unicos[0].a !== 0) unicos.length = 0; // solo si empieza en 0:00
   }
-  const res = { estado, motivo, id, t: vd.title || '', autor: vd.author || '', dur: +vd.lengthSeconds || 0, caps: unicos };
+  // Datos públicos de la página: visualizaciones y Me gusta
+  let megusta = '';
+  recorrer(d, 'likeButtonViewModel', v => { if (!megusta) { const m = JSON.stringify(v).match(/"title":"([^"]+)"/); if (m) megusta = m[1]; } });
+  const res = { estado, motivo, id, t: vd.title || '', autor: vd.author || '', dur: +vd.lengthSeconds || 0, caps: unicos, vistas: +vd.viewCount || 0, megusta };
   if (estado === 'ok') cache.set(id, res);
   return res;
 }
