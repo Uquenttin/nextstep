@@ -66,8 +66,8 @@ async function analizar(){const btn=document.querySelector('[data-a=analizar]');
  if(S.addTo!=null){const c=MIOS[S.addTo];c.fases.push({t:'Nuevos vídeos',lec});guardar();toast(lec.length+' lecciones añadidas en una fase nueva');S.links='';S.mp4=[];return ir('editar',{c:S.addTo,addTo:null})}
  const nom=$('#cn').value.trim()||(partes[0]&&partes[0].titulo)||'Mi curso',nf=Math.max(1,Math.min(12,+$('#nf').value||1));S.cn=$('#cn').value;S.nf=nf;const fases=repartir(lec,nf);
  const p0=partes[0]||{};
- S.bor={id:'u'+Date.now(),t:nom,cat:'Mío',lang:'es',autor:p0.autor||st.get('nombre','')||'Tú',nivel:'Principiante',propio:true,vid:p0.vid||null,dur:lec.reduce((a,l)=>a+(l.b-l.a),0),temas:[],desc:'',fases};
- $('#prev').innerHTML=`<div class="prev"><span class="kicker">${esc(nom)} · ${fases.length} fases · ${lec.length} lecciones · ${hm(Math.round(S.bor.dur/60))}</span>
+ S.bor={id:'u'+Date.now(),t:nom,cat:'Mío',lang:'es',autor:p0.autor||st.get('nombre','')||'Tú',nivel:NIVELES.includes(S.niv)?S.niv:'Principiante',propio:true,vid:p0.vid||null,dur:lec.reduce((a,l)=>a+(l.b-l.a),0),temas:[],desc:'',fases};
+ $('#prev').innerHTML=`<div class="prev"><span class="kicker">${esc(nom)} · ${S.bor.nivel} · ${fases.length} fases · ${lec.length} lecciones · ${hm(Math.round(S.bor.dur/60))}</span>
  ${fases.length<nf?`<p class="nota" style="margin:8px 0 0">Solo hay ${lec.length} lecciones, así que se han hecho ${fases.length} fases.</p>`:''}
  ${fases.map((f,fi)=>`<h4 contenteditable spellcheck="false" data-ft="${fi}" style="color:${fc(fi)[0]}">${esc(f.t)}</h4><ol>${f.lec.map((l,li)=>`<li><span contenteditable spellcheck="false" data-lt="${fi}.${li}">${esc(l.t)}</span><small>${l.dur} min · ${l.src}</small></li>`).join('')}</ol>`).join('')}
  <p class="nota" style="margin:14px 0 16px">Haz clic en un título para renombrarlo. Después podrás reorganizarlo todo en Editar curso.</p><div style="display:flex;gap:10px"><button class="btn ok" data-a="guardarCurso">Crear curso</button><button class="btn ghost" data-a="analizar">Volver a repartir</button></div></div>`}
@@ -85,6 +85,8 @@ function pintar(){clearInterval(tmr);if(PL){try{PL.yp&&PL.yp.destroy()}catch(e){
  const q=$('#q');if(q)q.oninput=()=>{S.q=q.value;const p=q.selectionStart;pintar();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
  const nq=$('#nq');if(nq)nq.oninput=()=>{S.nq=nq.value;const p=nq.selectionStart;pintar();const n=$('#nq');n.focus();n.setSelectionRange(p,p)};
  const o=$('#orden');if(o)o.onchange=()=>{S.orden=o.value;pintar()};
+ const fn=$('#fNivel');if(fn)fn.onchange=()=>{S.nivel=fn.value;pintar()};
+ const cm=$('#cMail');if(cm)cm.onkeydown=e=>{if(e.key==='Enter')document.querySelector('[data-a=cCodigo]').click()};const cc=$('#cCod');if(cc)cc.onkeydown=e=>{if(e.key==='Enter')document.querySelector('[data-a=cVerificar]').click()};
  const nt=$('#nota');if(nt)nt.oninput=()=>st.set('n.'+MIOS[S.c].id+'.'+S.l,nt.value);
  const vl=$('#vel');if(vl)vl.onchange=()=>{S.vel=vl.value;PL&&PL.rate(+S.vel)};
  if(S.v==='leccion'){montarReproductor();barraAuto();$('#tl').onclick=ev=>{if(!PL||!PL.listo)return;const r=$('#tl').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a+x*(PL.b-PL.a))}}
@@ -93,7 +95,8 @@ function pintar(){clearInterval(tmr);if(PL){try{PL.yp&&PL.yp.destroy()}catch(e){
  const et=$('#et');if(et)et.onchange=()=>{MIOS[S.c].t=et.value.trim()||MIOS[S.c].t;guardar()};
  document.querySelectorAll('[data-rf]').forEach(i=>i.onchange=()=>{MIOS[S.c].fases[+i.dataset.rf].t=i.value.trim()||'Fase';guardar()});
  document.querySelectorAll('[data-rl]').forEach(i=>i.onchange=()=>{const[f,l]=i.dataset.rl.split('.').map(Number);MIOS[S.c].fases[f].lec[l].t=i.value.trim()||'Lección';guardar()});
- if(S.v==='editar')arrastre()}
+ if(S.v==='editar')arrastre();
+ if(S.v==='ficha'&&CUENTA.dentro){const k=todos().find(x=>x.id===S.fid);if(k&&k.remoto&&!k.mio&&(!S.miVal||S.miVal.id!==k.id)){S.miVal={id:k.id,n:0};NS.comunidad.miValoracion(k.id).then(r=>{if(r.ok&&r.datos&&S.fid===k.id){S.miVal={id:k.id,n:r.datos};pintar()}})}}}
 
 /* ---------- edición: arrastrar, partir, unir ---------- */
 // el progreso se guarda por posición: al reorganizar, se reconstruye siguiendo a cada lección
@@ -116,7 +119,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(d.cat){S.cat=d.cat;return pintar()}
  if(d.idioma){S.idioma=d.idioma;return pintar()}
  if(d.filtro){S.filtro=d.filtro;return pintar()}
- if(d.val){VAL[S.fid]=+d.val;st.set('val',VAL);toast('Gracias por tu valoración');return pintar()}
+ if(d.val){const k=todos().find(x=>x.id===S.fid);if(k&&k.remoto){const n=+d.val;NS.comunidad.valorar(k.id,n).then(r=>{if(!r.ok)return toast(r.error);S.miVal={id:k.id,n};toast('Gracias por tu valoración');cargarComunidad()});return}
+  VAL[S.fid]=+d.val;st.set('val',VAL);toast('Guardado');return pintar()}
+ if(d.niv){S.niv=d.niv;S.cn=$('#cn')?$('#cn').value:S.cn;S.links=$('#links')?$('#links').value:S.links;return pintar()}
+ if(d.enivel){c.nivel=d.enivel;guardar();return pintar()}
  if(d.cfg){const v=d.v;return setc(d.cfg,['tramo','meta'].includes(d.cfg)?+v:v)}
  if(d.sw)return setc(d.sw,!CFG[d.sw]);
  if(d.tema){CFG.tema=d.tema;st.set('cfg',CFG);aplicar();return pintar()}
@@ -168,12 +174,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(a==='nuevaFase')reorganizar(c,()=>c.fases.push({t:'Fase '+(c.fases.length+1),lec:[]}));
  else if(a==='addLinks')ir('crear',{addTo:S.c,links:''});
  else if(a==='pausar'){c.pausa=!c.pausa;guardar();toast(c.pausa?'Curso pausado':'Curso reanudado');pintar()}
+ else if(a==='cGoogle'||a==='cGithub'){NS.cuenta.entrar(a==='cGoogle'?'google':'github').then(r=>r.ok?toast('Continúa en tu navegador'):toast(r.error))}
+ else if(a==='cCodigo'){const m=$('#cMail').value.trim();S.correo=m;b.disabled=true;NS.cuenta.codigo(m).then(r=>{b.disabled=false;if(!r.ok)return toast(r.error);S.codigoPara=m.toLowerCase();pintar();setTimeout(()=>$('#cCod')&&$('#cCod').focus(),0)})}
+ else if(a==='cVerificar'){b.disabled=true;NS.cuenta.verificar(S.codigoPara,$('#cCod').value).then(r=>{b.disabled=false;if(!r.ok)return toast(r.error);S.codigoPara=null;CUENTA=r.datos;toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
+ else if(a==='cOtro'){S.codigoPara=null;pintar()}
+ else if(a==='cSalir'){NS.cuenta.salir().then(r=>{CUENTA=r.datos||{activo:true,dentro:false};toast('Has cerrado sesión');pintar()})}
  else if(a==='publicarSel'){const p=MIOS.filter(x=>x.propio&&!x.publicado);modal(p.length?`<h3>Publicar un curso</h3><p>Elige uno de los cursos que has creado.</p>${p.map(x=>`<button class="fase" data-pub="${MIOS.indexOf(x)}"><b>${esc(x.t)}</b><small style="margin-left:auto">${total(x)} lecciones</small></button>`).join('')}`:`<h3>Publicar un curso</h3><p>Primero crea un curso con tus enlaces de YouTube. Después podrás publicarlo aquí para que otras personas lo usen y lo valoren.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cerrar</button><button class="btn pri" data-go="crear">Crear curso</button></div>`)}
  else if(a==='publicar')formPublicar(S.c);
  else if(a==='pubOk'){const k=MIOS[S.pub],desc=$('#pd').value.trim();if(desc.length<20)return toast('Escribe una descripción de al menos 20 caracteres');
-  const temas=$('#pt').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);const cat=$('#pc').value;
-  const pub=Object.assign(structuredClone(k),{id:'c'+Date.now(),cat,desc,temas:temas.length?temas:k.fases.map(f=>f.t).slice(0,6),comunidad:true,por:st.get('nombre','')||'Anónimo',autor:k.autor,prog:undefined,propio:undefined});
-  delete pub.prog;delete pub.pausa;COMUNIDAD.push(pub);st.set('comunidad',COMUNIDAD);k.publicado=pub.id;guardar();cerrar();toast('Curso publicado en el catálogo');ir('ficha',{fid:pub.id})}
+  const temas=$('#pt').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);const cat=$('#pc').value,nivel=$('#pn').value;
+  b.disabled=true;b.textContent='Publicando…';
+  NS.comunidad.publicar({t:k.t,desc,cat,nivel,lang:k.lang||'es',vid:k.vid,temas:temas.length?temas:k.fases.map(f=>f.t).slice(0,6),fases:k.fases}).then(async r=>{b.disabled=false;b.textContent='Publicar';if(!r.ok)return toast(r.error);
+   k.publicado=r.datos;k.nivel=nivel;guardar();cerrar();toast('Curso publicado en el catálogo');await cargarComunidad();ir('ficha',{fid:r.datos})})}
+ else if(a==='despublicar'){const k=todos().find(x=>x.id===S.fid);modal(`<h3>¿Quitar tu curso del catálogo?</h3><p>Dejará de verse en el catálogo de la comunidad y se borrarán sus valoraciones. Tu copia en Mis cursos se conserva.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-a="despubOk">Quitar del catálogo</button></div>`)}
+ else if(a==='despubOk'){const id=S.fid;NS.comunidad.borrar(id).then(async r=>{cerrar();if(!r.ok)return toast(r.error);MIOS.forEach(m=>{if(m.publicado===id)delete m.publicado});guardar();toast('Curso quitado del catálogo');await cargarComunidad();ir('catalogo')})}
  else if(a==='borrar')modal(`<h3>¿Quitar este curso?</h3><p>Se borrará tu progreso en ${esc(c.t)}. Tus notas se conservan.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-a="borrarOk">Quitar</button></div>`);
  else if(a==='borrarOk'){MIOS.splice(S.c,1);guardar();toast('Curso quitado');ir('cursos')}
  else if(a==='exportar'){volcar();const t=JSON.stringify({app:'NextStep',version:1,datos:DB});if(NS)NS.exportar(t).then(ok=>ok&&toast('Copia de seguridad guardada'));else toast('Disponible en la app de escritorio')}
@@ -183,9 +197,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(a==='resetOk'){MIOS.forEach(x=>x.prog=[]);guardar();cerrar();toast('Progreso restablecido');pintar()}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(b){formPublicar(+b.dataset.pub)}});
-function formPublicar(i){S.pub=i;const k=MIOS[i];const cats=[...new Set(CATALOGO.map(c=>c.cat))];
+function formPublicar(i){S.pub=i;const k=MIOS[i];const cats=[...new Set(CATALOGO.map(c=>c.cat))].sort((a,b)=>a.localeCompare(b));
+ if(!NS||!CUENTA.activo)return modal(`<h3>Publicar un curso</h3><p>La publicación en el catálogo llegará con las cuentas de NextStep.</p><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
+ if(!CUENTA.dentro)return modal(`<h3>Entra para publicar</h3><p>Para publicar cursos y que otras personas los valoren necesitas una cuenta. Puedes entrar con Google, GitHub o tu correo.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-go="ajustes">Ir a mi cuenta</button></div>`);
+ if(k.fases.some(f=>f.lec.some(l=>l.archivo)))return modal(`<h3>No se puede publicar</h3><p>Este curso tiene lecciones con vídeos MP4 de tu ordenador. Solo se pueden publicar cursos hechos con enlaces de YouTube.</p><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
  modal(`<h3>Publicar “${esc(k.t)}”</h3><p>Aparecerá en el catálogo para que cualquiera pueda añadirlo y valorarlo.</p>
  <div class="campo" style="margin:0"><label for="pc">Categoría</label><select id="pc" class="inp" style="width:100%">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
+ <div class="campo" style="margin:0"><label for="pn">Nivel</label><select id="pn" class="inp" style="width:100%">${NIVELES.map(n=>`<option ${nivelDe(k)===n?'selected':''}>${n}</option>`).join('')}</select></div>
  <div class="campo" style="margin:0"><label for="pd">Descripción</label><textarea id="pd" rows="3" placeholder="¿Qué aprenderá quien haga este curso?"></textarea></div>
  <div class="campo" style="margin:0"><label for="pt">Temas (separados por comas)</label><input id="pt" placeholder="Ej.: variables, bucles, funciones"></div>
  <div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-a="pubOk">Publicar</button></div>`)}
@@ -202,15 +220,16 @@ const URL_CAT='https://raw.githubusercontent.com/Uquenttin/nextstep/main/app/';
 // catalogo.json tiene la primera parte; catalogo-partes.json lista las partes añadidas después
 async function leerCatalogo(base,opc){const pedir=p=>fetch(base+p,opc).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
  const idx=await pedir('catalogo.json');let partes=[];try{partes=await pedir('catalogo-partes.json')}catch(e){}
- const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();
- return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id))}}
+ const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();let niv={};try{niv=await pedir('niveles.json')}catch(e){}
+ return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id)).map(c=>(niv[c.id]&&!c.nivel?{...c,nivel:niv[c.id]}:c))}}
 async function iniciar(){let cat=null;
  try{cat=await leerCatalogo('',{})}catch(e){cat={version:0,cursos:[]}}
  const guardado=st.get('catRemoto',null);if(guardado&&guardado.version>cat.version)cat=guardado;
  CATALOGO=cat.cursos.map(normalizar);
  const h0=location.hash.slice(1);if(VISTAS.includes(h0))S.v=h0;
  if(!st.get('bienvenida',0))S.v='bienvenida';
- aplicar();pintar();
+ if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
+ aplicar();pintar();cargarComunidad();
  if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v});NS.alActualizar(()=>modal(`<h3>Nueva versión lista</h3><p>Se ha descargado una actualización de NextStep. Reinicia para usarla.</p><div class="row"><button class="btn ghost" data-a="cerrar">Más tarde</button><button class="btn pri" data-a="reiniciar">Reiniciar ahora</button></div>`))}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
  try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}

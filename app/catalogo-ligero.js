@@ -4,7 +4,7 @@
    Así el catálogo pesa poco y cada curso usa siempre los capítulos actuales del vídeo. */
 const esLigero=c=>!!c.ligero&&!c.fases.some(f=>f.lec.length);
 function prepararCatalogo(){for(const c of CATALOGO){if(c._prep)continue;c._prep=1;
- if(c.fases.some(f=>f.n&&!f.lec.length)){c.ligero=true;c.vid=c.vid||c.id;c.n=c.fases.reduce((a,f)=>a+f.n,0);c.nivel=c.nivel||(c.lang==='en'?'Beginner':'Principiante');
+ if(c.fases.some(f=>f.n&&!f.lec.length)){c.ligero=true;c.vid=c.vid||c.id;c.n=c.fases.reduce((a,f)=>a+f.n,0);c.nivel=NIVELES.includes(c.nivel)?c.nivel:'Principiante';
   if(!c.desc){c.descAuto=true;c.desc=c.lang==='en'?`A course by ${c.autor} in ${c.n} lessons and ${hm(Math.round(c.dur/60))} of video, organised following the chapters published by the creator.`:`Curso de ${c.autor} en ${c.n} lecciones y ${hm(Math.round(c.dur/60))} de vídeo, organizado según los capítulos que publicó el autor.`}
   c.temas=c.temas||[];const g=st.get('cf.'+c.id,null);if(g)Object.assign(c,g)}}}
 const EMOJI=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}⏺✅]/gu;
@@ -29,7 +29,7 @@ async function completar(c){if(!esLigero(c))return c;if(!NS)throw new Error('Abr
 // Las tarjetas muestran el número de lecciones aunque el curso aún no esté completo
 tarjetaCat=function(c){const ya=MIOS.some(m=>m.id===c.id),n=total(c)||c.n||0;
  return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div><div class="bd"><span class="tag">${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>
- <span class="meta" style="margin-top:auto;padding-top:6px">${c.fases.length} fases · ${n} lecciones${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`};
+ <span class="meta" style="margin-top:auto;padding-top:6px">${etqNivel(c)} ${c.fases.length} fases · ${n} lecciones${c.votos?` · ★ ${c.media}`:''}${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`};
 
 // La ficha completa el curso al abrirla para enseñar el temario real
 const _ficha=V.ficha;
