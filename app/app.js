@@ -160,7 +160,8 @@ V.ficha=()=>{const c=todos().find(x=>x.id===S.fid);const ya=MIOS.findIndex(m=>m.
   <h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3><ul class="temas">${c.temas.map(t=>`<li>${ic('check')}${esc(t)}</li>`).join('')}</ul>
   <div style="display:flex;gap:10px;margin:24px 0;flex-wrap:wrap">${ya>=0?`<button class="btn pri" data-abrir="${ya}">Ir al curso</button>`:`<button class="btn pri" data-add="${c.id}">Añadir a mis cursos</button>`}
    <a class="btn" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener" data-ext>${ic('ext')}Ver en YouTube</a></div>
-  <div class="panel"><span class="kicker">Valoraciones</span><p style="margin:6px 0 10px;color:var(--mu);font-size:14px">Las valoraciones de otras personas llegarán con las cuentas de NextStep. ${ya>=0?'¿Qué te parece a ti?':'Añádelo para poder valorarlo.'}</p>
+  ${c.yt&&c.yt.vistas?`<div class="panel" style="margin-bottom:14px"><span class="kicker">En YouTube</span><div class="datos" style="margin:10px 0 6px"><span><b>${c.yt.vistas.toLocaleString('es-ES')}</b>visualizaciones</span>${c.yt.megusta?`<span><b>${esc(c.yt.megusta)}</b>Me gusta</span>`:''}</div><a class="btn sm ghost" style="padding:0" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener">Leer los comentarios en YouTube</a></div>`:''}
+  <div class="panel"><span class="kicker">Valoraciones de NextStep</span><p style="margin:6px 0 10px;color:var(--mu);font-size:14px">Las valoraciones de otras personas llegarán con las cuentas de NextStep. ${ya>=0?'¿Qué te parece a ti?':'Añádelo para poder valorarlo.'}</p>
    ${ya>=0?`<div class="estrellas">${[1,2,3,4,5].map(i=>`<button class="${i<=v?'on':''}" data-val="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>${v?`<small style="color:var(--mu);margin-left:8px">Tu valoración: ${v} de 5</small>`:''}`:''}</div>
  </div></div></div>`};
 
@@ -189,13 +190,23 @@ V.leccion=()=>{const c=MIOS[S.c],P=plano(c),L=P[S.l];const hecha=(c.prog||[])[S.
  return`<div class="top"><div class="in"><button class="back" data-a="volverCurso" aria-label="Volver">${ic('atras')}</button><h2>${esc(L.t)}<span style="display:block;font:600 13px 'Nunito Sans',system-ui,sans-serif;color:var(--mu)">${esc(c.t)} · ${esc(c.fases[L.fi].t)} · lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span></h2>
  <button class="ico-b" data-a="atajos" title="Atajos de teclado">${ic('teclado')}</button></div></div>
  <div class="lec"><div>
-  <div class="video real" id="vid"><div id="yt"></div>
+  <div class="video real" id="vid"><div id="yt"></div><div class="capa" id="capa"></div>
    <div class="fin"><div><div class="okc">${ic('check')}</div><h3>¡Lección terminada!</h3><p style="color:#aab3c8;margin:6px 0 12px">El vídeo se ha detenido al final de su tramo.</p><button class="btn sm" data-a="repetir" style="background:#ffffff1a;border-color:#ffffff40;color:#fff">Ver otra vez</button></div></div>
-   <div class="carga" id="carga">Cargando vídeo…</div></div>
-  <div class="ctr"><button class="ico-b" data-a="pp" title="Reproducir o pausar (espacio)" id="ppb">${NODO.play.replace('<svg','<svg style="width:18px;height:18px"')}</button>
-   <span class="t" id="tt">0:00</span><div class="tl" id="tl" title="Haz clic para ir a ese momento"><i id="bar" style="width:0"></i></div><span class="t">${reloj((L.b??L.dur*60)-(L.a||0))}</span>
-   <select class="sel" id="vel" aria-label="Velocidad">${['0.75','1','1.25','1.5','2'].map(v=>`<option value="${v}" ${S.vel===v?'selected':''}>${v.replace('.',',')}×</option>`).join('')}</select>
-   <button class="ico-b" data-a="full" title="Pantalla completa (F)">${ic('full')}</button></div>
+   <div class="carga" id="carga">Cargando vídeo…</div>
+   <div class="barra" id="barra">
+    <div class="tl" id="tl" title="Haz clic para ir a ese momento"><i id="bar" style="width:0"></i></div>
+    <div class="ctr">
+     <button class="ico-b" data-a="pp" title="Reproducir o pausar (espacio)" id="ppb">${NODO.play.replace('<svg','<svg style="width:20px;height:20px"')}</button>
+     <button class="ico-b" data-a="m10" title="Retroceder 10 s (←)">−10</button><button class="ico-b" data-a="p10" title="Avanzar 10 s (→)">+10</button>
+     <span class="t"><span id="tt">0:00</span> / ${reloj((L.b??L.dur*60)-(L.a||0))}</span>
+     <span class="esp"></span>
+     <span class="t pos">Lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span>
+     <button class="ico-b" data-lec="${S.l-1}" title="Lección anterior" ${S.l>0?'':'disabled'}>${ic('atras')}</button>
+     <button class="ico-b" data-lec="${S.l+1}" title="Lección siguiente" ${S.l+1<P.length?'':'disabled'} style="transform:scaleX(-1)">${ic('atras')}</button>
+     <select class="sel" id="vel" aria-label="Velocidad">${['0.75','1','1.25','1.5','2'].map(v=>`<option value="${v}" ${S.vel===v?'selected':''}>${v.replace('.',',')}×</option>`).join('')}</select>
+     <button class="ico-b" data-a="full" title="Pantalla completa (F)">${ic('full')}</button></div>
+    <div class="mapa" title="Lecciones de esta fase">${c.fases[L.fi].lec.map((x,k)=>{const g=inicioFase(c,L.fi)+k;return`<button class="${g===S.l?'on':''} ${(c.prog||[])[g]?'h':''}" style="flex:${Math.max(1,x.dur)}" data-lec="${g}" title="${esc(x.t)} · ${x.dur} min"></button>`}).join('')}</div>
+   </div></div>
   <div class="pie-lec"><div style="display:flex;gap:6px"><button class="btn ghost" data-a="saltar">Saltar lección</button>${vid?`<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(vid)}&t=${L.a||0}s" target="_blank" rel="noopener">${ic('ext')}YouTube</a>`:''}</div>
    <button class="btn ${hecha?'pri':''}" id="sig" data-a="sig">${S.l+1>=P.length?'Terminar curso':'Siguiente'}</button></div>
  </div>
