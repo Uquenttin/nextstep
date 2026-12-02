@@ -49,12 +49,17 @@ CI.llama='<path d="M16 3c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-
 
 /* ---------- datos ---------- */
 let CATALOGO=[];const normalizar=c=>{c.fases.forEach(f=>f.lec.forEach(l=>l.dur=Math.max(1,Math.round((l.b-l.a)/60))));return c};
-const COMUNIDAD=st.get('comunidad',[]);
+let COMUNIDAD=[];                  // cursos publicados por otras personas (Supabase)
+let CUENTA={activo:false};          // estado de la cuenta (sin tokens: viven en el proceso principal)
+const NIVELES=['Principiante','Intermedio','Avanzado','Experto'];
+const nivelDe=c=>NIVELES.includes(c.nivel)?c.nivel:'Principiante';
+const etqNivel=c=>`<span class="nv n${NIVELES.indexOf(nivelDe(c))}">${nivelDe(c)}</span>`;
 const todos=()=>[...CATALOGO,...COMUNIDAD];
 let MIOS=st.get('mios',[]);
 const guardar=()=>st.set('mios',MIOS);
 let CFG={tema:'oscuro',texto:'normal',sonidos:true,auto:false,vel:'1',tramo:10,cartel:true,mov:true,hora:true,meta:1,...st.get('cfg',{})};
 let DIAS=st.get('dias',{});        // {"2026-12-02": nº de lecciones completadas ese día}
+let OBJ=st.get('obj',{});          // {"2026-12-02": objetivo que había ese día al cumplirlo}
 let VAL=st.get('val',{});          // {idCurso: 1..5}
 const FC=[['#7b6cf6','#5d4fd6'],['#2f9be0','#1f78b3'],['#16b39a','#0e8774'],['#e8578f','#b83a6c'],['#f0a12b','#bf7a12'],['#58b947','#3d8c30'],['#ef6a4c','#be4a30'],['#8a63d8','#6744ad']];
 const fc=i=>FC[i%FC.length];
@@ -76,16 +81,18 @@ const portada=c=>c.img?`background-image:url(${c.img})`:c.vid?`background-image:
 const nota=(c,g)=>st.get('n.'+c.id+'.'+g,'');
 
 /* ---------- racha ---------- */
-function sumarDia(){const k=hoyISO();DIAS[k]=(DIAS[k]||0)+1;st.set('dias',DIAS)}
-function racha(){let n=0;const d=new Date();if((DIAS[hoyISO(d)]||0)<CFG.meta)d.setDate(d.getDate()-1);
- while((DIAS[hoyISO(d)]||0)>=CFG.meta){n++;d.setDate(d.getDate()-1)}return n}
+// Un día cuenta para la racha si se cumplió el objetivo que había ese día (cambiar el objetivo no borra días pasados)
+function sumarDia(){const k=hoyISO();DIAS[k]=(DIAS[k]||0)+1;if(DIAS[k]>=CFG.meta&&!OBJ[k]){OBJ[k]=CFG.meta;st.set('obj',OBJ)}st.set('dias',DIAS)}
+const cumplido=k=>k===hoyISO()?(DIAS[k]||0)>=CFG.meta:(!!OBJ[k]||(DIAS[k]||0)>=CFG.meta);
+function racha(){let n=0;const d=new Date();if(!cumplido(hoyISO(d)))d.setDate(d.getDate()-1);
+ while(cumplido(hoyISO(d))){n++;d.setDate(d.getDate()-1)}return n}
 const hoyN=()=>DIAS[hoyISO()]||0;
 
 /* ---------- estado ---------- */
-let S={idioma:'todos',v:'inicio',c:0,f:0,l:0,cat:'Todas',q:'',filtro:'curso',orden:'reciente',nq:'',paso:0};
+let S={nivel:'Todos',niv:'Principiante',idioma:'todos',v:'inicio',c:0,f:0,l:0,cat:'Todas',q:'',filtro:'curso',orden:'reciente',nq:'',paso:0};
 const VISTAS=['inicio','cursos','catalogo','crear','notas','ajustes'];
 function ir(v,x={}){cerrar();Object.assign(S,{v},x);if(VISTAS.includes(v))history.replaceState(null,'',v==='inicio'?location.pathname:'#'+v);pintar();const m=$('#main');if(m)m.scrollTop=0}
-function aplicar(){const r=document.documentElement;r.dataset.theme=CFG.tema==='claro'?'light':'dark';document.body.style.zoom={pequeño:.92,normal:1,grande:1.1}[CFG.texto];r.classList.toggle('quieto',!CFG.mov)}
+function aplicar(){const r=document.documentElement;r.dataset.theme=CFG.tema==='claro'?'light':'dark';const z={pequeño:.92,normal:1,grande:1.1}[CFG.texto]||1;document.body.style.zoom=z;r.style.setProperty('--z',z);r.classList.toggle('quieto',!CFG.mov)}
 const setc=(k,v)=>{CFG[k]=v;st.set('cfg',CFG);aplicar();pintar()};
 
 function lateral(){const n=[['inicio','casa','Inicio'],['cursos','libro','Mis cursos'],['catalogo','brujula','Catálogo'],['crear','mas','Crear curso'],['notas','notas','Mis notas'],['ajustes','ajustes','Configuración']];
@@ -129,7 +136,7 @@ V.inicio=()=>{const n=st.get('nombre','');const d=new Date();const act=MIOS.filt
    <div><h3 style="font-size:18px">${hn>=m?'Objetivo de hoy cumplido':'Objetivo de hoy'}${hn>m?` <small style="color:var(--mu);font-weight:700">· ${hn} lecciones hoy</small>`:''}</h3><p style="margin:4px 0 0;color:var(--mu);font-size:14px">${hn>=m?`Llevas ${r} ${r===1?'día':'días'} seguidos. Vuelve mañana para seguir.`:`Completa ${m-hn} ${m-hn===1?'lección':'lecciones'} más para ${r?'mantener tu racha de '+r+(r===1?' día':' días'):'empezar una racha'}.`}</p>
    <button class="btn sm ghost" data-a="meta" style="padding:0;margin-top:6px">Cambiar objetivo</button></div></div></div>
   <div class="panel"><div class="sec-t" style="margin:0"><h3 style="font-size:16px">Esta semana</h3><small style="color:var(--mu)">${Object.values(DIAS).reduce((a,b)=>a+b,0)} lecciones en total</small></div>
-   <div class="cal">${sem.map(x=>`<span class="dia">${x.toLocaleDateString('es-ES',{weekday:'narrow'})}</span>`).join('')}${sem.map(x=>{const k=DIAS[hoyISO(x)]||0;return`<span class="${k>=m?'m':k?'p':''} ${hoyISO(x)===hoyISO()?'hoy':''}" title="${k} lecciones">${x.getDate()}</span>`}).join('')}</div></div>
+   <div class="cal">${sem.map(x=>`<span class="dia">${x.toLocaleDateString('es-ES',{weekday:'narrow'})}</span>`).join('')}${sem.map(x=>{const k=DIAS[hoyISO(x)]||0;return`<span class="${cumplido(hoyISO(x))?'m':k?'p':''} ${hoyISO(x)===hoyISO()?'hoy':''}" title="${k} lecciones">${x.getDate()}</span>`}).join('')}</div></div>
  </div>
  <div class="sec-t"><h3>Del catálogo</h3><button class="btn sm ghost" data-go="catalogo">Ver todo</button></div>
  <div class="grid">${CATALOGO.filter(x=>!MIOS.some(m=>m.id===x.id)).slice(0,4).map(tarjetaCat).join('')}</div></div>`};
@@ -144,9 +151,9 @@ V.cursos=()=>{const F={curso:c=>!terminado(c)&&!c.pausa,pausa:c=>c.pausa&&!termi
 
 V.catalogo=()=>{const q=S.q.toLowerCase(),T=todos().filter(c=>S.idioma==='todos'||(c.lang||'es')===S.idioma),cats=['Todas',...new Set(T.map(c=>c.cat).sort((a,b)=>a.localeCompare(b))),...(COMUNIDAD.length?['Comunidad']:[])];
  if(S.cat!=='Todas'&&!cats.includes(S.cat))S.cat='Todas';
- const l=T.filter(c=>(S.cat==='Todas'||c.cat===S.cat||(S.cat==='Comunidad'&&c.comunidad))&&(c.t+' '+c.autor+' '+c.temas.join(' ')).toLowerCase().includes(q));
+ const l=T.filter(c=>(S.nivel==='Todos'||nivelDe(c)===S.nivel)&&(S.cat==='Todas'||c.cat===S.cat||(S.cat==='Comunidad'&&c.comunidad))&&(c.t+' '+c.autor+' '+c.temas.join(' ')).toLowerCase().includes(q));
  return`<div class="wrap"><div class="head"><div><h1>Catálogo</h1><p>Cursos gratuitos de YouTube organizados por lecciones.</p></div><button class="btn" data-a="publicarSel">${ic('publicar')}Publicar un curso</button></div>
- <div class="tools"><label class="search">${ic('buscar')}<input id="q" placeholder="Buscar por tema, curso o canal" value="${esc(S.q)}" aria-label="Buscar"></label><div class="seg">${[['todos','Todos'],['es','Español'],['en','English']].map(([k,t])=>`<button class="${S.idioma===k?'on':''}" data-idioma="${k}">${t}</button>`).join('')}</div></div>
+ <div class="tools"><label class="search">${ic('buscar')}<input id="q" placeholder="Buscar por tema, curso o canal" value="${esc(S.q)}" aria-label="Buscar"></label><select class="sel-n" id="fNivel" aria-label="Nivel">${['Todos',...NIVELES].map(n=>`<option value="${n}" ${S.nivel===n?'selected':''}>${n==='Todos'?'Todos los niveles':n}</option>`).join('')}</select><div class="seg">${[['todos','Todos'],['es','Español'],['en','English']].map(([k,t])=>`<button class="${S.idioma===k?'on':''}" data-idioma="${k}">${t}</button>`).join('')}</div></div>
  <div class="chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">${[...new Set(cats)].map(c=>`<button class="chip ${c===S.cat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
  <div class="grid">${l.map(tarjetaCat).join('')||'<div class="vacio">No hay cursos con ese nombre.</div>'}</div></div>`};
 
@@ -155,14 +162,13 @@ V.ficha=()=>{const c=todos().find(x=>x.id===S.fid);const ya=MIOS.findIndex(m=>m.
  <div class="wrap"><div class="ficha"><div><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div>
   <div class="panel temario" style="margin-top:18px"><span class="kicker">Temario</span>${c.fases.map((f,i)=>`<details ${i?'':'open'}><summary><span><span style="color:${fc(i)[0]}">●</span> ${esc(f.t)}</span><small>${f.lec.length} lecciones · ${hm(f.lec.reduce((a,l)=>a+l.dur,0))}</small></summary><ol>${f.lec.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ol></details>`).join('')}</div></div>
  <div><span class="sello">${esc(c.cat)}</span> <span class="sello" style="background:var(--s3);color:var(--mu)">${(c.lang||'es')==='en'?'English':'Español'}</span>${c.comunidad?' <span class="sello" style="background:var(--s3);color:var(--mu)">Comunidad</span>':''}<h1>${esc(c.t)}</h1><span style="color:var(--mu)">${esc(c.autor)}${c.comunidad?' · publicado por '+esc(c.por):''}</span>
-  <div class="datos"><span><b>${hm(Math.round(c.dur/60))}</b>de vídeo</span><span><b>${c.fases.length}</b>fases</span><span><b>${total(c)}</b>lecciones</span><span><b>${esc(c.nivel)}</b>nivel</span></div>
+  <div class="datos"><span><b>${hm(Math.round(c.dur/60))}</b>de vídeo</span><span><b>${c.fases.length}</b>fases</span><span><b>${total(c)}</b>lecciones</span><span><b>${nivelDe(c)}</b>nivel</span></div>
   <p style="margin:0 0 20px;font-size:16px">${esc(c.desc)}</p>
   <h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3><ul class="temas">${c.temas.map(t=>`<li>${ic('check')}${esc(t)}</li>`).join('')}</ul>
   <div style="display:flex;gap:10px;margin:24px 0;flex-wrap:wrap">${ya>=0?`<button class="btn pri" data-abrir="${ya}">Ir al curso</button>`:`<button class="btn pri" data-add="${c.id}">Añadir a mis cursos</button>`}
-   <a class="btn" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener" data-ext>${ic('ext')}Ver en YouTube</a></div>
+   <a class="btn" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener" data-ext>${ic('ext')}Ver en YouTube</a>${c.remoto&&c.mio?'<button class="btn ghost" data-a="despublicar">Quitar del catálogo</button>':''}</div>
   ${c.yt&&c.yt.vistas?`<div class="panel" style="margin-bottom:14px"><span class="kicker">En YouTube</span><div class="datos" style="margin:10px 0 6px"><span><b>${c.yt.vistas.toLocaleString('es-ES')}</b>visualizaciones</span>${c.yt.megusta?`<span><b>${esc(c.yt.megusta)}</b>Me gusta</span>`:''}</div><a class="btn sm ghost" style="padding:0" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener">Leer los comentarios en YouTube</a></div>`:''}
-  <div class="panel"><span class="kicker">Valoraciones de NextStep</span><p style="margin:6px 0 10px;color:var(--mu);font-size:14px">Las valoraciones de otras personas llegarán con las cuentas de NextStep. ${ya>=0?'¿Qué te parece a ti?':'Añádelo para poder valorarlo.'}</p>
-   ${ya>=0?`<div class="estrellas">${[1,2,3,4,5].map(i=>`<button class="${i<=v?'on':''}" data-val="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>${v?`<small style="color:var(--mu);margin-left:8px">Tu valoración: ${v} de 5</small>`:''}`:''}</div>
+  ${panelValoracion(c,ya,v)}
  </div></div></div>`};
 
 V.curso=()=>{const c=MIOS[S.c],f=c.fases[S.f];c.vis=Date.now();guardar();const[pc,pcd]=fc(S.f);
@@ -237,6 +243,7 @@ V.crear=()=>`<div class="wrap"><div class="head"><div><h1>${S.addTo!=null?'Añad
   <div class="campo"><label for="links">Enlaces de YouTube</label><textarea id="links" rows="5" placeholder="Un enlace por línea: vídeos o listas de reproducción">${esc(S.links||'')}</textarea></div>
   <div class="enl" id="enl"></div>
   ${S.addTo==null?`<div class="campo"><label for="nf">Número de fases</label><div style="display:flex;align-items:center;gap:10px"><button class="btn sm" data-a="nf-">−</button><input id="nf" type="number" min="1" max="12" value="${S.nf||3}" style="width:80px;text-align:center"><button class="btn sm" data-a="nf+">+</button><small style="color:var(--mu)">Los vídeos se reparten en orden entre las fases</small></div></div>`:''}
+  ${S.addTo==null?`<div class="campo"><label>Nivel del curso</label><div class="seg" style="align-self:flex-start">${NIVELES.map(n=>`<button class="${S.niv===n?'on':''}" data-niv="${n}">${n}</button>`).join('')}</div></div>`:''}
   <button class="drop" data-a="mp4" style="width:100%;text-align:left">${ic('subir')}<span><b style="color:var(--tx)">Añadir vídeos del ordenador</b><br><small>MP4, M4V o WebM</small></span></button>
   <div style="margin-top:18px;display:flex;gap:10px"><button class="btn pri" data-a="analizar">Comprobar y generar lecciones</button>${S.addTo!=null?`<button class="btn ghost" data-a="editar">Cancelar</button>`:''}</div></div>
   <div class="panel" id="prev"><span class="kicker">Cómo se crean las lecciones</span><ul class="reglas" style="margin-top:14px">
@@ -249,6 +256,7 @@ V.crear=()=>`<div class="wrap"><div class="head"><div><h1>${S.addTo!=null?'Añad
 V.editar=()=>{const c=MIOS[S.c];
  return`<div class="top"><div class="in"><button class="back" data-a="finEditar" aria-label="Volver">${ic('atras')}</button><h2>Editar curso</h2><button class="btn pri sm" data-a="finEditar">Listo</button></div></div>
  <div class="wrap" style="max-width:860px"><div class="campo"><label for="et">Nombre del curso</label><input id="et" value="${esc(c.t)}"></div>
+ <div class="campo"><label>Nivel</label><div class="seg" style="align-self:flex-start">${NIVELES.map(n=>`<button class="${nivelDe(c)===n?'on':''}" data-enivel="${n}">${n}</button>`).join('')}</div></div>
  <p class="nota" style="margin:0 0 16px">Arrastra las lecciones para moverlas entre fases. Los cambios se guardan al momento.</p>
  ${c.fases.map((f,fi)=>`<section class="ed-fase" data-dropf="${fi}"><header><span class="pt" style="background:${fc(fi)[0]}"></span><input value="${esc(f.t)}" data-rf="${fi}" aria-label="Nombre de la fase">
   <button class="ico-b" data-mf="${fi}.-1" title="Subir fase" ${fi?'':'disabled'}>${ic('arriba')}</button><button class="ico-b" data-mf="${fi}.1" title="Bajar fase" ${fi<c.fases.length-1?'':'disabled'}>${ic('abajo')}</button><button class="ico-b" data-df="${fi}" title="Borrar fase">${ic('papelera')}</button></header>
@@ -260,6 +268,7 @@ V.ajustes=()=>{const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button 
  const sw=k=>`<button class="sw ${CFG[k]?'on':''}" data-sw="${k}" role="switch" aria-checked="${!!CFG[k]}"></button>`;
  const fila=(t,d,c)=>`<div class="fila"><span><b>${t}</b><small>${d}</small></span>${c}</div>`;
  return`<div class="wrap"><div class="head"><div><h1>Configuración</h1></div></div><div class="aj">
+ ${panelCuenta()}
  <div class="panel"><h3>Perfil</h3>${fila('Nombre','Aparece en el saludo del inicio',`<input class="inp" id="cfgNom" value="${esc(st.get('nombre',''))}" placeholder="Tu nombre">`)}${fila('Mostrar la hora','Hora y fecha en el inicio',sw('hora'))}</div>
  <div class="panel"><h3>Objetivo diario</h3>${fila('Lecciones al día','Cumplirlo cada día mantiene tu racha. Las lecciones saltadas no cuentan.',seg('meta',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]))}</div>
  <div class="panel"><h3>Apariencia</h3>${fila('Tema','',seg('tema',[['oscuro','Oscuro'],['claro','Claro']]))}${fila('Tamaño del texto','',seg('texto',[['pequeño','Pequeño'],['normal','Normal'],['grande','Grande']]))}${fila('Animaciones','Cartel que bota, brillo al terminar',sw('mov'))}</div>
@@ -270,7 +279,7 @@ V.ajustes=()=>{const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button 
 
 function tarjetaCat(c){const ya=MIOS.some(m=>m.id===c.id);
  return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div><div class="bd"><span class="tag">${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>
- <span class="meta" style="margin-top:auto;padding-top:6px">${c.fases.length} fases · ${total(c)} lecciones${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`}
+ <span class="meta" style="margin-top:auto;padding-top:6px">${etqNivel(c)} ${c.fases.length} fases · ${total(c)} lecciones${c.votos?` · ★ ${c.media}`:''}${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`}
 function tarjetaMia(c){const i=MIOS.indexOf(c);return`<button class="card" data-abrir="${i}"><div class="thumb" style="${portada(c)}">${terminado(c)?'<span class="hecho">Completado</span>':''}<span class="dur">${hm(minTot(c))}</span></div><div class="bd"><span class="tag">${esc(c.cat)}${c.pausa?' · Pausado':''}</span><h4>${esc(c.t)}</h4>
  <div class="prow" style="margin-top:auto;padding-top:8px"><div class="pbar"><i style="width:${pct(c)}%"></i></div>${pct(c)}%</div></div></button>`}
 
@@ -285,3 +294,29 @@ function camino(){const el=$('#path');if(!el)return;const c=MIOS[S.c],f=c.fases[
   ult=y;y+=gap+(s==='actual'?30:0)});
  el.style.height=(ult+140)+'px';el.innerHTML=h;const cur=el.querySelector('.nodo.actual');if(cur&&S.scroll){S.scroll=0;cur.scrollIntoView({block:'center'})}}
 const ro=new ResizeObserver(()=>camino());
+
+/* ---------- cuenta y valoraciones ---------- */
+const LOGO_G='<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.5 5.5 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6h-4a12 12 0 0 0 0 10.9z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>';
+const LOGO_GH='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>';
+function panelCuenta(){const c=CUENTA;
+ if(!NS)return`<div class="panel"><h3>Cuenta</h3><p class="nota" style="margin:6px 0 0">Las cuentas funcionan en la app de escritorio.</p></div>`;
+ if(!c.activo)return`<div class="panel"><h3>Cuenta</h3><p style="color:var(--mu);margin:6px 0 0;font-size:14px">Las cuentas de NextStep todavía no están activadas en esta versión. Tus cursos y tu progreso se guardan en este ordenador.</p></div>`;
+ if(c.dentro)return`<div class="panel"><h3>Cuenta</h3><div class="fila"><span><b>${esc(c.correo||c.nombre)}</b><small>Has entrado con ${{google:'Google',github:'GitHub',email:'tu correo'}[c.proveedor]||esc(c.proveedor)}. Puedes publicar cursos y valorar los de la comunidad.</small></span><button class="btn sm" data-a="cSalir">Cerrar sesión</button></div></div>`;
+ return`<div class="panel cuenta"><h3>Cuenta</h3><p style="color:var(--mu);margin:4px 0 14px;font-size:14px">Entra para publicar cursos y valorar los de la comunidad. No es obligatorio: sin cuenta todo lo demás funciona igual.</p>
+  <div class="provs"><button class="btn prov" data-a="cGoogle">${LOGO_G}Continuar con Google</button><button class="btn prov" data-a="cGithub">${LOGO_GH}Continuar con GitHub</button></div>
+  <div class="o"><span>o con tu correo</span></div>
+  ${S.codigoPara?`<p style="margin:0 0 8px;font-size:14px">Te hemos enviado un código de 6 cifras a <b>${esc(S.codigoPara)}</b>.</p><div class="fila-c"><input class="inp" id="cCod" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><button class="btn pri sm" data-a="cVerificar">Entrar</button><button class="btn ghost sm" data-a="cOtro">Usar otro correo</button></div>`
+  :`<div class="fila-c"><input class="inp" id="cMail" type="email" autocomplete="email" placeholder="tu@correo.com" value="${esc(S.correo||'')}"><button class="btn sm" data-a="cCodigo">Enviarme un código</button></div>`}
+  <p class="nota" style="margin:12px 0 0">Sin contraseñas: Google y GitHub se abren en tu navegador y por correo recibes un código de un solo uso. Tu sesión se guarda cifrada en este ordenador.</p></div>`}
+function panelValoracion(c,ya,v){
+ if(c.remoto){const puede=CUENTA.dentro&&!c.mio,mv=S.miVal&&S.miVal.id===c.id?S.miVal.n:0;
+  return`<div class="panel"><span class="kicker">Valoraciones de la comunidad</span><p style="margin:6px 0 10px;font-size:15px">${c.votos?`<b style="font-size:20px">★ ${c.media}</b> <span style="color:var(--mu)">· ${c.votos} ${c.votos==1?'valoración':'valoraciones'}</span>`:'<span style="color:var(--mu)">Aún nadie lo ha valorado.</span>'}</p>
+  ${c.mio?'<small style="color:var(--mu)">Es tu curso: no puedes valorarlo.</small>':puede?`<div class="estrellas">${[1,2,3,4,5].map(i=>`<button class="${i<=mv?'on':''}" data-val="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>${mv?`<small style="color:var(--mu);margin-left:8px">Tu valoración: ${mv} de 5</small>`:''}`:`<small style="color:var(--mu)">${CUENTA.activo?'<button class="btn sm ghost" style="padding:0" data-go="ajustes">Entra en tu cuenta</button> para valorarlo.':'Las valoraciones llegarán con las cuentas.'}</small>`}</div>`}
+ return`<div class="panel"><span class="kicker">Tu valoración</span><p style="margin:6px 0 10px;color:var(--mu);font-size:14px">${ya>=0?'¿Qué te parece este curso?':'Añádelo para poder valorarlo.'} Las valoraciones públicas son para los cursos de la comunidad.</p>
+   ${ya>=0?`<div class="estrellas">${[1,2,3,4,5].map(i=>`<button class="${i<=v?'on':''}" data-val="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>${v?`<small style="color:var(--mu);margin-left:8px">Tu valoración: ${v} de 5</small>`:''}`:''}</div>`}
+// Cursos de la comunidad que llegan de Supabase, con el formato de la app
+function desdeComunidad(r){const fases=(r.fases||[]).map(f=>({t:String(f.t||'Fase'),lec:(f.lec||[]).filter(l=>/^[\w-]{11}$/.test(l.vid)).map(l=>({t:String(l.t||'Lección'),vid:l.vid,a:+l.a||0,b:+l.b||60}))})).filter(f=>f.lec.length);
+ if(!fases.length)return null;const c={id:r.id,remoto:true,comunidad:true,t:String(r.titulo),desc:String(r.descripcion),cat:String(r.categoria),nivel:r.nivel,lang:r.lang==='en'?'en':'es',temas:(r.temas||[]).map(String),fases,vid:fases[0].lec[0].vid,autor:String(r.publicado_por||'Anónimo'),por:String(r.publicado_por||'Anónimo'),media:+r.media||0,votos:+r.votos||0,mio:!!r.mio};
+ normalizar(c);c.dur=c.fases.reduce((a,f)=>a+f.lec.reduce((x,l)=>x+(l.b-l.a),0),0);return c}
+async function cargarComunidad(){if(!NS||!NS.comunidad||!CUENTA.activo)return;const r=await NS.comunidad.listar();if(!r.ok)return;COMUNIDAD=r.datos.map(desdeComunidad).filter(Boolean);
+ MIOS.forEach(m=>{const k=COMUNIDAD.find(x=>x.id===m.id);if(k){m.media=k.media;m.votos=k.votos}});if(['catalogo','inicio','ficha'].includes(S.v))pintar()}
