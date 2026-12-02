@@ -2,10 +2,10 @@
 /* ---------- reproductor real (YouTube o MP4) ---------- */
 let tmr=null,PL=null;
 let _ytApi=null;const ytApi=()=>_ytApi||(_ytApi=new Promise((ok,ko)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{_ytApi=null;ko()};document.head.appendChild(sc)}));
-const icoPP=on=>on?`<svg viewBox="0 0 24 24" style="width:18px;height:18px" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:NODO.play.replace('<svg','<svg style="width:18px;height:18px"');
+const icoPP=on=>on?`<svg viewBox="0 0 24 24" style="width:20px;height:20px" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:NODO.play.replace('<svg','<svg style="width:20px;height:20px"');
 async function montarReproductor(){const c=MIOS[S.c],L=plano(c)[S.l],vid=L.vid||c.vid,a=L.a||0,b=L.b??(L.dur*60);
  const p={a,b,fin:false,on:false,listo:false};PL=p;const caja=$('#yt');
- const tick=()=>{if(PL!==p||!$('#bar'))return clearInterval(tmr);const t=p.time();const rel=Math.max(0,Math.min(t-a,b-a));$('#bar').style.width=rel/(b-a)*100+'%';$('#tt').textContent=reloj(rel);const on=p.playing();if(on!==p.on){p.on=on;$('#ppb').innerHTML=icoPP(on)}
+ const tick=()=>{if(PL!==p||!$('#bar'))return clearInterval(tmr);const t=p.time();const rel=Math.max(0,Math.min(t-a,b-a));$('#bar').style.width=rel/(b-a)*100+'%';$('#tt').textContent=reloj(rel);const on=p.playing();if(on!==p.on){p.on=on;$('#ppb').innerHTML=icoPP(on);$('#vid').classList.toggle('pausado',!on)}
   if(!p.fin&&t>=b-0.25){p.fin=true;p.pause();p.seek(b-0.1);$('#vid').classList.add('acabado');$('#sig').classList.add('brilla');if(CFG.sonidos)pitido();if(CFG.auto)setTimeout(()=>{const s=$('#sig');if(s&&S.v==='leccion'&&PL===p)s.click()},1500)}};
  if(L.archivo){const v=document.createElement('video');v.src='/video?p='+encodeURIComponent(L.archivo);v.preload='auto';v.style.cssText='width:100%;height:100%;background:#000';caja.replaceWith(v);v.id='yt';
   Object.assign(p,{play:()=>{if(p.fin)return;v.play()},pause:()=>v.pause(),seek:x=>{v.currentTime=x},time:()=>v.currentTime,playing:()=>!v.paused&&!v.ended,rate:r=>{v.playbackRate=r}});
@@ -13,10 +13,13 @@ async function montarReproductor(){const c=MIOS[S.c],L=plano(c)[S.l],vid=L.vid||
   clearInterval(tmr);tmr=setInterval(tick,200);return}
  try{await ytApi()}catch(e){const k=$('#carga');if(k)k.textContent='No se pudo cargar YouTube. Revisa tu conexión a internet.';return}
  if(PL!==p)return;
- const yp=new YT.Player(caja,{videoId:vid,playerVars:{start:Math.floor(a),end:Math.ceil(b),rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0,disablekb:1},
+ const yp=new YT.Player(caja,{videoId:vid,playerVars:{start:Math.floor(a),end:Math.ceil(b),controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0,disablekb:1,cc_load_policy:0},
   events:{onReady:()=>{p.listo=true;yp.setPlaybackRate(+S.vel);$('#carga')&&$('#carga').remove()},onError:e=>{const k=$('#carga')||document.createElement('div');k.className='carga';k.id='carga';$('#vid').appendChild(k);k.textContent={2:'El enlace del vídeo no es válido.',5:'Este vídeo no se puede reproducir aquí.',100:'El vídeo ya no existe o es privado.',101:'El autor no permite verlo fuera de YouTube.',150:'El autor no permite verlo fuera de YouTube.'}[e.data]||'No se pudo reproducir el vídeo.'}}});
  Object.assign(p,{yp,play:()=>{if(p.fin||!p.listo)return;yp.playVideo()},pause:()=>p.listo&&yp.pauseVideo(),seek:x=>p.listo&&yp.seekTo(x,true),time:()=>p.listo&&yp.getCurrentTime?yp.getCurrentTime()||a:a,playing:()=>p.listo&&yp.getPlayerState&&yp.getPlayerState()===1,rate:r=>p.listo&&yp.setPlaybackRate(r)});
  clearInterval(tmr);tmr=setInterval(tick,200)}
+// la barra de NextStep se oculta sola mientras se reproduce y vuelve al mover el ratón (también a pantalla completa)
+let _ba=null;function barraAuto(){const v=$('#vid');if(!v)return;v.classList.add('pausado');const mostrar=()=>{v.classList.add('activo');clearTimeout(_ba);_ba=setTimeout(()=>v.classList.remove('activo'),2500)};
+ v.onmousemove=mostrar;v.onmouseleave=()=>v.classList.remove('activo');const k=$('#capa');k.onclick=()=>{pp();mostrar()};k.ondblclick=()=>document.querySelector('[data-a=full]').click()}
 function pp(){if(!PL||!PL.listo)return;if(PL.fin)return;PL.playing()?PL.pause():PL.play()}
 function mover(seg){if(!PL||!PL.listo)return;const t=Math.max(PL.a,Math.min(PL.b-0.5,PL.time()+seg));PL.seek(t)}
 function repetir(){if(!PL)return;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a);PL.play()}
@@ -84,7 +87,7 @@ function pintar(){clearInterval(tmr);if(PL){try{PL.yp&&PL.yp.destroy()}catch(e){
  const o=$('#orden');if(o)o.onchange=()=>{S.orden=o.value;pintar()};
  const nt=$('#nota');if(nt)nt.oninput=()=>st.set('n.'+MIOS[S.c].id+'.'+S.l,nt.value);
  const vl=$('#vel');if(vl)vl.onchange=()=>{S.vel=vl.value;PL&&PL.rate(+S.vel)};
- if(S.v==='leccion'){montarReproductor();$('#tl').onclick=ev=>{if(!PL||!PL.listo)return;const r=$('#tl').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a+x*(PL.b-PL.a))}}
+ if(S.v==='leccion'){montarReproductor();barraAuto();$('#tl').onclick=ev=>{if(!PL||!PL.listo)return;const r=$('#tl').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a+x*(PL.b-PL.a))}}
  const lk=$('#links');if(lk){lk.oninput=()=>{clearTimeout(_pe);_pe=setTimeout(pintarEnlaces,600)};pintarEnlaces()}
  const cn=$('#cfgNom');if(cn)cn.onchange=()=>{st.set('nombre',cn.value.trim());toast('Nombre guardado')};
  const et=$('#et');if(et)et.onchange=()=>{MIOS[S.c].t=et.value.trim()||MIOS[S.c].t;guardar()};
@@ -143,8 +146,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(a==='volverCurso')ir('curso',{f:plano(c)[S.l].fi,scroll:1});
  else if(a==='pp')pp();
  else if(a==='repetir')repetir();
- else if(a==='full'){const v=$('#vid');try{(v.requestFullscreen?v.requestFullscreen():Promise.reject()).catch(()=>toast('La pantalla completa no está disponible aquí'))}catch(e){toast('La pantalla completa no está disponible aquí')}}
- else if(a==='atajos')modal(`<h3>Atajos de teclado</h3><div class="atajos"><kbd>Espacio</kbd><span>Reproducir o pausar</span><kbd>←</kbd><span>Retroceder 5 segundos</span><kbd>→</kbd><span>Avanzar 5 segundos</span><kbd>N</kbd><span>Siguiente lección</span><kbd>M</kbd><span>Añadir marca de tiempo a tus notas</span><kbd>F</kbd><span>Pantalla completa</span><kbd>Esc</kbd><span>Cerrar ventanas</span></div><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
+ else if(a==='m10')mover(-10);
+ else if(a==='p10')mover(10);
+ else if(a==='full'){const v=$('#vid');if(document.fullscreenElement)return document.exitFullscreen();try{(v.requestFullscreen?v.requestFullscreen():Promise.reject()).catch(()=>toast('La pantalla completa no está disponible aquí'))}catch(e){toast('La pantalla completa no está disponible aquí')}}
+ else if(a==='atajos')modal(`<h3>Atajos de teclado</h3><div class="atajos"><kbd>Espacio</kbd><span>Reproducir o pausar</span><kbd>←</kbd><span>Retroceder 10 segundos</span><kbd>→</kbd><span>Avanzar 10 segundos</span><kbd>N</kbd><span>Siguiente lección</span><kbd>M</kbd><span>Añadir marca de tiempo a tus notas</span><kbd>F</kbd><span>Pantalla completa</span><kbd>Esc</kbd><span>Cerrar ventanas</span></div><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
  else if(a==='sig'){c.prog=c.prog||[];const nueva=!c.prog[S.l];if(nueva){c.prog[S.l]='hecha';sumarDia()}else if(c.prog[S.l]==='saltada'){c.prog[S.l]='hecha';sumarDia()}guardar();
   const L=plano(c)[S.l],fin=L.li===c.fases[L.fi].lec.length-1&&hechasFase(c,L.fi)===c.fases[L.fi].lec.length;
   if(terminado(c)&&S.l+1>=total(c))return modal(`<div style="text-align:center"><div style="width:84px;height:84px;margin:0 auto 14px">${LOGOS[0].s('var(--ac)')}</div><h3 style="font-size:22px">¡Curso completado!</h3><p style="margin-top:6px">${esc(c.t)}</p></div><div class="row" style="justify-content:center"><button class="btn" data-a="repasoFin">Ver repaso</button>${!VAL[c.id]&&!c.propio?`<button class="btn" data-ficha="${c.id}">Valorar</button>`:''}<button class="btn pri" data-go="cursos">Mis cursos</button></div>`);
@@ -188,14 +193,17 @@ function abrirCurso(i){const k=MIOS[i];ir('curso',{c:i,f:faseDe(k,actual(k)),scr
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape')return cerrar();if(S.v!=='leccion'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||$('#modal').classList.contains('on'))return;
 
- if(e.key===' '){e.preventDefault();pp()}else if(e.key==='ArrowRight'){e.preventDefault();mover(5)}else if(e.key==='ArrowLeft'){e.preventDefault();mover(-5)}
+ if(e.key===' '){e.preventDefault();pp()}else if(e.key==='ArrowRight'){e.preventDefault();mover(10)}else if(e.key==='ArrowLeft'){e.preventDefault();mover(-10)}
  else if(e.key.toLowerCase()==='n')$('#sig').click();else if(e.key.toLowerCase()==='m'){e.preventDefault();document.querySelector('[data-a=marca]').click()}else if(e.key.toLowerCase()==='f')document.querySelector('[data-a=full]').click()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')cerrar()});
 setInterval(()=>{const h=$('#hora');if(h)h.textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})},10000);
 const URL_CAT='https://raw.githubusercontent.com/Uquenttin/nextstep/main/app/';
 // el catálogo se divide en varias partes: catalogo.json lista la versión y los archivos
-async function leerCatalogo(base,opc){const idx=await (await fetch(base+'catalogo.json',opc)).json();if(idx.cursos)return idx;
- const ps=await Promise.all((idx.partes||[]).map(p=>fetch(base+p,opc).then(r=>{if(!r.ok)throw new Error(p);return r.json()})));return{version:idx.version,cursos:ps.flatMap(p=>p.cursos)}}
+// catalogo.json tiene la primera parte; catalogo-partes.json lista las partes añadidas después
+async function leerCatalogo(base,opc){const pedir=p=>fetch(base+p,opc).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
+ const idx=await pedir('catalogo.json');let partes=[];try{partes=await pedir('catalogo-partes.json')}catch(e){}
+ const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();
+ return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id))}}
 async function iniciar(){let cat=null;
  try{cat=await leerCatalogo('',{})}catch(e){cat={version:0,cursos:[]}}
  const guardado=st.get('catRemoto',null);if(guardado&&guardado.version>cat.version)cat=guardado;
