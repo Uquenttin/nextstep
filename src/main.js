@@ -12,7 +12,8 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 let ventana = null, puerto = 0;
 const permitidos = new Set(); // vídeos locales que el usuario eligió
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// Si NextStep ya está abierto, esta copia (p. ej. la que abre el navegador al iniciar sesión) le pasa el enlace y se cierra al momento
+if (!app.requestSingleInstanceLock()) app.exit(0);
 // nextstep://auth devuelve el inicio de sesión de Google o GitHub a la app
 if (process.defaultApp && process.argv[1]) app.setAsDefaultProtocolClient(cuenta.ESQUEMA, process.execPath, [path.resolve(process.argv[1])]);
 else app.setAsDefaultProtocolClient(cuenta.ESQUEMA);
@@ -60,9 +61,9 @@ function servirVideo(p, req, res) {
 
 function leerDatos() { try { return JSON.parse(fs.readFileSync(DATOS(), 'utf8')); } catch (e) { return {}; } }
 function escribirDatos(d) {
-  const tmp = DATOS() + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(d));
-  fs.renameSync(tmp, DATOS());
+  const tmp = DATOS() + '.tmp', txt = JSON.stringify(d);
+  try { fs.writeFileSync(tmp, txt); fs.renameSync(tmp, DATOS()); }
+  catch (e) { fs.writeFileSync(DATOS(), txt); try { fs.rmSync(tmp, { force: true }); } catch (x) {} } // Windows a veces bloquea el renombrado
 }
 
 async function crearVentana() {
@@ -92,7 +93,10 @@ const manejar = (canal, fn) => ipcMain.handle(canal, (e, ...a) => { if (!deLaApp
 // Las acciones de cuenta devuelven {ok, datos} o {ok:false, error} con un mensaje en español
 const seguro = fn => async (e, ...a) => { try { return { ok: true, datos: await fn(...a) }; } catch (x) { return { ok: false, error: x instanceof cuenta.ErrorCuenta ? x.message : 'Algo ha fallado. Inténtalo de nuevo.' }; } };
 ipcMain.on('datos:cargar', e => { e.returnValue = deLaApp(e) ? leerDatos() : {}; });
-manejar('datos:guardar', (e, d) => { if (!d || typeof d !== 'object' || Array.isArray(d)) return false; escribirDatos(d); return true; });
+const datosValidos = d => d && typeof d === 'object' && !Array.isArray(d);
+manejar('datos:guardar', (e, d) => { if (!datosValidos(d)) return false; try { escribirDatos(d); return true; } catch (x) { return false; } });
+// Guardado inmediato al cerrar la ventana, para no perder el último cambio
+ipcMain.on('datos:guardarYa', (e, d) => { let ok = false; if (deLaApp(e) && datosValidos(d)) { try { escribirDatos(d); ok = true; } catch (x) {} } e.returnValue = ok; });
 manejar('yt:info', (e, id) => yt.video(String(id)));
 manejar('yt:lista', (e, id) => yt.lista(String(id)));
 manejar('externo', (e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
@@ -103,6 +107,7 @@ manejar('cuenta:codigo', seguro(c => cuenta.enviarCodigo(c)));
 manejar('cuenta:verificar', seguro((c, k) => cuenta.verificarCodigo(c, k)));
 manejar('cuenta:salir', seguro(() => cuenta.salir()));
 manejar('cuenta:nombre', seguro(n => cuenta.cambiarNombre(n)));
+manejar('cuenta:usuario', seguro(u => cuenta.cambiarUsuario(u)));
 manejar('comunidad:listar', seguro(() => cuenta.listar()));
 manejar('comunidad:publicar', seguro(c => cuenta.publicar(c)));
 manejar('comunidad:valorar', seguro((id, n) => cuenta.valorar(id, n)));

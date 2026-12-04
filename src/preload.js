@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('ns', {
   datos: ipcRenderer.sendSync('datos:cargar'),
   guardar: d => ipcRenderer.invoke('datos:guardar', d),
+  guardarYa: d => ipcRenderer.sendSync('datos:guardarYa', d),
   video: id => ipcRenderer.invoke('yt:info', id),
   lista: id => ipcRenderer.invoke('yt:lista', id),
   elegirMP4: () => ipcRenderer.invoke('mp4:elegir'),
@@ -19,6 +20,7 @@ contextBridge.exposeInMainWorld('ns', {
     verificar: (c, k) => ipcRenderer.invoke('cuenta:verificar', c, k),
     salir: () => ipcRenderer.invoke('cuenta:salir'),
     nombre: n => ipcRenderer.invoke('cuenta:nombre', n),
+    usuario: u => ipcRenderer.invoke('cuenta:usuario', u),
     alCambiar: fn => ipcRenderer.on('cuenta', (e, x) => fn(x))
   },
   comunidad: {
