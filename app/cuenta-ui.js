@@ -14,6 +14,7 @@ const campoUsuario=(id,txt)=>`<div class="fila-c"><label class="arroba"><span>@<
 // Configuración → Cuenta
 panelCuenta=function(){const c=CUENTA;
  if(!NS)return`<div class="panel"><h3>Cuenta</h3><p class="nota" style="margin:6px 0 0">Las cuentas funcionan en la app de escritorio.</p></div>`;
+ if(c.caido)return`<div class="panel"><h3>Cuenta</h3><p style="color:var(--mu);margin:6px 0 0;font-size:14px">Las cuentas no están disponibles ahora mismo, así que el inicio de sesión está desactivado. Tus cursos y tu progreso siguen guardándose en este ordenador y nada se envía a ningún servidor. NextStep lo vuelve a comprobar solo cada pocos minutos.</p></div>`;
  if(!c.activo)return`<div class="panel"><h3>Cuenta</h3><p style="color:var(--mu);margin:6px 0 0;font-size:14px">Las cuentas de NextStep todavía no están activadas en esta versión. Tus cursos y tu progreso se guardan en este ordenador.</p></div>`;
  if(c.dentro)return`<div class="panel cuenta"><h3>Cuenta</h3><div class="fila"><span><b>${esc(c.correo||c.nombre)}</b><small>Has entrado con ${{google:'Google',github:'GitHub',email:'tu correo'}[c.proveedor]||esc(c.proveedor)}.</small></span><button class="btn sm" data-a="cSalir">Cerrar sesión</button></div>
   <div class="fila" style="display:block"><b>Nombre de usuario</b><small style="display:block;margin-bottom:10px">Es público: aparece en los cursos que publiques. Tu nombre del saludo no se comparte.</small>${campoUsuario('uAj',c.usuario?'Cambiar':'Guardar')}</div></div>`;
