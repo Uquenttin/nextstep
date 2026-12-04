@@ -1,8 +1,8 @@
 {
   "name": "nextstep",
   "productName": "NextStep",
-  "version": "0.2.1",
-  "description": "Convierte vídeos de YouTube en cursos paso a paso.",
+  "version": "0.3.0",
+  "description": "Convierte vídeos de YouTube, Internet Archive y más en cursos paso a paso.",
   "main": "src/main.js",
   "author": "Uquenttin",
   "license": "MIT",
