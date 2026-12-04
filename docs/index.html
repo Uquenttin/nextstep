@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextStep — Convierte cualquier vídeo en un curso</title>
+<meta name="description" content="NextStep es una app gratuita para Windows que convierte vídeos de YouTube y MP4 en cursos por pasos, con rachas, repasos y más de 370 cursos listos.">
+<meta name="theme-color" content="#0b0b0e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="NextStep — Convierte cualquier vídeo en un curso">
+<meta property="og:description" content="Gratis, sin IA y sin anuncios. Más de 370 cursos listos para empezar.">
+<style>
+:root{--bg:#0b0b0e;--s1:#131318;--s2:#1a1a21;--bd:#26262f;--tx:#f1f1f4;--mu:#9a9caa;--fa:#62646f;--ac:#7b6cf6;--ac2:#b4a9ff;--ok:#3fbf73;--fire:#ff9b3d;--r:22px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.6 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ac);color:#fff}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#2c2c36;border-radius:9px;border:2px solid var(--bg)}
+.w{max-width:1180px;margin:0 auto;padding:0 24px}
+/* fondo */
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(600px circle at var(--mx,50%) var(--my,20%),#7b6cf614,transparent 60%)}
+.grid-bg{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 70%)}
+main,header,footer{position:relative;z-index:1}
+/* nav */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:28px;padding:10px 12px 10px 18px;border:1px solid var(--bd);border-radius:999px;background:#0f0f14cc;backdrop-filter:blur(14px);width:min(860px,calc(100% - 28px));transition:.3s}
+nav.sc{background:#0f0f14f2;box-shadow:0 10px 40px #0008}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em}
+.logo svg{width:28px;height:28px}
+nav .lk{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--mu)}
+nav .lk a:hover{color:var(--tx)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .3s,background .2s;cursor:pointer;border:0}
+.btn.p{background:var(--ac);color:#fff;box-shadow:0 0 0 1px #ffffff22 inset,0 8px 30px #7b6cf655}
+.btn.p:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #ffffff33 inset,0 14px 40px #7b6cf680}
+.btn.g{background:var(--s2);border:1px solid var(--bd);color:var(--tx)}
+.btn.g:hover{background:#22222b}
+nav .btn{padding:9px 16px;font-size:14px}
+@media(max-width:720px){nav .lk{display:none}nav .btn{margin-left:auto}}
+/* hero */
+.hero{padding:170px 0 60px;text-align:center;position:relative}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:1px solid var(--bd);border-radius:999px;background:var(--s1);font-size:13px;color:var(--mu)}
+.badge b{background:var(--ac);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
+h1{font-size:clamp(44px,8vw,96px);line-height:.98;letter-spacing:-.045em;font-weight:800;margin:26px auto 22px;max-width:980px}
+h1 .wd{display:inline-block;opacity:0;transform:translateY(40px) rotate(4deg);filter:blur(8px);animation:wd .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wd{to{opacity:1;transform:none;filter:none}}
+.grad{background:linear-gradient(100deg,#fff 0%,var(--ac2) 40%,var(--ac) 60%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wd .9s cubic-bezier(.2,.8,.2,1) forwards,sh 6s linear infinite}
+@keyframes sh{to{background-position:-250% 0}}
+.sub{font-size:clamp(17px,2vw,20px);color:var(--mu);max-width:640px;margin:0 auto 34px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.note{margin-top:18px;font-size:13px;color:var(--fa)}
+.fade{opacity:0;transform:translateY(18px);animation:wd 1s cubic-bezier(.2,.8,.2,1) forwards}
+/* mockup */
+.stage{perspective:1600px;margin:70px auto 0;max-width:1040px}
+.win{border:1px solid var(--bd);border-radius:18px;background:var(--s1);box-shadow:0 50px 120px #000a,0 0 0 1px #ffffff08 inset;overflow:hidden;transform:rotateX(18deg) scale(.94);transform-origin:50% 0;transition:transform .15s linear;text-align:left}
+.bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid var(--bd);background:#101015}
+.bar i{width:11px;height:11px;border-radius:50%;background:#2d2d36}
+.bar span{margin-left:12px;font-size:12px;color:var(--fa)}
+.app{display:grid;grid-template-columns:200px 1fr 260px;min-height:440px}
+.side{border-right:1px solid var(--bd);padding:18px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}
+.side div{padding:8px 12px;border-radius:10px;display:flex;gap:10px;align-items:center}
+.side .on{background:#7b6cf622;color:var(--tx)}
+.side em{width:14px;height:14px;border-radius:4px;background:#2c2c36;flex:none}
+.side .on em{background:var(--ac)}
+.path{position:relative;padding:28px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.path h4{align-self:flex-start;font-size:13px;color:var(--mu);font-weight:500}
+.path h3{align-self:flex-start;font-size:22px;letter-spacing:-.02em;margin-top:-16px}
+.node{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:800;position:relative;box-shadow:0 6px 0 #0006;transition:.3s}
+.node.d{background:var(--ok);box-shadow:0 6px 0 #2a8a52}
+.node.c{background:var(--ac);box-shadow:0 6px 0 #4f42c4;animation:bob 2.2s ease-in-out infinite}
+.node.c::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--ac);opacity:.5;animation:ring 2.2s ease-out infinite}
+.node.l{background:#25252e;color:#555}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes ring{from{transform:scale(.9);opacity:.6}to{transform:scale(1.35);opacity:0}}
+.n1{margin-left:-120px}.n2{margin-left:-40px}.n3{margin-left:60px}.n4{margin-left:110px}.n5{margin-left:30px}
+.panel{border-left:1px solid var(--bd);padding:18px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.card small{color:var(--mu);font-size:12px}
+.streak{display:flex;align-items:center;gap:12px}
+.flame{font-size:30px;animation:fl 1.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes fl{50%{transform:scale(1.12) rotate(-4deg)}}
+.streak b{font-size:26px;letter-spacing:-.03em}
+.week{display:flex;gap:6px;margin-top:10px}
+.week span{flex:1;height:26px;border-radius:7px;background:#25252e;font-size:10px;display:grid;place-items:center;color:var(--fa)}
+.week span.y{background:var(--fire);color:#3a1d00;font-weight:700}
+.prog{height:8px;border-radius:9px;background:#25252e;overflow:hidden;margin-top:9px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;animation:pg 2.4s 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes pg{to{width:68%}}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side,.panel{display:none}}
+/* marquee */
+.mq{margin:110px 0 0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq p{text-align:center;color:var(--fa);font-size:13px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:22px}
+.trk{display:flex;gap:12px;width:max-content;animation:mq 45s linear infinite}
+.trk.r{animation-direction:reverse;margin-top:12px;animation-duration:55s}
+.mq:hover .trk{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.chip{padding:10px 18px;border:1px solid var(--bd);border-radius:999px;background:var(--s1);white-space:nowrap;font-size:15px;color:var(--mu);display:flex;gap:9px;align-items:center}
+.chip b{color:var(--tx);font-weight:600}
+/* secciones */
+section{padding:130px 0 0}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:var(--ac2);font-weight:600}
+h2{font-size:clamp(34px,5vw,58px);line-height:1.02;letter-spacing:-.04em;font-weight:800;margin:14px 0 18px}
+.lead{color:var(--mu);font-size:18px;max-width:560px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.feat{display:grid;grid-template-columns:1fr 1.1fr;gap:70px;align-items:center;margin-top:110px}
+.feat.inv .tx{order:2}
+.feat ul{list-style:none;margin-top:24px;display:grid;gap:12px}
+.feat li{display:flex;gap:12px;color:var(--mu)}
+.feat li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:6px;background:#7b6cf633 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' stroke='%23b4a9ff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.vis{border:1px solid var(--bd);border-radius:var(--r);background:linear-gradient(160deg,var(--s2),var(--s1));padding:28px;position:relative;overflow:hidden;min-height:340px}
+.vis::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:var(--ac);filter:blur(120px);opacity:.18;top:-120px;right:-100px}
+@media(max-width:900px){.feat{grid-template-columns:1fr;gap:34px}.feat.inv .tx{order:0}}
+/* vis 1: pegar enlace */
+.url{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;font:14px ui-monospace,Consolas,monospace;color:var(--mu)}
+.url .yt{width:26px;height:18px;border-radius:5px;background:#ff3d3d;flex:none;position:relative}
+.url .yt::after{content:"";position:absolute;left:10px;top:5px;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.typed{border-right:2px solid var(--ac2);white-space:nowrap;overflow:hidden;display:inline-block;max-width:0}
+.in .typed{animation:ty 1.6s steps(30) .4s forwards,cur .8s step-end infinite}
+@keyframes ty{to{max-width:300px}}@keyframes cur{50%{border-color:transparent}}
+.arrow{height:40px;width:2px;background:linear-gradient(var(--ac),transparent);margin:6px auto}
+.phases{display:grid;gap:9px}
+.ph{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);font-size:14px;opacity:0;transform:translateX(-20px);transition:.6s cubic-bezier(.2,.8,.2,1)}
+.in .ph{opacity:1;transform:none}
+.in .ph:nth-child(1){transition-delay:2.1s}.in .ph:nth-child(2){transition-delay:2.3s}.in .ph:nth-child(3){transition-delay:2.5s}.in .ph:nth-child(4){transition-delay:2.7s}
+.ph span{font:12px ui-monospace,monospace;color:var(--fa);margin-left:auto}
+.ph i{width:24px;height:24px;border-radius:50%;background:var(--ac);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+/* vis 2: quiz */
+.q{font-size:18px;font-weight:600;margin-bottom:16px;letter-spacing:-.01em}
+.opt{padding:13px 16px;border-radius:12px;border:2px solid var(--bd);border-bottom-width:4px;margin-bottom:10px;font-size:15px;transition:.4s;background:var(--bg)}
+.in .opt.ok{animation:okk .5s 1.2s forwards}
+@keyframes okk{to{border-color:var(--ok);background:#3fbf7320;color:#9ff0c0}}
+.toast{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--ok);color:#06210f;font-weight:700;opacity:0;transform:translateY(16px);transition:.5s 1.7s cubic-bezier(.2,.8,.2,1)}
+.in .toast{opacity:1;transform:none}
+.xp{margin-left:auto;background:#06210f22;padding:3px 10px;border-radius:999px;font-size:13px}
+/* vis 3: calendario */
+.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
+.cal i{aspect-ratio:1;border-radius:5px;background:#22222a;transform:scale(.4);opacity:0;transition:.4s cubic-bezier(.3,1.6,.5,1)}
+.in .cal i{transform:none;opacity:1}
+.cal i.a{background:#7b6cf655}.cal i.b{background:#7b6cf6aa}.cal i.c{background:var(--ac)}
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:20px}
+.big b{font-size:64px;letter-spacing:-.05em;line-height:1}
+.big span{color:var(--mu)}
+/* vis 4: niveles */
+.lv{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.lv span{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid}
+.lv .a{color:#7de3a6;border-color:#3fbf7355;background:#3fbf7314}.lv .b{color:#8ec5ff;border-color:#4b9cff55;background:#4b9cff14}.lv .c{color:#ffc48a;border-color:#ff9b3d55;background:#ff9b3d14}.lv .e{color:#ff9db0;border-color:#ff5c7c55;background:#ff5c7c14}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:12px;transition:transform .3s}
+.mc:hover{transform:translateY(-4px)}
+.th{height:62px;border-radius:9px;margin-bottom:10px;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.mc b{font-size:13px;display:block}.mc small{font-size:11px;color:var(--fa)}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px}
+.bx{border:1px solid var(--bd);border-radius:var(--r);background:var(--s1);padding:28px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s}
+.bx:hover{border-color:#3a3a48;transform:translateY(-4px)}
+.bx::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,0),#7b6cf61c,transparent 50%);opacity:0;transition:.3s;pointer-events:none}
+.bx:hover::after{opacity:1}
+.bx .ic{width:44px;height:44px;border-radius:12px;background:#7b6cf622;display:grid;place-items:center;font-size:22px;margin-bottom:18px}
+.bx h3{font-size:19px;letter-spacing:-.02em;margin-bottom:8px}
+.bx p{color:var(--mu);font-size:15px}
+.bx.w2{grid-column:span 2}
+@media(max-width:900px){.bento{grid-template-columns:1fr}.bx.w2{grid-column:auto}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--bd);border-radius:var(--r);margin-top:56px;background:var(--s1)}
+.st{padding:34px 26px;border-right:1px solid var(--bd)}
+.st:last-child{border:0}
+.st b{font-size:52px;letter-spacing:-.05em;line-height:1;display:block;background:linear-gradient(180deg,#fff,#a9a9b8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.st span{color:var(--mu);font-size:14px}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.st:nth-child(2){border-right:0}.st:nth-child(-n+2){border-bottom:1px solid var(--bd)}}
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;counter-reset:s}
+.step{padding:30px;border-radius:var(--r);border:1px solid var(--bd);background:var(--s1);counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ac);font-weight:800;margin-bottom:20px}
+.step h3{font-size:19px;margin-bottom:8px}.step p{color:var(--mu);font-size:15px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+/* faq */
+.faq{max-width:780px;margin:50px auto 0}
+details{border-bottom:1px solid var(--bd)}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-size:18px;font-weight:600;display:flex;justify-content:space-between;gap:20px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:1;color:var(--ac2);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mu);padding:0 0 22px}
+/* final */
+.final{margin:140px 0 0;padding:90px 30px;text-align:center;border-radius:32px;border:1px solid var(--bd);background:radial-gradient(ellipse at 50% 120%,#7b6cf655,transparent 60%),var(--s1);position:relative;overflow:hidden}
+.final h2{max-width:760px;margin:0 auto 18px}
+.final .lead{margin:0 auto 34px}
+.orb{position:absolute;border-radius:50%;border:1px solid #7b6cf633;left:50%;top:100%;transform:translate(-50%,-50%);animation:orb 6s ease-in-out infinite}
+@keyframes orb{50%{transform:translate(-50%,-50%) scale(1.06)}}
+footer{padding:80px 0 50px;color:var(--fa);font-size:14px}
+footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;border-top:1px solid var(--bd);padding-top:36px}
+footer a:hover{color:var(--tx)}
+footer .lk{display:flex;gap:22px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}h1 .wd,.fade,.rv,.ph,.toast,.cal i{opacity:1!important;transform:none!important;filter:none!important}.typed{max-width:300px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<nav id="nav">
+  <a href="#" class="logo"><svg viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="30" fill="#7b6cf6"/><circle cx="38" cy="80" r="12" fill="#fff"/><circle cx="60" cy="58" r="12" fill="#fff" opacity=".7"/><circle cx="82" cy="36" r="12" fill="#fff" opacity=".4"/></svg>NextStep</a>
+  <div class="lk"><a href="#como">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#faq">Preguntas</a><a href="https://github.com/Uquenttin/nextstep">GitHub</a></div>
+  <a class="btn p" href="https://github.com/Uquenttin/nextstep/releases/latest">Descargar</a>
+</nav>
+
+<header class="hero">
+  <div class="grid-bg"></div>
+  <div class="w">
+    <span class="badge fade" style="animation-delay:.05s"><b>Nuevo</b> Cuentas, niveles y 370+ cursos</span>
+    <h1 id="h1">Convierte cualquier vídeo en un <span class="grad">curso de verdad</span></h1>
+    <p class="sub fade" style="animation-delay:.7s">NextStep transforma vídeos de YouTube y MP4 en lecciones cortas, con preguntas, rachas y progreso. Gratis, sin anuncios y sin IA.</p>
+    <div class="cta fade" style="animation-delay:.85s">
+      <a class="btn p" href="https://github.com/Uquenttin/nextstep/releases/latest"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.3 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg>Descargar para Windows</a>
+      <a class="btn g" href="#como">Ver cómo funciona</a>
+    </div>
+    <p class="note fade" style="animation-delay:1s">Gratis para siempre · Código abierto · Windows 10 y 11</p>
+
+    <div class="stage fade" style="animation-delay:1.05s">
+      <div class="win" id="win">
+        <div class="bar"><i></i><i></i><i></i><span>NextStep</span></div>
+        <div class="app">
+          <div class="side">
+            <div class="on"><em></em>Inicio</div><div><em></em>Catálogo</div><div><em></em>Crear curso</div><div><em></em>Comunidad</div><div><em></em>Ajustes</div>
+          </div>
+          <div class="path">
+            <h4>Programación · Principiante</h4>
+            <h3>Python desde cero</h3>
+            <div class="node d n1">✓</div>
+            <div class="node d n2">✓</div>
+            <div class="node c n3">▶</div>
+            <div class="node l n4">4</div>
+            <div class="node l n5">5</div>
+          </div>
+          <div class="panel">
+            <div class="card"><div class="streak"><span class="flame">🔥</span><div><b>12</b><br><small>días de racha</small></div></div>
+              <div class="week"><span class="y">L</span><span class="y">M</span><span class="y">X</span><span class="y">J</span><span class="y">V</span><span>S</span><span>D</span></div></div>
+            <div class="card"><small>Objetivo de hoy</small><div style="font-weight:700;margin-top:4px">2 de 3 lecciones</div><div class="prog"><i></i></div></div>
+            <div class="card"><small>Siguiente</small><div style="font-weight:600;margin-top:4px">Bucles y condiciones</div><small>8 min · 4 preguntas</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="mq">
+    <p>Más de 370 cursos en 20 categorías</p>
+    <div class="trk" id="t1"></div>
+    <div class="trk r" id="t2"></div>
+  </div>
+
+  <section id="como"><div class="w">
+    <div class="rv"><span class="lbl">Cómo funciona</span><h2>De un vídeo largo<br>a pasos pequeños.</h2><p class="lead">Aprender con vídeos es fácil de empezar y difícil de terminar. NextStep lo divide en lecciones que sí acabas.</p></div>
+
+    <div class="feat">
+      <div class="tx rv"><span class="lbl">Crear</span><h2 style="font-size:clamp(28px,3.6vw,42px)">Pega un enlace. Ya tienes curso.</h2>
+        <p class="lead">Elige el vídeo, marca dónde empieza y acaba cada parte, y NextStep crea las lecciones.</p>
+        <ul><li>Funciona con YouTube y con tus propios MP4</li><li>Divide el vídeo en fases con su tiempo exacto</li><li>Añade preguntas para repasar lo aprendido</li></ul></div>
+      <div class="vis rv d1">
+        <div class="url"><span class="yt"></span><span class="typed">youtube.com/watch?v=curso</span></div>
+        <div class="arrow"></div>
+        <div class="phases">
+          <div class="ph"><i>1</i>Introducción<span>00:00 – 04:12</span></div>
+          <div class="ph"><i>2</i>Variables y tipos<span>04:12 – 11:40</span></div>
+          <div class="ph"><i>3</i>Bucles<span>11:40 – 19:05</span></div>
+          <div class="ph"><i>4</i>Proyecto final<span>19:05 – 31:22</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat inv">
+      <div class="vis rv">
+        <div class="q">¿Qué imprime <code style="color:var(--ac2)">print(2 ** 3)</code>?</div>
+        <div class="opt">6</div><div class="opt ok">8</div><div class="opt">9</div>
+        <div class="toast">¡Correcto! <span class="xp">+10 XP</span></div>
+      </div>
+      <div class="tx rv d1"><span class="lbl">Aprender</span><h2 style="font-size:clamp(28px,3.6vw,42px)">Ves, respondes, avanzas.</h2>
+        <p class="lead">Cada lección termina con preguntas rápidas, así sabes si lo has entendido antes de pasar a la siguiente.</p>
+        <ul><li>Lecciones de pocos minutos</li><li>Respuesta al momento</li><li>El camino se desbloquea paso a paso</li></ul></div>
+    </div>
+
+    <div class="feat">
+      <div class="tx rv"><span class="lbl">Constancia</span><h2 style="font-size:clamp(28px,3.6vw,42px)">Una racha que te engancha.</h2>
+        <p class="lead">Ponte un objetivo diario y mantén la llama encendida. Lo poco cada día es lo que funciona.</p>
+        <ul><li>Objetivo diario a tu medida</li><li>Calendario de actividad</li><li>Recordatorio para no perder la racha</li></ul></div>
+      <div class="vis rv d1"><div class="big"><b>🔥 47</b><span>días seguidos</span></div><div class="cal" id="cal"></div></div>
+    </div>
+
+    <div class="feat inv">
+      <div class="vis rv">
+        <div class="lv"><span class="a">Principiante</span><span class="b">Intermedio</span><span class="c">Avanzado</span><span class="e">Experto</span></div>
+        <div class="mini">
+          <div class="mc" style="--c1:#7b6cf6;--c2:#3b2fa8"><div class="th"></div><b>Python desde cero</b><small>Programación · 12 lecciones</small></div>
+          <div class="mc" style="--c1:#ff9b3d;--c2:#c2410c"><div class="th"></div><b>Guitarra para empezar</b><small>Música · 9 lecciones</small></div>
+          <div class="mc" style="--c1:#3fbf73;--c2:#166534"><div class="th"></div><b>Excel práctico</b><small>Ofimática · 14 lecciones</small></div>
+          <div class="mc" style="--c1:#4b9cff;--c2:#1e40af"><div class="th"></div><b>Inglés B1</b><small>Idiomas · 20 lecciones</small></div>
+        </div>
+      </div>
+      <div class="tx rv d1"><span class="lbl">Catálogo</span><h2 style="font-size:clamp(28px,3.6vw,42px)">Cursos para cada nivel.</h2>
+        <p class="lead">Más de 370 cursos ya preparados y ordenados por categoría y dificultad. Y la comunidad publica más cada día.</p>
+        <ul><li>4 niveles: de principiante a experto</li><li>20 categorías, de programación a cocina</li><li>Publica tus cursos con tu nombre de usuario</li></ul></div>
+    </div>
+  </div></section>
+
+  <section id="funciones"><div class="w">
+    <div class="rv" style="text-align:center"><span class="lbl">Funciones</span><h2>Todo lo que necesitas.<br>Nada que no.</h2></div>
+    <div class="bento">
+      <div class="bx w2 rv"><div class="ic">🔒</div><h3>Tu progreso es tuyo</h3><p>Todo se guarda en tu ordenador. La cuenta es opcional y solo sirve para publicar cursos y valorar los de otros. Sin anuncios y sin rastreo.</p></div>
+      <div class="bx rv d1"><div class="ic">⚡</div><h3>Sin IA, sin esperas</h3><p>No hace falta clave de API ni conexión a servicios de IA.</p></div>
+      <div class="bx rv"><div class="ic">👥</div><h3>Comunidad</h3><p>Publica cursos, valóralos y descubre los mejores.</p></div>
+      <div class="bx rv d1"><div class="ic">🎨</div><h3>A tu gusto</h3><p>Tema claro u oscuro, tamaño de texto y colores.</p></div>
+      <div class="bx rv d2"><div class="ic">🔑</div><h3>Entra con Google o GitHub</h3><p>Inicio de sesión seguro, sin contraseñas nuevas que recordar.</p></div>
+    </div>
+    <div class="stats rv">
+      <div class="st"><b data-n="371">0</b><span>cursos listos</span></div>
+      <div class="st"><b data-n="20">0</b><span>categorías</span></div>
+      <div class="st"><b>0 €</b><span>para siempre</span></div>
+      <div class="st"><b data-n="100" data-s="%">0</b><span>código abierto</span></div>
+    </div>
+  </div></section>
+
+  <section><div class="w">
+    <div class="rv" style="text-align:center"><span class="lbl">Empieza en un minuto</span><h2>Tres pasos.</h2></div>
+    <div class="steps">
+      <div class="step rv"><h3>Descarga</h3><p>Baja el instalador de la última versión e instálalo en Windows.</p></div>
+      <div class="step rv d1"><h3>Elige un curso</h3><p>Busca en el catálogo o pega el enlace de un vídeo para crear el tuyo.</p></div>
+      <div class="step rv d2"><h3>Avanza cada día</h3><p>Haz una lección, mantén la racha y desbloquea el siguiente paso.</p></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="w">
+    <div class="rv" style="text-align:center"><span class="lbl">Preguntas</span><h2>Preguntas frecuentes</h2></div>
+    <div class="faq rv">
+      <details><summary>¿De verdad es gratis?</summary><p>Sí. NextStep es gratuito y de código abierto. No tiene anuncios, suscripciones ni compras dentro de la app.</p></details>
+      <details><summary>¿Necesito crear una cuenta?</summary><p>No. Puedes usar la app y todos los cursos sin cuenta. Solo la necesitas para publicar cursos en la comunidad o valorarlos.</p></details>
+      <details><summary>¿Qué datos guardáis?</summary><p>Tu progreso se queda en tu ordenador. Si creas cuenta, guardamos tu correo, tu nombre de usuario y los cursos que publiques. Lo tienes todo en la <a href="privacidad.html" style="color:var(--ac2)">política de privacidad</a>.</p></details>
+      <details><summary>¿Funciona en Mac o Linux?</summary><p>De momento solo en Windows 10 y 11.</p></details>
+      <details><summary>¿Windows me avisa al instalarla?</summary><p>Puede que SmartScreen muestre un aviso porque la app no está firmada. Pulsa "Más información" y luego "Ejecutar de todas formas". El código está en GitHub para quien quiera revisarlo.</p></details>
+    </div>
+  </div></section>
+
+  <div class="w">
+    <div class="final rv">
+      <div class="orb" style="width:500px;height:500px"></div><div class="orb" style="width:800px;height:800px;animation-delay:1s"></div>
+      <h2>Tu siguiente paso empieza hoy.</h2>
+      <p class="lead">Descarga NextStep y convierte ese vídeo que tienes guardado en un curso que sí terminas.</p>
+      <a class="btn p" href="https://github.com/Uquenttin/nextstep/releases/latest">Descargar gratis para Windows</a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="w">
+  <span>© 2026 NextStep · Hecho con cariño en España</span>
+  <div class="lk"><a href="privacidad.html">Privacidad</a><a href="privacidad.html#condiciones">Condiciones</a><a href="https://github.com/Uquenttin/nextstep">GitHub</a><a href="mailto:quentinnportatill888@gmail.com">Contacto</a></div>
+</div></footer>
+
+<script>
+// titular palabra a palabra
+(()=>{const h=document.getElementById('h1');let i=0;
+ const wrap=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t.trim()){f.append(t);return}const s=document.createElement('span');s.className='wd';s.textContent=t;s.style.animationDelay=(.15+i++*.07)+'s';f.append(s)});c.replaceWith(f)}else{c.style.animationDelay=(.15+i++*.07)+'s';c.classList.add('wd')}})};wrap(h)})();
+// categorías
+const C=[['💻','Programación',76],['🎵','Música',25],['🖥️','Sistemas',24],['🎨','Diseño',24],['🤖','Datos e IA',24],['🌍','Idiomas',22],['📐','Matemáticas',20],['💰','Finanzas',17],['📊','Ofimática',17],['🖌️','Arte',14],['🔬','Ciencias',12],['📈','Negocios',12],['❤️','Salud',12],['🎬','Vídeo',11],['♟️','Ajedrez',11],['🏛️','Historia',9],['📷','Fotografía',8],['🔌','Electrónica',8],['🌱','Desarrollo personal',7],['🍳','Cocina',7]];
+const chip=c=>`<div class="chip">${c[0]} <b>${c[1]}</b> ${c[2]}</div>`;
+const a=C.slice(0,10).map(chip).join(''),b=C.slice(10).map(chip).join('');
+t1.innerHTML=a+a+a+a;t2.innerHTML=b+b+b+b;
+// calendario
+let h='';for(let i=0;i<56;i++){const r=Math.random(),k=i>36?'c':r>.75?'c':r>.45?'b':r>.2?'a':'';h+=`<i class="${k}" style="transition-delay:${(i%14)*.03+Math.floor(i/14)*.06}s"></i>`}cal.innerHTML=h;
+// aparición al hacer scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+// contadores
+const co=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;co.unobserve(e.target);const n=+e.target.dataset.n,s=e.target.dataset.s||'',t0=performance.now();
+ const f=t=>{const p=Math.min((t-t0)/1400,1),v=Math.round(n*(1-Math.pow(1-p,3)));e.target.textContent=v+s;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}),{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(e=>co.observe(e));
+// ventana que se endereza al bajar
+const win=document.getElementById('win'),nav=document.getElementById('nav');
+const onS=()=>{const y=scrollY,p=Math.min(y/420,1);win.style.transform=`rotateX(${18-18*p}deg) scale(${.94+.06*p})`;nav.classList.toggle('sc',y>30)};
+addEventListener('scroll',onS,{passive:true});onS();
+// brillo que sigue al ratón
+addEventListener('pointermove',e=>{document.body.style.setProperty('--mx',e.clientX+'px');document.body.style.setProperty('--my',e.clientY+'px')});
+document.querySelectorAll('.bx').forEach(b=>b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')}));
+</script>
+</body>
+</html>
