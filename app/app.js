@@ -1,10 +1,11 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NS=window.ns||null;
-const DB=NS?NS.datos:(()=>{try{return JSON.parse(localStorage.getItem('nsdb')||'{}')}catch(e){return{}}})();let _g=null;
+const DB=NS?{...NS.datos}:(()=>{try{return JSON.parse(localStorage.getItem('nsdb')||'{}')}catch(e){return{}}})();let _g=null;
 function volcar(){clearTimeout(_g);_g=null;if(NS)NS.guardar(DB);else try{localStorage.setItem('nsdb',JSON.stringify(DB))}catch(e){}}
 const st={get(k,d){const v=DB[k];if(v==null)return d;try{return JSON.parse(v)}catch(e){return d}},set(k,v){DB[k]=JSON.stringify(v);clearTimeout(_g);_g=setTimeout(volcar,250)}};
-window.addEventListener('beforeunload',()=>{if(_g)volcar()});
+// Al cerrar se guarda todo al instante (el guardado normal espera 250 ms)
+window.addEventListener('beforeunload',()=>{clearTimeout(_g);_g=null;if(NS&&NS.guardarYa)NS.guardarYa(DB);else volcar()});
 const I={
  casa:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
  libro:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
