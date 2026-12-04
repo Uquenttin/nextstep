@@ -3,13 +3,14 @@
 let tmr=null,PL=null;
 let _ytApi=null;const ytApi=()=>_ytApi||(_ytApi=new Promise((ok,ko)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>{_ytApi=null;ko()};document.head.appendChild(sc)}));
 const icoPP=on=>on?`<svg viewBox="0 0 24 24" style="width:20px;height:20px" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:NODO.play.replace('<svg','<svg style="width:20px;height:20px"');
-async function montarReproductor(){const c=MIOS[S.c],L=plano(c)[S.l],vid=L.vid||c.vid,a=L.a||0,b=L.b??(L.dur*60);
+async function montarReproductor(){const c=MIOS[S.c],L=plano(c)[S.l],vid=L.vid||c.vid,a=Math.max(0,(L.a||0)-(L.auto&&!L.af&&window.PARTICION?PARTICION.REPASO:0)),b=L.b??(L.dur*60);
  const p={a,b,fin:false,on:false,listo:false};PL=p;const caja=$('#yt');
  const tick=()=>{if(PL!==p||!$('#bar'))return clearInterval(tmr);const t=p.time();const rel=Math.max(0,Math.min(t-a,b-a));$('#bar').style.width=rel/(b-a)*100+'%';$('#tt').textContent=reloj(rel);const on=p.playing();if(on!==p.on){p.on=on;$('#ppb').innerHTML=icoPP(on);$('#vid').classList.toggle('pausado',!on)}
   if(!p.fin&&t>=b-0.25){p.fin=true;p.pause();p.seek(b-0.1);$('#vid').classList.add('acabado');$('#sig').classList.add('brilla');if(CFG.sonidos)pitido();if(CFG.auto)setTimeout(()=>{const s=$('#sig');if(s&&S.v==='leccion'&&PL===p)s.click()},1500)}};
- if(L.archivo){const v=document.createElement('video');v.src='/video?p='+encodeURIComponent(L.archivo);v.preload='auto';v.style.cssText='width:100%;height:100%;background:#000';caja.replaceWith(v);v.id='yt';
+ if(L.vimeo)return montarVimeo(p,L,a,b,caja,tick);
+ if(L.archivo||L.url){const v=document.createElement('video');v.src=L.archivo?'/video?p='+encodeURIComponent(L.archivo):L.url;v.preload='auto';v.style.cssText='width:100%;height:100%;background:#000';caja.replaceWith(v);v.id='yt';
   Object.assign(p,{play:()=>{if(p.fin)return;v.play()},pause:()=>v.pause(),seek:x=>{v.currentTime=x},time:()=>v.currentTime,playing:()=>!v.paused&&!v.ended,rate:r=>{v.playbackRate=r}});
-  v.onloadedmetadata=()=>{v.currentTime=a;p.rate(+S.vel);$('#carga')&&$('#carga').remove();p.listo=true};v.onerror=()=>{const k=$('#carga');if(k)k.textContent='No se encuentra el archivo de vídeo. ¿Lo has movido o borrado?'};v.onclick=()=>pp();
+  v.onloadedmetadata=()=>{v.currentTime=a;p.rate(+S.vel);$('#carga')&&$('#carga').remove();p.listo=true};v.onerror=()=>{const k=$('#carga');if(k)k.textContent=L.url?'No se pudo cargar el vídeo. Revisa tu conexión o si el enlace sigue existiendo.':'No se encuentra el archivo de vídeo. ¿Lo has movido o borrado?'};v.onclick=()=>pp();
   clearInterval(tmr);tmr=setInterval(tick,200);return}
  try{await ytApi()}catch(e){const k=$('#carga');if(k)k.textContent='No se pudo cargar YouTube. Revisa tu conexión a internet.';return}
  if(PL!==p)return;
@@ -17,6 +18,17 @@ async function montarReproductor(){const c=MIOS[S.c],L=plano(c)[S.l],vid=L.vid||
   events:{onReady:()=>{p.listo=true;yp.setPlaybackRate(+S.vel);$('#carga')&&$('#carga').remove()},onError:e=>{const k=$('#carga')||document.createElement('div');k.className='carga';k.id='carga';$('#vid').appendChild(k);k.textContent={2:'El enlace del vídeo no es válido.',5:'Este vídeo no se puede reproducir aquí.',100:'El vídeo ya no existe o es privado.',101:'El autor no permite verlo fuera de YouTube.',150:'El autor no permite verlo fuera de YouTube.'}[e.data]||'No se pudo reproducir el vídeo.'}}});
  Object.assign(p,{yp,play:()=>{if(p.fin||!p.listo)return;yp.playVideo()},pause:()=>p.listo&&yp.pauseVideo(),seek:x=>p.listo&&yp.seekTo(x,true),time:()=>p.listo&&yp.getCurrentTime?yp.getCurrentTime()||a:a,playing:()=>p.listo&&yp.getPlayerState&&yp.getPlayerState()===1,rate:r=>p.listo&&yp.setPlaybackRate(r)});
  clearInterval(tmr);tmr=setInterval(tick,200)}
+// Vimeo: reproductor oficial insertado, controlado con su API de mensajes
+function montarVimeo(p,L,a,b,caja,tick){const f=document.createElement('iframe');f.id='yt';f.allow='autoplay; fullscreen';f.style.cssText='width:100%;height:100%;border:0;background:#000';
+ f.src=`https://player.vimeo.com/video/${encodeURIComponent(L.vimeo)}?${L.hash?'h='+encodeURIComponent(L.hash)+'&':''}controls=0&dnt=1&title=0&byline=0&portrait=0#t=${Math.floor(a)}s`;caja.replaceWith(f);
+ let t=a,on=false;const env=(method,value)=>f.contentWindow&&f.contentWindow.postMessage(JSON.stringify(value===undefined?{method}:{method,value}),'https://player.vimeo.com');
+ const rx=e=>{if(e.origin!=='https://player.vimeo.com'||e.source!==f.contentWindow)return;let d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}
+  if(d.event==='ready'){['timeupdate','play','pause','ended'].forEach(ev=>env('addEventListener',ev));env('setCurrentTime',a);env('setPlaybackRate',+S.vel);p.listo=true;$('#carga')&&$('#carga').remove()}
+  else if(d.event==='timeupdate')t=d.data.seconds;else if(d.event==='play')on=true;else if(d.event==='pause'||d.event==='ended')on=false;
+  else if(d.event==='error'){const k=$('#carga');if(k)k.textContent='Este vídeo de Vimeo no se puede ver aquí.'}};
+ addEventListener('message',rx);
+ Object.assign(p,{play:()=>{if(!p.fin&&p.listo)env('play')},pause:()=>env('pause'),seek:x=>{t=x;env('setCurrentTime',x)},time:()=>t,playing:()=>on,rate:r=>env('setPlaybackRate',r)});
+ clearInterval(tmr);tmr=setInterval(()=>{if(PL!==p){removeEventListener('message',rx);return}tick()},200)}
 // la barra de NextStep se oculta sola mientras se reproduce y vuelve al mover el ratón (también a pantalla completa)
 let _ba=null;function barraAuto(){const v=$('#vid');if(!v)return;v.classList.add('pausado');const mostrar=()=>{v.classList.add('activo');clearTimeout(_ba);_ba=setTimeout(()=>v.classList.remove('activo'),2500)};
  v.onmousemove=mostrar;v.onmouseleave=()=>v.classList.remove('activo');const k=$('#capa');k.onclick=()=>{pp();mostrar()};k.ondblclick=()=>document.querySelector('[data-a=full]').click()}
@@ -116,7 +128,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(d.leccion!=null){const k=MIOS[+d.leccion];return ir('leccion',{c:+d.leccion,l:actual(k),vel:CFG.vel})}
  if(d.add){let i=MIOS.findIndex(x=>x.id===d.add);if(i<0){MIOS.push(Object.assign(structuredClone(todos().find(x=>x.id===d.add)),{prog:[],vis:Date.now()}));i=MIOS.length-1;guardar();toast('Añadido a tus cursos')}return abrirCurso(i)}
  if(d.quitamp4!=null){S.mp4.splice(+d.quitamp4,1);return pintarEnlaces()}
- if(d.cat){S.cat=d.cat;return pintar()}
+ if(d.cat){S.cat=d.cat;S.sub='';const m=$('#main');if(m)m.scrollTop=0;return pintar()}
+ if(d.sub!==undefined&&b.classList.contains('chip')){S.sub=d.sub;return pintar()}
  if(d.idioma){S.idioma=d.idioma;return pintar()}
  if(d.filtro){S.filtro=d.filtro;return pintar()}
  if(d.val){const k=todos().find(x=>x.id===S.fid);if(k&&k.remoto){const n=+d.val;NS.comunidad.valorar(k.id,n).then(r=>{if(!r.ok)return toast(r.error);S.miVal={id:k.id,n};toast('Gracias por tu valoración');cargarComunidad()});return}
@@ -220,8 +233,8 @@ const URL_CAT='https://raw.githubusercontent.com/Uquenttin/nextstep/main/app/';
 // catalogo.json tiene la primera parte; catalogo-partes.json lista las partes añadidas después
 async function leerCatalogo(base,opc){const pedir=p=>fetch(base+p,opc).then(r=>{if(!r.ok)throw new Error(p);return r.json()});
  const idx=await pedir('catalogo.json');let partes=[];try{partes=await pedir('catalogo-partes.json')}catch(e){}
- const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();let niv={};try{niv=await pedir('niveles.json')}catch(e){}
- return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id)).map(c=>(niv[c.id]&&!c.nivel?{...c,nivel:niv[c.id]}:c))}}
+ const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();let niv={},cats={};try{niv=await pedir('niveles.json')}catch(e){}try{cats=await pedir('categorias.json')}catch(e){}
+ return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id)).map(c=>(niv[c.id]&&!c.nivel?{...c,nivel:niv[c.id]}:c)).map(c=>cats[c.id]?{...c,cat:cats[c.id][0],sub:cats[c.id][1]}:c)}}
 async function iniciar(){let cat=null;
  try{cat=await leerCatalogo('',{})}catch(e){cat={version:0,cursos:[]}}
  const guardado=st.get('catRemoto',null);if(guardado&&guardado.version>cat.version)cat=guardado;
@@ -230,7 +243,7 @@ async function iniciar(){let cat=null;
  if(!st.get('bienvenida',0))S.v='bienvenida';
  if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
  aplicar();pintar();cargarComunidad();
- if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v});NS.alActualizar(()=>modal(`<h3>Nueva versión lista</h3><p>Se ha descargado una actualización de NextStep. Reinicia para usarla.</p><div class="row"><button class="btn ghost" data-a="cerrar">Más tarde</button><button class="btn pri" data-a="reiniciar">Reiniciar ahora</button></div>`))}
+ if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v})}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
  try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}
 iniciar();
