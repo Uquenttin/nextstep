@@ -63,12 +63,26 @@ async function video(id) {
       const m = lin.match(/^\s*[\[(]?((?:\d{1,2}:)?\d{1,2}:\d{2})[\])]?\s*[-–—:|]?\s*(.+)$/);
       if (m) { const a = m[1].split(':').map(Number).reduce((x, y) => x * 60 + y, 0); unicos.push({ t: m[2].trim(), a }); }
     }
-    if (unicos.length && unicos[0].a !== 0) unicos.length = 0; // solo si empieza en 0:00
+    // marcas sueltas que no forman un índice (menos de 3) no se usan
+    if (unicos.length < 3) unicos.length = 0;
+  }
+  // Momentos clave que YouTube genera en algunos vídeos sin capítulos
+  if (!unicos.length) {
+    recorrer(d, 'macroMarkersListItemRenderer', v => {
+      try {
+        const t = v.title.simpleText || v.title.runs.map(r => r.text).join('');
+        const a = (v.timeDescription.simpleText || '').split(':').map(Number).reduce((x, y) => x * 60 + y, 0);
+        if (t && a >= 0 && !unicos.some(u => u.a === a)) unicos.push({ t, a });
+      } catch (e) {}
+    });
+    unicos.sort((x, y) => x.a - y.a);
   }
   // Datos públicos de la página: visualizaciones y Me gusta
   let megusta = '';
   recorrer(d, 'likeButtonViewModel', v => { if (!megusta) { const m = JSON.stringify(v).match(/"title":"([^"]+)"/); if (m) megusta = m[1]; } });
-  const res = { estado, motivo, id, t: vd.title || '', autor: vd.author || '', dur: +vd.lengthSeconds || 0, caps: unicos, vistas: +vd.viewCount || 0, megusta };
+  let sb = '';
+  try { sb = pr.storyboards.playerStoryboardSpecRenderer.spec || ''; } catch (e) {}
+  const res = { estado, motivo, id, t: vd.title || '', autor: vd.author || '', dur: +vd.lengthSeconds || 0, caps: unicos, vistas: +vd.viewCount || 0, megusta, sb };
   if (estado === 'ok') cache.set(id, res);
   return res;
 }
@@ -100,4 +114,39 @@ async function lista(id) {
   return { estado: 'ok', id, titulo, autor, videos };
 }
 
-module.exports = { video, lista };
+// Cambios de escena a partir de las miniaturas de la barra de progreso (las mismas que enseña
+// el reproductor de YouTube al pasar el ratón). Se analizan en el ordenador, sin enviar nada.
+const escCache = new Map();
+async function escenas(id) {
+  if (escCache.has(id)) return escCache.get(id);
+  const v = await video(id);
+  if (v.estado !== 'ok' || !v.sb) return null;
+  const sp = v.sb.split('|'), lv = Math.min(2, sp.length - 1);
+  const [, , n, c, r, ivms, nm, sg] = sp[lv].split('#');
+  const N = +n, C = +c, R = +r, iv = (+ivms / 1000) || (v.dur / N);
+  if (!N || !C || !R || !/^https:\/\/i\.ytimg\.com\//.test(sp[0])) return null;
+  const { nativeImage } = require('electron');
+  const P = require('../app/particion.js');
+  const fr = [];
+  for (let pg = 0; pg * C * R < N && pg < 200; pg++) {
+    const u = sp[0].replace('$L', String(lv - 1)).replace('$N', nm.replace('$M', String(pg))) + '&sigh=' + sg;
+    let buf;
+    try { const rr = await fetch(u, { headers: CABECERAS }); if (!rr.ok) return null; buf = Buffer.from(await rr.arrayBuffer()); } catch (e) { return null; }
+    const img = nativeImage.createFromBuffer(buf); const { width: W, height: H } = img.getSize();
+    if (!W) return null;
+    const px = img.toBitmap(), tw = Math.floor(W / C), th = Math.floor(H / R);
+    for (let j = 0; j < C * R && pg * C * R + j < N; j++) {
+      const x0 = (j % C) * tw + 1, y0 = Math.floor(j / C) * th + 1, w = tw - 2, h = th - 2, t = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const s = ((y0 + y) * W + x0 + x) * 4, d = (y * w + x) * 4;
+        t[d] = px[s + 2]; t[d + 1] = px[s + 1]; t[d + 2] = px[s]; t[d + 3] = 255; // BGRA -> RGBA
+      }
+      fr.push(P.rasgos(t, w, h));
+    }
+  }
+  const res = { iv, sc: P.puntuar(fr) };
+  escCache.set(id, res);
+  return res;
+}
+
+module.exports = { video, lista, escenas };

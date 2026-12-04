@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const yt = require('./youtube');
+const fuentes = require('./fuentes');
 const cuenta = require('./cuenta');
 
 const DATOS = () => path.join(app.getPath('userData'), 'nextstep-datos.json');
@@ -32,6 +33,7 @@ function servidor() {
       if (req.headers.host !== `127.0.0.1:${puerto}` || req.method !== 'GET') { res.writeHead(403); return res.end(); }
       const u = new URL(req.url, 'http://127.0.0.1');
       if (u.pathname === '/video') return servirVideo(u.searchParams.get('p'), req, res);
+      if (u.pathname === '/remoto') return servirRemoto(u.searchParams.get('u'), req, res);
       let ruta = path.normalize(path.join(RAIZ, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)));
       if (!ruta.startsWith(RAIZ + path.sep)) { res.writeHead(403); return res.end(); }
       fs.readFile(ruta, (e, b) => {
@@ -42,6 +44,25 @@ function servidor() {
     });
     s.listen(0, '127.0.0.1', () => { puerto = s.address().port; ok(); });
   });
+}
+
+// Vídeos de Internet Archive, Wikimedia o PeerTube pasados por la app para poder analizarlos
+// (sus servidores no permiten leer los fotogramas desde otra web). Solo enlaces que ha devuelto
+// fuentes.info(), nunca direcciones arbitrarias.
+const remotos = new Set();
+async function servirRemoto(url, req, res) {
+  if (!url || !remotos.has(url)) { res.writeHead(404); return res.end(); }
+  try {
+    const h = {}; if (req.headers.range) h.Range = req.headers.range;
+    const r = await fetch(url, { headers: h, redirect: 'follow' });
+    const tipo = r.headers.get('content-type') || '';
+    if (!r.ok || !/^(video\/|application\/octet-stream)/.test(tipo)) { res.writeHead(502); return res.end(); }
+    const cab = { 'Content-Type': tipo, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' };
+    for (const k of ['content-length', 'content-range']) { const v = r.headers.get(k); if (v) cab[k] = v; }
+    res.writeHead(r.status, cab);
+    const { Readable } = require('stream');
+    const s = Readable.fromWeb(r.body); s.pipe(res); res.on('close', () => s.destroy());
+  } catch (e) { if (!res.headersSent) res.writeHead(502); res.end(); }
 }
 
 // Vídeos MP4 del ordenador, con soporte de rangos para poder saltar dentro del vídeo
@@ -99,6 +120,9 @@ manejar('datos:guardar', (e, d) => { if (!datosValidos(d)) return false; try { e
 ipcMain.on('datos:guardarYa', (e, d) => { let ok = false; if (deLaApp(e) && datosValidos(d)) { try { escribirDatos(d); ok = true; } catch (x) {} } e.returnValue = ok; });
 manejar('yt:info', (e, id) => yt.video(String(id)));
 manejar('yt:lista', (e, id) => yt.lista(String(id)));
+manejar('fuente:info', async (e, url) => { const r = await fuentes.info(String(url || '').slice(0, 2000)); if (r && r.estado === 'ok') r.videos.forEach(v => v.url && remotos.add(v.url)); return r; });
+manejar('fuente:permitir', (e, urls) => { (Array.isArray(urls) ? urls : []).slice(0, 5000).forEach(u => { if (typeof u === 'string' && /^https:\/\/(archive\.org|upload\.wikimedia\.org)\//.test(u)) remotos.add(u); }); });
+manejar('yt:escenas', (e, id) => /^[\w-]{11}$/.test(String(id)) ? yt.escenas(String(id)) : null);
 manejar('externo', (e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 manejar('version', () => app.getVersion());
 manejar('cuenta:estado', () => cuenta.estado());
@@ -143,14 +167,28 @@ app.whenReady().then(() => {
   });
   crearVentana();
   // Actualizaciones automáticas desde GitHub Releases (solo en la app instalada)
-  if (app.isPackaged) {
-    try {
-      const { autoUpdater } = require('electron-updater');
-      autoUpdater.autoDownload = true;
-      autoUpdater.on('update-downloaded', () => { if (ventana) ventana.webContents.send('actualizacion', 'lista'); });
-      autoUpdater.checkForUpdates().catch(() => {});
-    } catch (e) {}
-  }
+  iniciarActualizador();
 });
-manejar('actualizar:reiniciar', () => { try { require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) {} });
+let actu = null, estadoActu = { fase: 'nada' };
+function avisarActu(x) { estadoActu = { ...estadoActu, ...x }; if (ventana && !ventana.isDestroyed()) ventana.webContents.send('actualizacion', estadoActu); }
+function iniciarActualizador() {
+  if (!app.isPackaged) { estadoActu = { fase: 'dev' }; return; }
+  try {
+    actu = require('electron-updater').autoUpdater;
+    actu.autoDownload = true;
+    actu.autoInstallOnAppQuit = true;
+    actu.on('checking-for-update', () => avisarActu({ fase: 'buscando' }));
+    actu.on('update-available', i => avisarActu({ fase: 'descargando', version: i.version, pct: 0 }));
+    actu.on('update-not-available', () => avisarActu({ fase: 'al-dia', revisado: Date.now() }));
+    actu.on('download-progress', p => avisarActu({ fase: 'descargando', pct: Math.round(p.percent) }));
+    actu.on('update-downloaded', i => avisarActu({ fase: 'lista', version: i.version, pct: 100 }));
+    actu.on('error', () => avisarActu({ fase: 'error' }));
+    const buscar = () => actu.checkForUpdates().catch(() => avisarActu({ fase: 'error' }));
+    setTimeout(buscar, 4000);
+    setInterval(buscar, 3 * 60 * 60 * 1000);
+  } catch (e) { estadoActu = { fase: 'error' }; }
+}
+manejar('actualizar:estado', () => ({ ...estadoActu, actual: app.getVersion() }));
+manejar('actualizar:buscar', () => { if (actu) actu.checkForUpdates().catch(() => avisarActu({ fase: 'error' })); return estadoActu; });
+manejar('actualizar:reiniciar', () => { if (actu && estadoActu.fase === 'lista') setImmediate(() => actu.quitAndInstall(true, true)); });
 app.on('window-all-closed', () => app.quit());
