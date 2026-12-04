@@ -77,6 +77,8 @@ function inspector(c){if(!E.sel)return`<div class="panel ed2-ins ed2-nada">Este 
    <div class="ed2-tms"><label>Empieza<input value="${fmt(l.a)}" data-tm="a" inputmode="numeric"></label><span>${fmt(l.b-l.a)} de vídeo</span><label>Termina<input value="${fmt(l.b)}" data-tm="b" inputmode="numeric"></label></div>
    <label class="ed2-chk"><input type="checkbox" data-e="vecina" ${E.vecina?'checked':''}> Ajustar también las lecciones vecinas para no dejar huecos</label>
   </div>`:`<p class="ed2-ay">Esta lección usa el vídeo completo (${l.dur} min).</p>`}
+  ${(()=>{const id=INTEGRACIONES.detectar(c),T=id?INTEGRACIONES.temas(id):[];if(!T.length)return'';const auto=INTEGRACIONES.temaLeccion(id,{c,L:{...l,tema:null}});
+   return`<label class="ed2-tema"><span>Ejercicios de esta lección</span><select data-e="tema"><option value="auto" ${!l.tema||l.tema==='auto'?'selected':''}>Automático${auto?' · '+esc(auto.n):' · sin tema'}</option>${T.map(x=>`<option value="${x.k}" ${l.tema===x.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`})()}
   <div class="ed2-ops">
    <button class="btn sm" data-e="partir" ${l.dur<2&&!tiempos?'disabled':''}>${ic('partir')}${tiempos?'Partir aquí':'Partir en dos'}</button>
    <button class="btn sm" data-e="unir" ${sig?'':'disabled'}>${ic('unir')}Unir con la siguiente</button>
@@ -161,6 +163,7 @@ document.addEventListener('click',e=>{if(S.v!=='editar')return;const b=e.target.
   case'vecina':E.vecina=b.checked;return;
  }});
 document.addEventListener('change',e=>{if(S.v!=='editar')return;const t=e.target,c=curso();
+ if(t.dataset.e==='tema'&&E.sel){const[fi,li]=E.sel;recordar();const L=c.fases[fi].lec[li];if(t.value==='auto')delete L.tema;else L.tema=t.value;guardar();return pintar()}
  if(t.dataset.e==='mover'){const a=+t.value;if(E.sel&&a!==E.sel[0])mover(E.sel,a,null);return}
  if(t.dataset.tm)return fijarTiempo(t.dataset.tm,leer(t.value));
  const txt=(v,f)=>{v=v.trim();if(!v)return pintar();recordar();f(v);guardar();pintar()};
