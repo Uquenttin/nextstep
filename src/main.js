@@ -9,7 +9,7 @@ const cuenta = require('./cuenta');
 
 const DATOS = () => path.join(app.getPath('userData'), 'nextstep-datos.json');
 const RAIZ = path.join(__dirname, '..', 'app');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.zip': 'application/zip', '.txt': 'text/plain; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.zip': 'application/zip', '.txt': 'text/plain; charset=utf-8', '.ogg': 'audio/ogg' };
 // Políticas de seguridad extra por archivo:
 //  - Los trabajadores que ejecutan el código de las prácticas (JS, Python, SQL) pueden evaluar código y WebAssembly,
 //    pero no tienen acceso a la interfaz, a tus datos ni a internet (solo a sus propios archivos).
