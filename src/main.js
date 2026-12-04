@@ -9,7 +9,18 @@ const cuenta = require('./cuenta');
 
 const DATOS = () => path.join(app.getPath('userData'), 'nextstep-datos.json');
 const RAIZ = path.join(__dirname, '..', 'app');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.mjs': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.zip': 'application/zip', '.txt': 'text/plain; charset=utf-8' };
+// Políticas de seguridad extra por archivo:
+//  - Los trabajadores que ejecutan el código de las prácticas (JS, Python, SQL) pueden evaluar código y WebAssembly,
+//    pero no tienen acceso a la interfaz, a tus datos ni a internet (solo a sus propios archivos).
+//  - La vista previa de HTML/CSS se abre aislada (origen opaco) y sin red.
+const CSP_TRABAJADOR = "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'";
+const CSP_WEB = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:";
+function cabecerasExtra(rel) {
+  if (/^\/(vendor\/|trabajador-)/.test(rel)) return { 'Content-Security-Policy': CSP_TRABAJADOR, 'Cross-Origin-Resource-Policy': 'same-origin' };
+  if (rel === '/vista-web.html') return { 'Content-Security-Policy': CSP_WEB };
+  return {};
+}
 let ventana = null, puerto = 0;
 const permitidos = new Set(); // vídeos locales que el usuario eligió
 
@@ -38,7 +49,7 @@ function servidor() {
       if (!ruta.startsWith(RAIZ + path.sep)) { res.writeHead(403); return res.end(); }
       fs.readFile(ruta, (e, b) => {
         if (e) { res.writeHead(404); return res.end(); }
-        res.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+        res.writeHead(200, { 'Content-Type': TIPOS[path.extname(ruta)] || 'application/octet-stream', 'Cache-Control': /\/vendor\//.test(u.pathname) ? 'max-age=31536000, immutable' : 'no-store', 'X-Content-Type-Options': 'nosniff', ...cabecerasExtra(u.pathname) });
         res.end(b);
       });
     });
@@ -158,8 +169,15 @@ manejar('copia:importar', async () => {
 // YouTube necesita un Referer válido para reproducir vídeos insertados
 app.whenReady().then(() => {
   // Ningún permiso del navegador (cámara, micrófono, ubicación, notificaciones…) salvo la pantalla completa
-  session.defaultSession.setPermissionRequestHandler((wc, permiso, cb) => cb(permiso === 'fullscreen'));
-  session.defaultSession.setPermissionCheckHandler((wc, permiso) => permiso === 'fullscreen');
+  // Solo pantalla completa y, para la práctica de pronunciación, el micrófono (nunca la cámara) y solo para la propia app.
+  // Las grabaciones se quedan en memoria y se borran al cambiar de tarjeta: no se guardan ni se envían.
+  const deLaAppUrl = u => { try { return new URL(u).host === `127.0.0.1:${puerto}`; } catch (e) { return false; } };
+  session.defaultSession.setPermissionRequestHandler((wc, permiso, cb, det) => {
+    if (permiso === 'fullscreen') return cb(true);
+    if (permiso === 'media') return cb(deLaAppUrl(det.requestingUrl) && Array.isArray(det.mediaTypes) && det.mediaTypes.length > 0 && det.mediaTypes.every(t => t === 'audio'));
+    cb(false);
+  });
+  session.defaultSession.setPermissionCheckHandler((wc, permiso, origen, det) => permiso === 'fullscreen' || (permiso === 'media' && deLaAppUrl(origen) && (!det || !det.mediaType || det.mediaType === 'audio')));
   cuenta.iniciar(est => { if (ventana && !ventana.isDestroyed()) ventana.webContents.send('cuenta', est); });
   session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://www.youtube.com/*', 'https://www.youtube-nocookie.com/*'] }, (d, cb) => {
     d.requestHeaders['Referer'] = `http://127.0.0.1:${puerto}/`;
