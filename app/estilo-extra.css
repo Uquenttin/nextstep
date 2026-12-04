@@ -19,3 +19,7 @@
 .provs{display:flex;gap:10px;flex-wrap:wrap}.btn.prov{flex:1 1 200px}
 .cuenta .o{display:flex;align-items:center;gap:12px;color:var(--fa);font-size:13px;margin:16px 0 12px}.cuenta .o::before,.cuenta .o::after{content:"";flex:1;height:1px;background:var(--bd)}
 .fila-c{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.fila-c .inp{flex:1 1 220px}
+.arroba{flex:1 1 220px;display:flex;align-items:center;background:var(--s1);border:1px solid var(--bd2);border-radius:12px;padding-left:12px}.arroba span{color:var(--mu);font-weight:800}
+.arroba .inp{border:0;background:none;width:100%;padding-left:4px}.arroba:focus-within{border-color:var(--ac)}
+.bien .caja-c{max-width:520px;margin:0 auto;text-align:left}.bien .caja-c .inp{font:600 15px "Nunito Sans",system-ui,sans-serif;text-align:left;width:auto;padding:8px 12px;border-radius:12px}
+.bien .caja-c .o{display:flex;align-items:center;gap:12px;color:var(--fa);font-size:13px;margin:16px 0 12px}.bien .caja-c .o::before,.bien .caja-c .o::after{content:"";flex:1;height:1px;background:var(--bd)}
