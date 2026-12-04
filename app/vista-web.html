@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<!-- Vista previa de las prácticas de HTML y CSS: se abre aislada (sin acceso a la app) y sin internet -->
+<style>html,body{margin:0;height:100%;background:#fff}iframe{border:0;width:100%;height:100%;display:block}</style></head>
+<body><iframe id="f" sandbox="allow-scripts" title="Vista previa"></iframe>
+<script>
+const f=document.getElementById('f');
+const puente=`<script>(()=>{const e=(t,a)=>parent.postMessage({ns:'web',t,x:a.map(v=>{try{return typeof v==='object'?JSON.stringify(v):String(v)}catch(_){return String(v)}}).join(' ')},'*');
+for(const k of['log','info','warn','error'])console[k]=(...a)=>e(k==='info'?'log':k,a);
+window.onerror=(m,s,l)=>e('error',[m+(l?' (línea '+l+')':'')]);window.alert=m=>e('log',[m]);
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#')){ev.preventDefault();e('warn',['Los enlaces no se abren en la vista previa'])}},true)})();<\/script>`;
+addEventListener('message',ev=>{
+ if(ev.source===f.contentWindow){if(ev.data&&ev.data.ns==='web')parent.postMessage(ev.data,'*');return}
+ if(ev.source!==parent||!ev.data||ev.data.ns!=='web-cargar')return;
+ const d=ev.data,js=String(d.js||'').replace(/<\/script/gi,'<\\/script');
+ let h=String(d.html||'');const css=`<style>${String(d.css||'').replace(/<\/style/gi,'<\\/style')}</style>`;
+ const s=puente+css;h=/<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+s):s+h;
+ h+=`<script>${js}<\/script>`;f.srcdoc=h});
+parent.postMessage({ns:'web',t:'listo'},'*');
+</script></body></html>
