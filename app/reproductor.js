@@ -241,7 +241,7 @@ async function iniciar(){let cat=null;
  CATALOGO=cat.cursos.map(normalizar);
  const h0=location.hash.slice(1);if(VISTAS.includes(h0))S.v=h0;
  if(!st.get('bienvenida',0))S.v='bienvenida';
- if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
+ if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(!x.activo&&COMUNIDAD.length){COMUNIDAD=[];pintar()}else if(x.activo&&!COMUNIDAD.length&&typeof cargarComunidad==='function')cargarComunidad();if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
  aplicar();pintar();cargarComunidad();
  if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v})}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
