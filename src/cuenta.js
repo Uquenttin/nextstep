@@ -26,7 +26,7 @@ const activo = () => !!config();
 
 const b64url = b => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const archivo = () => path.join(app.getPath('userData'), 'sesion.bin');
-let sesion = null, pendiente = null, avisar = () => {};
+let sesion = null, pendiente = null, avisar = () => {}, prov = null;
 const limites = { codigo: 0, intentos: 0, correo: '' };
 
 class ErrorCuenta extends Error {}
@@ -47,7 +47,9 @@ async function pedir(ruta, { metodo = 'GET', cuerpo, token, cabeceras = {} } = {
     const m = (datos && (datos.msg || datos.message || datos.error_description)) || '';
     if (r.status === 429) falla('Demasiados intentos. Espera unos minutos.');
     if (/expired|invalid.*(otp|token)|otp/i.test(m)) falla('El código no es correcto o ha caducado.');
-    if (/máximo|al día|propio/.test(m)) falla(m);
+    if (/máximo|al día|propio|nombre de usuario/.test(m)) falla(m);
+    if (r.status === 409 || (datos && datos.code === '23505')) falla('Ese nombre de usuario ya está cogido. Prueba con otro.');
+    if (datos && datos.code === '23514') falla('El nombre de usuario solo puede tener de 3 a 20 letras minúsculas, números, puntos o guiones bajos.');
     if (r.status === 401 || r.status === 403) falla('Tu sesión ha caducado. Vuelve a entrar.');
     falla('El servidor no ha podido completar la acción.');
   }
@@ -70,6 +72,7 @@ function ponerSesion(d) {
   if (!d || !d.access_token || !d.refresh_token || !d.user) falla('Respuesta de inicio de sesión no válida.');
   sesion = { access_token: d.access_token, refresh_token: d.refresh_token, expira: Date.now() + (d.expires_in || 3600) * 1000, user: d.user };
   guardarSesion(); avisar(estado());
+  cargarPerfil();
 }
 async function token() {
   if (!sesion) falla('Entra en tu cuenta para hacer esto.');
@@ -81,9 +84,9 @@ async function token() {
 }
 function estado() {
   if (!activo()) return { activo: false };
-  if (!sesion) return { activo: true, dentro: false };
+  if (!sesion) return { activo: true, prov: prov || {}, dentro: false };
   const u = sesion.user, m = u.user_metadata || {};
-  return { activo: true, dentro: true, correo: u.email || '', proveedor: (u.app_metadata && u.app_metadata.provider) || 'email', nombre: (m.full_name || m.user_name || '').slice(0, 40) };
+  return { activo: true, prov: prov || {}, dentro: true, correo: u.email || '', proveedor: (u.app_metadata && u.app_metadata.provider) || 'email', nombre: (m.full_name || m.user_name || '').slice(0, 40), usuario: sesion.usuario || '', perfilListo: !!sesion.perfilListo };
 }
 
 // ---------- Google y GitHub (OAuth + PKCE) ----------
@@ -191,6 +194,22 @@ async function cambiarNombre(nombre) {
   await pedir('/rest/v1/perfiles?id=eq.' + sesion.user.id, { metodo: 'PATCH', cuerpo: { nombre }, token: await token() }); return true;
 }
 
-function iniciar(fnAvisar) { avisar = fnAvisar; if (activo()) cargarSesion(); }
+// Qué formas de entrar están activadas en Supabase (para no enseñar botones que no funcionan)
+async function cargarProveedores() {
+  try { const s = await pedir('/auth/v1/settings'); const e = (s && s.external) || {}; prov = { google: !!e.google, github: !!e.github, email: !!e.email }; avisar(estado()); } catch (e) {}
+}
+// Nombre de usuario público (el que ven los demás al publicar)
+async function cargarPerfil() {
+  if (!sesion) return;
+  try { const r = await pedir('/rest/v1/perfiles?id=eq.' + sesion.user.id + '&select=usuario', { token: await token() }); sesion.usuario = (r && r[0] && r[0].usuario) || ''; sesion.perfilListo = true; guardarSesion(); avisar(estado()); } catch (e) {}
+}
+async function cambiarUsuario(u) {
+  if (!sesion) falla('Entra en tu cuenta para hacer esto.');
+  u = String(u || '').trim().toLowerCase().replace(/^@/, '');
+  if (!/^[a-z0-9_.]{3,20}$/.test(u)) falla('El nombre de usuario debe tener de 3 a 20 caracteres: letras minúsculas, números, puntos o guiones bajos.');
+  await pedir('/rest/v1/perfiles?id=eq.' + sesion.user.id, { metodo: 'PATCH', cuerpo: { usuario: u }, token: await token() });
+  sesion.usuario = u; sesion.perfilListo = true; guardarSesion(); avisar(estado()); return estado();
+}
+function iniciar(fnAvisar) { avisar = fnAvisar; if (activo()) { cargarSesion(); cargarProveedores(); if (sesion) cargarPerfil(); } }
 
-module.exports = { iniciar, estado, entrarCon, volverDeNavegador, enviarCodigo, verificarCodigo, salir, publicar, listar, valorar, miValoracion, borrar, cambiarNombre, limpiarCurso, ErrorCuenta, ESQUEMA, _test: { config: c => { CFG = c; }, ponerSesion, get sesion() { return sesion; }, set pendiente(p) { pendiente = p; }, limites } };
+module.exports = { iniciar, estado, cambiarUsuario, entrarCon, volverDeNavegador, enviarCodigo, verificarCodigo, salir, publicar, listar, valorar, miValoracion, borrar, cambiarNombre, limpiarCurso, ErrorCuenta, ESQUEMA, _test: { config: c => { CFG = c; }, ponerSesion, get sesion() { return sesion; }, set pendiente(p) { pendiente = p; }, limites } };
