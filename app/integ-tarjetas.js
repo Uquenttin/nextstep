@@ -23,6 +23,8 @@ function voz(lang){const vs=speechSynthesis.getVoices();const b=lang.slice(0,2);
 function montar(el,ctx){const id=idiomaDe(ctx.c),clave='tj.'+ctx.c.id;
  let D=st.get(clave,null);if(!D){D={cards:(MAZOS[id.l]||[]).map((x,i)=>({id:'b'+i,a:x[0],b:x[1],box:0,due:0})),dir:'ab',modo:'repasar'};st.set(clave,D)}
  const S2={vuelta:false,i:0,grab:null,graba:null,rec:null,url:null,niv:null};const guardar=()=>st.set(clave,D);
+ // en los cursos de lectura, las palabras de la lección entran primero en el mazo
+ const vocab=L=>{if(!L||!L.vocab)return;let n=0;for(const[a,b]of L.vocab)if(!D.cards.some(c=>c.a===a)){D.cards.unshift({id:'v'+Date.now()+n,a,b,box:0,due:0});n++}if(n)guardar()};vocab(ctx.L);
  const pend=()=>D.cards.filter(c=>c.due<=hoy()).sort((a,b)=>a.box-b.box||a.due-b.due);
  function hablar(t){if(!('speechSynthesis'in window))return toast('Este equipo no tiene voces instaladas');speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voz(id.l);u.lang=id.l;if(v)u.voice=v;else toast('No hay voz de '+id.n.toLowerCase()+' instalada en Windows: añádela en Configuración → Hora e idioma → Voz');u.rate=.92;speechSynthesis.speak(u)}
  function tarjetaHTML(c){const fr=D.dir==='ab'?c.a:c.b,bk=D.dir==='ab'?c.b:c.a;
@@ -76,6 +78,6 @@ function montar(el,ctx){const id=idiomaDe(ctx.c),clave='tj.'+ctx.c.id;
   D.cards.push({id:'u'+Date.now(),a,b,ej:String(f.get('ej')||'').trim(),box:0,due:0,lec:ctx.g});guardar();pintar();toast('Tarjeta añadida');el.querySelector('[name=a]').focus()});
  if('speechSynthesis'in window)speechSynthesis.getVoices();
  pintar();
- return{destruir(){limpiarGrab();try{speechSynthesis.cancel()}catch(e){}},leccion(x){ctx.g=x.g}}}
+ return{destruir(){limpiarGrab();try{speechSynthesis.cancel()}catch(e){}},leccion(x){ctx.g=x.g;vocab(x.L)}}}
 INTEGRACIONES.registrar('tarjetas',montar);
 })();
