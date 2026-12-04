@@ -87,13 +87,27 @@ function editor(padre,doc,lang,alCambiar,alEjecutar){const X=T();
  return new X.EditorView({doc,extensions:ext,parent:padre})}
 function irALinea(v,n){if(!v||!n)return;const l=v.state.doc.line(Math.max(1,Math.min(n,v.state.doc.lines)));v.dispatch({selection:{anchor:l.from,head:l.to},scrollIntoView:true});v.focus()}
 
+
+/* ----- ejercicios por tema (comprobados al instante comparando con la solución) ----- */
+let BANCO=null;const banco=()=>BANCO||(BANCO=fetch('ejercicios-codigo.json').then(r=>r.json()).catch(()=>[]));
+const TC={
+ py:[['variables','Variables',/variable|asignac|constante/],['operadores','Tipos y operadores',/operador|aritmet|tipos? de datos|numeros|enteros|float|booleano|conversion/],['cadenas','Cadenas de texto',/cadena|string|texto|f-?string|format/],['entrada','Entrada y salida',/input|entrada|salida|print/],['condicionales','Condicionales',/condicion|\bif\b|\belse\b|elif|decision/],['bucles','Bucles',/bucle|\bfor\b|while|loop|iterac|range/],['listas','Listas',/lista|\blist\b|array|arreglo|indice/],['diccionarios','Diccionarios',/diccionario|\bdict/],['funciones','Funciones',/funcion|function|\bdef\b|return|parametro|argumento/],['comprensiones','Comprensiones',/comprension|comprehension/],['conjuntos','Tuplas y conjuntos',/tupla|conjunto|\bset\b|tuple/],['clases','Clases y objetos',/clase|class|objeto|\bpoo\b|\boop\b|herencia|metodo/],['excepciones','Errores y excepciones',/excepcion|exception|\btry\b|errores/],['recursion','Recursividad',/recursi/]],
+ js:[['variables','Variables',/variable|\blet\b|\bconst\b|\bvar\b/],['operadores','Tipos y operadores',/operador|tipos? de datos|numero|boolean|conversion/],['cadenas','Cadenas de texto',/cadena|string|texto|template/],['condicionales','Condicionales',/condicion|\bif\b|\belse\b|switch|ternari/],['bucles','Bucles',/bucle|\bfor\b|while|loop|iterac/],['arrays','Arrays',/array|arreglo|lista|\bmap\b|filter|reduce/],['objetos','Objetos',/objeto|object|json|desestruct/],['funciones','Funciones',/funcion|function|flecha|arrow|callback|return/],['clases','Clases',/clase|class|herencia|poo|oop/],['errores','Errores',/error|excepcion|try|catch/],['asincronia','Asincronía',/async|await|promesa|promise|asincron|fetch/],['recursion','Recursividad',/recursi/]],
+ sql:[['select','SELECT',/select|consulta|columna/],['where','Filtrar con WHERE',/where|filtr|like|between|\bin\b/],['orden','Ordenar y limitar',/order by|orden|limit|distinct/],['agregacion','Funciones de agregación',/agregac|count|sum|avg|max|min/],['agrupar','Agrupar (GROUP BY)',/group by|agrup|having/],['join','JOIN',/join|unir tablas|relacion/],['subconsultas','Subconsultas',/subconsulta|subquer/],['modificar','Insertar y modificar',/insert|update|delete|modificar|borrar|insertar/],['tablas','Crear tablas',/create table|crear tabla|tipos? de datos|clave primaria|primary key/]],
+ web:[['html','Estructura HTML',/html|etiqueta|encabezado|parrafo|estructura/],['enlaces','Enlaces e imágenes',/enlace|link|imagen|image|\bimg\b/],['listas','Listas',/lista|\bul\b|\bol\b/],['tablas','Tablas',/tabla|table/],['formularios','Formularios',/formulario|form|input/],['css','CSS básico',/\bcss\b|estilo|color|selector|fuente|font/],['caja','Modelo de caja',/modelo de caja|box model|margin|padding|borde|border/],['flexbox','Flexbox',/flex/],['grid','CSS Grid',/\bgrid\b|rejilla/],['dom','JavaScript y DOM',/\bdom\b|evento|event|javascript|script/]]};
+// al buscar el tema, primero los más concretos (así «Consultas con JOIN» es JOIN y no SELECT)
+const PRIO={py:['recursion','comprensiones','excepciones','clases','diccionarios','conjuntos','listas','funciones','bucles','condicionales','cadenas','entrada','operadores','variables'],js:['asincronia','recursion','clases','errores','objetos','arrays','funciones','bucles','condicionales','cadenas','operadores','variables'],sql:['join','subconsultas','agrupar','agregacion','orden','where','modificar','tablas','select'],web:['dom','grid','flexbox','caja','formularios','tablas','listas','enlaces','css','html']};
+const TEMAS_C={};for(const l in TC)TEMAS_C[l]=PRIO[l].map(k=>TC[l].find(x=>x[0]===k)).map(([k,n,re])=>({k,n,re}));
+const META_C=4;
+
 /* ----- montaje ----- */
 function montarCodigo(lang){return(el,ctx)=>{
  if(!T()){el.innerHTML='<p class="prac-vacio">No se pudo cargar el editor.</p>';return}
  const L=LANG[lang],clave='px.'+ctx.c.id+'.'+lang,guard=st.get(clave,null);
  const web=lang==='web';const D=web?{...L.inicio,...(guard||{})}:{codigo:guard??L.inicio};
  let arch=web?'html':lang,corriendo=null,vista=null,vistaLista=false,entradaAbierta=false;
- el.innerHTML=`<div class="ide ide-${lang}">
+ let tema=INTEGRACIONES.temaLeccion(lang,ctx);const X2={modo:tema?'leccion':(st.get('px.modo','ej')==='libre'?'libre':'ej'),ej:null,n:0,res:null};
+ el.innerHTML=`<div class="ide-ejw" id="ideEj"></div><div class="ide ide-${lang}">
   <div class="ide-bar">
    <div class="ide-tabs">${web?['html','css','js'].map(k=>`<button class="ide-tab ${k==='html'?'on':''}" data-ide-arch="${k}"><i class="dot-${k}"></i>${{html:'index.html',css:'style.css',js:'script.js'}[k]}</button>`).join(''):`<span class="ide-tab on"><i class="dot-${lang}"></i>${L.arch}</span>`}</div>
    <span class="ide-esp"></span>
@@ -113,7 +127,7 @@ function montarCodigo(lang){return(el,ctx)=>{
    </div>
   </div></div>`;
  const root=el.querySelector('.ide'),out=el.querySelector('#ideOut'),est=el.querySelector('#ideEst'),runB=el.querySelector('[data-ide=run]');
- const guardar=()=>st.set(clave,web?{html:D.html,css:D.css,js:D.js}:D.codigo);
+ const guardar=()=>{const v=web?{html:D.html,css:D.css,js:D.js}:D.codigo;if(X2.modo!=='libre'&&X2.ej)st.set('px.ej.'+X2.ej.id,v);else st.set(clave,v)};
  let tWeb=null;const ejecutarWeb=()=>{if(!vista||!vistaLista)return;out.innerHTML='';vista.postMessage({ns:'web-cargar',html:D.html,css:D.css,js:D.js},'*')};
  const edBox=el.querySelector('#ideEd'),eds={};
  if(web)['html','css','js'].forEach(k=>{const d=document.createElement('div');d.className='ide-pane';d.hidden=k!=='html';edBox.append(d);
@@ -155,6 +169,44 @@ function montarCodigo(lang){return(el,ctx)=>{
  el.querySelector('[data-ide=ejemplo]')?.addEventListener('change',e=>{const i=e.target.value;if(i==='')return;const[,cod]=L.ejemplos[+i],v=ed();v.dispatch({changes:{from:0,to:v.state.doc.length,insert:cod}});e.target.value='';v.focus();ejecutar()});
  const okReset=e=>{const b=e.target.closest('[data-ide-ok=reset]');if(!b)return;cerrar();const pon=(v,t)=>v.dispatch({changes:{from:0,to:v.state.doc.length,insert:t}});if(web){Object.assign(D,L.inicio);for(const k of['html','css','js'])pon(eds[k],D[k]);ejecutarWeb()}else pon(eds.main,L.inicio);guardar()};
  document.addEventListener('click',okReset);
- return{destruir(){document.removeEventListener('click',okReset);window.removeEventListener('message',alMensaje);clearTimeout(tWeb);if(corriendo)detener();Object.values(eds).forEach(x=>x.destroy());if(lang!=='py')matar(lang)}}}}
-['js','py','sql','web'].forEach(l=>INTEGRACIONES.registrar(l,montarCodigo(l)));
+ /* ---- ejercicios ---- */
+ const ejBox=el.querySelector('#ideEj');
+ const poner=v=>{if(web){for(const k of['html','css','js']){D[k]=v[k]||'';eds[k].dispatch({changes:{from:0,to:eds[k].state.doc.length,insert:D[k]}})}ejecutarWeb()}else{D.codigo=v;eds.main.dispatch({changes:{from:0,to:eds.main.state.doc.length,insert:v}})}};
+ const hechos=()=>st.get('px.hechos',{});
+ async function nuevoEjC(){const B=(await banco()).filter(x=>x.l===lang);if(!B.length){X2.modo='libre';return pintarEj()}
+  const H=hechos(),pool=X2.modo==='leccion'&&tema?B.filter(x=>x.tema===tema.k):B;const pend=pool.filter(x=>!H[x.id]&&x!==X2.ej);
+  const lista=pend.length?pend:pool.filter(x=>x!==X2.ej);const sig=X2.modo==='leccion'?lista[0]:lista[Math.floor(Math.random()*lista.length)];
+  X2.ej=sig||pool[0];X2.res=null;X2.pista=false;const g=st.get('px.ej.'+X2.ej.id,null);poner(g??X2.ej.ini);out.innerHTML='';estado('');pintarEj()}
+ function capturar(codigo,cb){const h=hilo(lang),res=[];let err=null;const corre=()=>{h.oyente=m=>{if(m.t==='sal'&&m.tipo!=='info')res.push(m.tipo+':'+m.x);else if(m.t==='tabla')res.push(JSON.stringify([m.cols,m.filas]));else if(m.t==='error')err=m.x;else if(m.t==='fin')cb(err,res)};h.w.postMessage({lang,codigo,entrada:X2.ej.entrada||'',semilla:SEMILLA})};
+  if(lang==='sql'){h.oyente=m=>{if(m.t==='fin')corre()};h.w.postMessage({lang:'sql',reiniciar:true,semilla:SEMILLA})}else corre()}
+ function comprobar(){const e=X2.ej;if(!e)return;
+  if(web){const mal=(e.checks||[]).find(([f,re])=>!new RegExp(re,'i').test(D[f]||''));return veredicto(!mal,mal?mal[2]:'')}
+  X2.res={t:'carga',x:'Comprobando…'};pintarEj();
+  capturar(D.codigo,(err,a)=>{if(err){X2.res=null;veredicto(false,'Tu código da un error: '+String(err).split('\n').slice(-1)[0]);return}
+   capturar(e.sol,(e2,b)=>{const norm=x=>x.map(y=>y.replace(/\s+$/,'')).join('\n').trim();const ok=norm(a)===norm(b);
+    veredicto(ok,ok?'':(a.length?'La salida no es la esperada. Revisa el enunciado.':'Tu código no muestra nada todavía.'));if(lang==='sql'){const h=hilo('sql');h.oyente=oyente;h.w.postMessage({lang:'sql',reiniciar:true,semilla:SEMILLA})}})})}
+ function veredicto(ok,msg){const H=hechos();if(ok&&!H[X2.ej.id]){H[X2.ej.id]=1;st.set('px.hechos',H)}if(ok&&X2.modo==='leccion'&&!X2.contado){X2.n++;X2.contado=true}
+  X2.res=ok?{t:'bien',x:'¡Correcto! Ejercicio resuelto.'}:{t:'mal',x:msg};window.SONIDO&&SONIDO.tocar(ok?'bien':'mal');pintarEj();if(!web)ejecutar()}
+ function pintarEj(){const e=X2.ej,H=hechos();
+  const tabs=`<div class="seg ide-modos">${tema?`<button class="${X2.modo==='leccion'?'on':''}" data-ej="modo" data-m="leccion">Esta lección</button>`:''}<button class="${X2.modo==='ej'?'on':''}" data-ej="modo" data-m="ej">${tema?'Otros ejercicios':'Ejercicios'}</button><button class="${X2.modo==='libre'?'on':''}" data-ej="modo" data-m="libre">Práctica libre</button></div>`;
+  if(X2.modo==='libre'||!e){ejBox.innerHTML=`<div class="ide-ej libre">${tabs}${X2.modo==='libre'?'<p>Escribe y ejecuta lo que quieras. Tu código se guarda solo.</p>':'<p>Preparando ejercicios…</p>'}</div>`;return}
+  const fin=X2.modo==='leccion'&&X2.n>=META_C&&X2.res&&X2.res.t==='bien';
+  ejBox.innerHTML=`<div class="ide-ej">${tabs}
+   <div class="ide-ej-cab">${X2.modo==='leccion'&&tema?`<span class="ide-ej-tema">${esc(tema.n)}</span><span class="aj-pasos">${Array.from({length:META_C},(_,i)=>`<i class="${i<X2.n?'ok':''}"></i>`).join('')}</span>`:`<span class="ide-ej-tema">${esc((TEMAS_C[lang].find(x=>x.k===e.tema)||{}).n||'')}</span>`}${H[e.id]?'<span class="ide-ej-hecho">Resuelto</span>':''}</div>
+   <h4>${esc(e.t)}</h4><p class="ide-ej-en">${esc(e.enun).replace(/`([^`]+)`/g,'<code>$1</code>')}</p>
+   ${X2.pista?`<p class="ide-ej-pista"><b>Pista:</b> ${esc(e.pista)}</p>`:''}
+   ${X2.res?`<div class="ide-ej-res ${X2.res.t}">${X2.res.t==='bien'&&typeof ci==='function'?ci('diana'):''}${esc(X2.res.x)}</div>`:''}
+   ${fin?`<div class="aj-fin-ses"><b>Has practicado esta lección</b><span>Sigue con más ejercicios del tema o prueba otros.</span></div>`:''}
+   <div class="ide-ej-bot">${X2.res&&X2.res.t==='bien'?`<button class="btn pri sm" data-ej="sig">${fin?'Más de este tema':'Siguiente ejercicio'}</button>${fin?'<button class="btn sm" data-ej="modo" data-m="ej">Otros ejercicios</button>':''}`:`<button class="btn pri sm" data-ej="comprobar">Comprobar</button>${X2.pista?'':'<button class="btn sm" data-ej="pista">Pista</button>'}<button class="btn sm" data-ej="sol">Ver solución</button><button class="btn sm ghost" data-ej="sig">Saltar</button>`}</div></div>`}
+ ejBox.addEventListener('click',ev=>{const b=ev.target.closest('[data-ej]');if(!b)return;const k=b.dataset.ej;
+  if(k==='modo'){const m=b.dataset.m;if(m===X2.modo)return;const antes=X2.modo;X2.modo=m;if(m!=='leccion')st.set('px.modo',m);X2.n=0;X2.contado=false;
+   if(m==='libre'){X2.ej=null;const g=st.get(clave,null);poner(web?{...L.inicio,...(g||{})}:(g??L.inicio));pintarEj()}else{X2.ej=null;nuevoEjC()}return}
+  if(k==='comprobar')return comprobar();
+  if(k==='pista'){X2.pista=true;return pintarEj()}
+  if(k==='sol'){poner(X2.ej.sol);X2.res={t:'',x:'Esta es una solución posible. Léela, cámbiala y vuelve a comprobar.'};return pintarEj()}
+  if(k==='sig'){X2.contado=false;return nuevoEjC()}});
+ if(X2.modo!=='libre')nuevoEjC();else pintarEj();
+ return{destruir(){document.removeEventListener('click',okReset);window.removeEventListener('message',alMensaje);clearTimeout(tWeb);if(corriendo)detener();Object.values(eds).forEach(x=>x.destroy());if(lang!=='py')matar(lang)},
+  leccion(c2){ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion(lang,ctx);if((t2&&t2.k)===(tema&&tema.k))return;tema=t2;X2.n=0;if(tema){X2.modo='leccion';X2.ej=null;nuevoEjC()}else{if(X2.modo==='leccion'){X2.modo='ej';nuevoEjC()}else pintarEj()}}}}}
+['js','py','sql','web'].forEach(l=>INTEGRACIONES.registrar(l,montarCodigo(l),TEMAS_C[l]));
 })();

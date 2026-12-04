@@ -33,7 +33,9 @@ const CI={
  notas:'<rect x="6" y="5" width="20" height="24.5" rx="4" fill="#e3a600"/><rect x="6" y="4" width="20" height="23.5" rx="4" fill="#ffc800"/><path d="M11 12h10M11 16.5h10M11 21h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="10" y="2" width="3" height="5.5" rx="1.5" fill="#8a6a00"/><rect x="19" y="2" width="3" height="5.5" rx="1.5" fill="#8a6a00"/>',
  ajustes:'<path d="M14.1 3.4h3.8l.7 3.4a10 10 0 0 1 2.6 1.1l2.9-1.9 2.7 2.7-1.9 2.9a10 10 0 0 1 1.1 2.6l3.4.7v3.8l-3.4.7a10 10 0 0 1-1.1 2.6l1.9 2.9-2.7 2.7-2.9-1.9a10 10 0 0 1-2.6 1.1l-.7 3.4h-3.8l-.7-3.4a10 10 0 0 1-2.6-1.1l-2.9 1.9-2.7-2.7 1.9-2.9a10 10 0 0 1-1.1-2.6l-3.4-.7v-3.8l3.4-.7a10 10 0 0 1 1.1-2.6L5.2 9.4 7.9 6.7l2.9 1.9a10 10 0 0 1 2.6-1.1z" fill="#8f6ad8" transform="translate(0 1.2)"/><path d="M14.1 3.4h3.8l.7 3.4a10 10 0 0 1 2.6 1.1l2.9-1.9 2.7 2.7-1.9 2.9a10 10 0 0 1 1.1 2.6l3.4.7v3.8l-3.4.7a10 10 0 0 1-1.1 2.6l1.9 2.9-2.7 2.7-2.9-1.9a10 10 0 0 1-2.6 1.1l-.7 3.4h-3.8l-.7-3.4a10 10 0 0 1-2.6-1.1l-2.9 1.9-2.7-2.7 1.9-2.9a10 10 0 0 1-1.1-2.6l-3.4-.7v-3.8l3.4-.7a10 10 0 0 1 1.1-2.6L5.2 9.4 7.9 6.7l2.9 1.9a10 10 0 0 1 2.6-1.1z" fill="#b48cff"/><circle cx="16" cy="16" r="5.2" fill="#fff"/><circle cx="16" cy="16" r="2.6" fill="#8f6ad8"/>',
  reloj:'<circle cx="16" cy="17" r="13" fill="#d97a00"/><circle cx="16" cy="15.8" r="13" fill="#ff9600"/><circle cx="16" cy="15.8" r="9.5" fill="#fff4e3"/><path d="M16 9.5v6.3l4 2.6" stroke="#b35f00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
- llama:'<path class="f1" d="M16.6 2.5c.6 4.2 6.6 6.6 6.6 13.8a7.2 7.2 0 0 1-14.4 0c0-3.8 2-6 3.2-7.9.4 1.9 1.4 3 2.7 3.3-.8-3.5 0-6.8 1.9-9.2z" fill="#ff9600"/><path class="f2" d="M16 16.4c.5 2.3 3.3 3.3 3.3 6a3.3 3.3 0 0 1-6.6 0c0-1.8 1.1-2.8 1.5-3.7.4.8.8 1.2 1.5 1.2-.4-1.6-.2-2.6.3-3.5z" fill="#ffc800"/>'};
+ llama:'<path class="f1" d="M16 2.6c1.1 4.6 8.7 7.6 8.7 15.9a8.7 8.7 0 0 1-17.4 0c0-4.5 2.3-7.1 3.9-9.4.4 2.3 1.6 3.5 3.1 3.9C13.3 9 14 5.6 16 2.6z" fill="#ff9600"/><path class="f2" d="M16 14.6c1.4 2.4 4.4 3.8 4.4 6.9a4.4 4.4 0 0 1-8.8 0c0-3.1 3-4.5 4.4-6.9z" fill="#ffc800"/>',
+ hielo:'<path d="M16 2.5 25.5 8l.5 11.6L16 27l-10-7.4.5-11.6z" fill="#6cc6fb"/><path d="M16 2.5 25.5 8 16 13 6.5 8z" fill="#bfe9ff"/><path d="M6.5 8 16 13v14l-10-7.4z" fill="#8fd6ff"/><path d="M16 13.6c1.2 2.1 3.7 3.3 3.7 6a3.7 3.7 0 0 1-7.4 0c0-2.7 2.5-3.9 3.7-6z" fill="#1d9bf0"/><rect x="9" y="21" width="2.8" height="6" rx="1.4" fill="#6cc6fb"/><rect x="20.6" y="21.5" width="2.8" height="7" rx="1.4" fill="#6cc6fb"/><path d="M10 9.4 15 6.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>',
+ diana:'<circle cx="15" cy="17" r="12" fill="#58cc02"/><circle cx="15" cy="17" r="8.4" fill="#fff"/><circle cx="15" cy="17" r="5" fill="#58cc02"/><circle cx="15" cy="17" r="1.9" fill="#fff"/><path d="M15 17 27 5" stroke="#3f8f00" stroke-width="2.6" stroke-linecap="round"/><path d="M24.2 4.2 27 1.6l.6 3.8 3.8.6-2.6 2.8-3.4-.4z" fill="#3f8f00"/>'};
 const NODO={
  lock:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>',
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',
@@ -78,13 +80,23 @@ const hm=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
 const reloj=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hoyISO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const miniatura=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
-const portada=c=>c.img?`background-image:url(${c.img})`:c.vid?`background-image:url(${miniatura(c.vid)})`:`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`;
+const portada=c=>c.tipo==='texto'?`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`:c.img?`background-image:url(${c.img})`:c.vid?`background-image:url(${miniatura(c.vid)})`:`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`;
 const nota=(c,g)=>st.get('n.'+c.id+'.'+g,'');
 
+/* ---------- aviso de logro (diana) ---------- */
+function logro(t){const d=document.createElement('div');d.className='logro';d.innerHTML=`${ci('diana')}<b>${esc(t)}</b>`;document.body.append(d);window.SONIDO&&SONIDO.tocar('bien');setTimeout(()=>d.classList.add('fuera'),1700);setTimeout(()=>d.remove(),2200)}
 /* ---------- racha ---------- */
 // Un día cuenta para la racha si se cumplió el objetivo que había ese día (cambiar el objetivo no borra días pasados)
-function sumarDia(){const k=hoyISO();DIAS[k]=(DIAS[k]||0)+1;if(DIAS[k]>=CFG.meta&&!OBJ[k]){OBJ[k]=CFG.meta;st.set('obj',OBJ)}st.set('dias',DIAS)}
-const cumplido=k=>k===hoyISO()?(DIAS[k]||0)>=CFG.meta:(!!OBJ[k]||(DIAS[k]||0)>=CFG.meta);
+function sumarDia(){const k=hoyISO();DIAS[k]=(DIAS[k]||0)+1;if(DIAS[k]>=CFG.meta&&!OBJ[k]){OBJ[k]=CFG.meta;st.set('obj',OBJ)}st.set('dias',DIAS);if(DIAS[k]===CFG.meta)ganarHielo()}
+// Protectores de racha: se gana 1 cada 7 días seguidos (máximo 2) y cubre un día sin estudiar
+let HIELO=st.get('hielo',{n:0,usados:{},ganados:{}});
+const congelado=k=>!!HIELO.usados[k];
+const cumplido=k=>congelado(k)||(k===hoyISO()?(DIAS[k]||0)>=CFG.meta:(!!OBJ[k]||(DIAS[k]||0)>=CFG.meta));
+function revisarHielo(){const d=new Date();d.setDate(d.getDate()-1);const faltan=[];
+ while(faltan.length<3&&!cumplido(hoyISO(d))){faltan.push(hoyISO(d));d.setDate(d.getDate()-1)}
+ if(!faltan.length||faltan.length>HIELO.n)return;let n=0;const e=new Date(d);while(cumplido(hoyISO(e))&&n<1){n++;e.setDate(e.getDate()-1)}if(!n)return;
+ faltan.forEach(k=>HIELO.usados[k]=1);HIELO.n-=faltan.length;st.set('hielo',HIELO);setTimeout(()=>toast(faltan.length===1?'Un protector ha salvado tu racha de ayer':'Tus protectores han salvado tu racha'),1200)}
+function ganarHielo(){const r=racha(),k=hoyISO();if(r>0&&r%7===0&&!HIELO.ganados[k]&&HIELO.n<2){HIELO.ganados[k]=1;HIELO.n++;st.set('hielo',HIELO);setTimeout(()=>toast('¡7 días seguidos! Has ganado un protector de racha'),900)}}
 function racha(){let n=0;const d=new Date();if(!cumplido(hoyISO(d)))d.setDate(d.getDate()-1);
  while(cumplido(hoyISO(d))){n++;d.setDate(d.getDate()-1)}return n}
 const hoyN=()=>DIAS[hoyISO()]||0;
@@ -99,7 +111,7 @@ const setc=(k,v)=>{CFG[k]=v;st.set('cfg',CFG);aplicar();pintar()};
 function lateral(){const n=[['inicio','casa','Inicio'],['cursos','libro','Mis cursos'],['catalogo','brujula','Catálogo'],['crear','mas','Crear curso'],['notas','notas','Mis notas'],['ajustes','ajustes','Configuración']];
  const on=['curso','leccion','editar','repaso'].includes(S.v)?'cursos':S.v==='ficha'?'catalogo':S.v;const r=racha(),hoyOk=hoyN()>=CFG.meta;
  return`<div class="marca"><span>${LOGOS[0].s('var(--ac)')}</span>NextStep</div>
- <div class="racha ${r?'':'off'} ${hoyOk?'hoy':''}" title="Racha de días cumpliendo tu objetivo"><div class="rc-top"><span class="rc-ic">${ci('llama')}</span><span><b>${r}</b><small>${r===1?'día de racha':'días de racha'}</small></span></div><div class="rc-sem">${(()=>{const d=new Date(),w=(d.getDay()+6)%7;return['L','M','X','J','V','S','D'].map((l,i)=>{const x=new Date(d);x.setDate(d.getDate()-w+i);const f=i>w?'fut':cumplido(hoyISO(x))?'ok':i===w?'hoy':'';return`<i class="${f}" title="${l}"><em>${l}</em></i>`}).join('')})()}</div>${!hoyOk&&r?'<small class="rc-av">Completa hoy para no perderla</small>':''}</div>
+ <div class="racha ${r?'':'off'} ${hoyOk?'hoy':''}" title="Racha de días cumpliendo tu objetivo"><div class="rc-top"><span class="rc-ic">${ci('llama')}</span><span><b>${r}</b><small>${r===1?'día de racha':'días de racha'}</small></span>${HIELO.n?`<span class="rc-hielo" title="Protectores de racha: cubren un día sin estudiar">${ci('hielo')}<b>${HIELO.n}</b></span>`:''}</div><div class="rc-sem">${(()=>{const d=new Date(),w=(d.getDay()+6)%7;return['L','M','X','J','V','S','D'].map((l,i)=>{const x=new Date(d);x.setDate(d.getDate()-w+i);const k=hoyISO(x),f=i>w?'fut':congelado(k)?'hielo':cumplido(k)?'ok':i===w?'hoy':'';return`<i class="${f}" title="${f==='hielo'?'Día salvado por un protector':l}">${f==='hielo'?ci('hielo'):`<em>${l}</em>`}</i>`}).join('')})()}</div>${!hoyOk&&r?'<small class="rc-av">Completa hoy para no perderla</small>':''}</div>
  ${n.map(([v,i,t])=>`<button class="nav ${on===v?'on':''}" data-go="${v}">${ci(i)}<span>${t}</span></button>`).join('')}`}
 
 /* ---------- vistas ---------- */
@@ -201,7 +213,31 @@ V.curso=()=>{const c=MIOS[S.c],f=c.fases[S.f];c.vis=Date.now();guardar();const[p
  </aside></div>`};
 const hechasFase=(c,i)=>{const o=inicioFase(c,i);return c.fases[i].lec.filter((_,k)=>(c.prog||[])[o+k]).length};
 
-V.leccion=()=>{const c=MIOS[S.c],P=plano(c),L=P[S.l];const hecha=(c.prog||[])[S.l];const vid=L.vid||c.vid;
+/* ---------- lecciones de lectura (cursos en texto) ---------- */
+// Markdown sencillo: títulos, párrafos, listas, código, citas, negrita y código en línea. Se escapa todo antes.
+function md(t){const lin=String(t).replace(/\r/g,'').split('\n');let h='',i=0;const inl=x=>esc(x).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>');
+ while(i<lin.length){const l=lin[i];
+  if(/^```/.test(l)){const b=[];i++;while(i<lin.length&&!/^```/.test(lin[i]))b.push(lin[i++]);i++;h+=`<pre class="tx-cod"><code>${esc(b.join('\n'))}</code></pre>`;continue}
+  if(/^#{2,3} /.test(l)){const n=l.startsWith('###')?3:2;h+=`<h${n}>${inl(l.replace(/^#+ /,''))}</h${n}>`;i++;continue}
+  if(/^> /.test(l)){const b=[];while(i<lin.length&&/^> /.test(lin[i]))b.push(lin[i++].slice(2));h+=`<div class="tx-nota">${inl(b.join(' '))}</div>`;continue}
+  if(/^(- |\d+\. )/.test(l)){const ol=/^\d/.test(l),b=[];while(i<lin.length&&/^(- |\d+\. )/.test(lin[i]))b.push(lin[i++].replace(/^(- |\d+\. )/,''));h+=`<${ol?'ol':'ul'}>${b.map(x=>`<li>${inl(x)}</li>`).join('')}</${ol?'ol':'ul'}>`;continue}
+  if(!l.trim()){i++;continue}
+  const b=[];while(i<lin.length&&lin[i].trim()&&!/^(```|#{2,3} |> |- |\d+\. )/.test(lin[i]))b.push(lin[i++]);h+=`<p>${inl(b.join(' '))}</p>`}
+ return h}
+let RESP={};
+function vistaTexto(c,P,L){const hecha=(c.prog||[])[S.l],Q=L.preguntas||[],k=c.id+'.'+S.l,R=RESP[k]||(RESP[k]={}),bien=Q.filter((_,i)=>R[i]===Q[i].ok).length;
+ return`<div class="top"><div class="in"><button class="back" data-a="volverCurso" aria-label="Volver">${ic('atras')}</button><h2>${esc(L.t)}<span style="display:block;font:600 13px 'Nunito Sans',system-ui,sans-serif;color:var(--mu)">${esc(c.t)} · ${esc(c.fases[L.fi].t)} · lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span></h2></div></div>
+ <div class="lec"><div>
+  <article class="tx-lec"><span class="tx-meta">${ic('libro')}Lectura · ${L.dur} min</span>${md(L.texto)}</article>
+  ${Q.length?`<section class="tx-quiz"><div class="tx-qh"><h3>Comprueba lo que has aprendido</h3><span>${bien} de ${Q.length}</span></div>
+   ${Q.map((q,i)=>{const r=R[i];return`<div class="tx-q"><p>${md(q.p).replace(/^<p>|<\/p>$/g,'')}</p><div class="tx-ops">${q.ops.map((o,j)=>`<button class="tx-op ${r==null?'':j===q.ok?'ok':j===r?'mal':''}" data-q="${i}" data-o="${j}" ${r===q.ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>${r!=null?`<p class="tx-exp ${r===q.ok?'ok':'mal'}">${r===q.ok?ci('diana'):''}${esc(r===q.ok?q.exp:'Casi. Vuelve a intentarlo: '+(q.pista||'relee la explicación de arriba.'))}</p>`:''}</div>`}).join('')}</section>`:''}
+  <div class="pie-lec"><div style="display:flex;gap:6px"><button class="btn ghost" data-a="saltar">Saltar lección</button><button class="btn ghost" data-lec="${S.l-1}" ${S.l>0?'':'disabled'}>Anterior</button></div>
+   <button class="btn ${hecha||bien===Q.length?'pri':''} ${bien===Q.length&&!hecha?'brilla':''}" id="sig" data-a="sig">${S.l+1>=P.length?'Terminar curso':'Siguiente'}</button></div>
+ </div>
+ <aside class="panel notas"><span class="kicker">Mis notas</span><textarea id="nota" placeholder="Apunta lo importante de esta lección…">${esc(nota(c,S.l))}</textarea></aside></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.tx-op');if(!b||S.v!=='leccion')return;const c=MIOS[S.c],L=plano(c)[S.l],q=L.preguntas[+b.dataset.q],k=c.id+'.'+S.l;
+ (RESP[k]=RESP[k]||{})[+b.dataset.q]=+b.dataset.o;window.SONIDO&&SONIDO.tocar(+b.dataset.o===q.ok?'bien':'mal');const y=$('#main')?$('#main').scrollTop:0;pintar();if($('#main'))$('#main').scrollTop=y});
+V.leccion=()=>{const c=MIOS[S.c],P=plano(c),L=P[S.l];const hecha=(c.prog||[])[S.l];const vid=L.vid||c.vid;if(L.texto)return vistaTexto(c,P,L);
  return`<div class="top"><div class="in"><button class="back" data-a="volverCurso" aria-label="Volver">${ic('atras')}</button><h2>${esc(L.t)}<span style="display:block;font:600 13px 'Nunito Sans',system-ui,sans-serif;color:var(--mu)">${esc(c.t)} · ${esc(c.fases[L.fi].t)} · lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span></h2>
  <button class="ico-b" data-a="atajos" title="Atajos de teclado">${ic('teclado')}</button></div></div>
  <div class="lec"><div>
@@ -284,7 +320,7 @@ V.ajustes=()=>{const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button 
  <div class="panel"><h3>Lecciones</h3>${fila('Velocidad inicial','Puedes cambiarla también dentro de cada lección',seg('vel',[['0.75','0,75×'],['1','1×'],['1.25','1,25×'],['1.5','1,5×'],['2','2×']]))}${fila('Pasar sola a la siguiente','Al terminar el tramo, abre la siguiente lección',sw('auto'))}${fila('Sonidos','Aviso al terminar una lección',sw('sonidos'))}${fila('Cartel Siguiente','Sobre la lección actual del camino',sw('cartel'))}</div>
  <div class="panel"><h3>Crear cursos</h3>${fila('Duración de cada tramo','Para vídeos largos sin capítulos',seg('tramo',[[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min']]))}</div>
  <div class="panel"><h3>Datos</h3>${fila('Copia de seguridad','Guarda tus cursos, progreso, notas y racha en un archivo',`<div style="display:flex;gap:8px"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm" data-a="importar">Importar</button></div>`)}${fila('Restablecer progreso','Todas las lecciones vuelven a estar sin hacer',`<button class="btn sm" data-a="reset" style="color:#e5484d">Restablecer</button>`)}${fila('Volver a ver la bienvenida','',`<button class="btn sm" data-a="bienvenida">Ver</button>`)}</div>
- <div class="panel" id="actuPanel"></div><p class="nota" id="ver">NextStep</p></div></div>`};
+ <div class="panel" id="actuPanel"></div><p class="nota" id="ver">NextStep</p><p class="nota">Piezas de ajedrez: «rhosGFX» de RhosGFX (CC0), vía lichess.</p></div></div>`};
 
 function tarjetaCat(c){const ya=MIOS.some(m=>m.id===c.id);
  return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div><div class="bd"><span class="tag">${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>

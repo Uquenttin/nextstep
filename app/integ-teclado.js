@@ -17,9 +17,24 @@ const LECC=[
  {t:'Todas las letras',d:'añade b y n',k:'abcdefghijklmnñopqrstuvwxyz,.',meta:18},
  {t:'Palabras frecuentes',d:'palabras completas',pal:true,meta:22},
  {t:'Frases',d:'mayúsculas, tildes y signos',fr:true,meta:24},
- {t:'Números',d:'la fila de arriba',k:'1234567890 ',num:true,meta:18}];
+ {t:'Números',d:'la fila de arriba',k:'1234567890 ',num:true,meta:18},
+ {t:'Mayúsculas',d:'nombres propios y principio de frase',may:true,meta:18,libre:true},
+ {t:'Tildes y eñe',d:'á é í ó ú ñ ü',tl:true,meta:18,libre:true},
+ {t:'Signos de puntuación',d:'¿? ¡! , ; : ( )',sig:true,meta:18,libre:true},
+ {t:'Símbolos de programación',d:'{ } [ ] ( ) = ; " _',cod:true,meta:14,libre:true},
+ {t:'Velocidad',d:'textos largos para ganar ritmo',vel:true,meta:30,libre:true}];
+const NOMBRES=['Ana','Luis','Madrid','Sevilla','Marta','España','Toledo','Pablo','Lucía','Europa','Valencia','Jorge','Elena','Bilbao','Carmen','Andrés','Lunes','Enero','Atlántico','Pirineos'];
+const TILDES='canción camión corazón también además está así árbol fácil difícil música número teléfono sábado miércoles último rápido página público pájaro niño año español mañana montaña señal compañero sueño pequeño baño pingüino cigüeña vergüenza acción información después aquí allá jamás quizá azúcar lápiz'.split(' ');
+const SIGNOS=['¿Dónde está la estación?','¡Qué buena idea!','Compré pan, leche y huevos.','Hoy no puedo; mañana, sí.','Te lo dije: practica cada día.','Llegó (por fin) el verano.','¿Vienes? ¡Claro que sí!','Uno, dos, tres: ¡ya!','Ella dijo: «Nos vemos a las ocho».','El precio es 12,50 € (con IVA).'];
+const CODIGO=['let total = 0;','if (x > 10) { y = x * 2; }','for (let i = 0; i < 5; i++) {','const lista = [1, 2, 3];','print("Hola, mundo")','def suma(a, b): return a + b','nombre_usuario = input()','SELECT * FROM clientes;','obj = { clave: "valor" };','x += 1; y -= 2;','<a href="/inicio">Inicio</a>','arr.map(n => n * 2);'];
+const TEMAS_TC=[[11,'Signos de puntuación',/signo|puntuacion|interrogac|exclamac|coma|punto y coma/],[12,'Símbolos de programación',/programa|codigo|simbolo|llave|corchete/],[10,'Tildes y eñe',/tilde|acento|ñ|enie|dieresis/],[9,'Mayúsculas',/mayuscula|shift|bloq/],[8,'Números',/numero|digito|cifra/],[13,'Velocidad',/velocidad|rapid|ppm|palabras por minuto|speed/],[7,'Frases',/frase|oracion|texto completo/],[6,'Palabras frecuentes',/palabra/],[4,'Fila inferior',/fila inferior|bottom row|zxcv/],[2,'Fila superior',/fila superior|top row|qwer/],[0,'Fila central',/fila central|fila guia|fila base|home row|posicion (inicial|de las manos)|asdf/],[5,'Todas las letras',/alfabeto|todas las letras|abecedario/]].map(([k,n,re])=>({k:String(k),n,re}));
 const ok=(w,k)=>[...w].every(c=>k.includes(c));
-function texto(L,debiles){const n=L.fr?2:L.pal?22:20;let ws;
+function texto(L,debiles){const n=L.fr?2:L.pal?22:20;let ws;const mez=a=>a.slice().sort(()=>Math.random()-.5);
+ if(L.may){const ws2=[];for(let i=0;i<14;i++)ws2.push(Math.random()<.45?NOMBRES[Math.floor(Math.random()*NOMBRES.length)]:(i%5===0?(w=>w[0].toUpperCase()+w.slice(1))(PAL[Math.floor(Math.random()*PAL.length)]):PAL[Math.floor(Math.random()*PAL.length)]));return ws2.join(' ')}
+ if(L.tl)return mez(TILDES).slice(0,16).join(' ');
+ if(L.sig)return mez(SIGNOS).slice(0,4).join(' ');
+ if(L.cod)return mez(CODIGO).slice(0,4).join(' ');
+ if(L.vel)return mez(FRASES).slice(0,4).join(' ');
  if(L.fr){const a=FRASES.slice().sort(()=>Math.random()-.5);return a.slice(0,2).join(' ')}
  if(L.num)return Array.from({length:16},()=>String(Math.floor(Math.random()*(Math.random()<.5?100:10000)))).join(' ');
  const pool=L.pal?PAL:PAL.filter(w=>ok(w,L.k));
@@ -30,7 +45,7 @@ function texto(L,debiles){const n=L.fr?2:L.pal?22:20;let ws;
   ws.push(w)}return ws.join(' ')}
 const sinTilde=c=>c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 
-function montar(el){const D=st.get('tc',{lec:0,hecho:{},teclas:{},mejor:0,hist:[]});const guardar=()=>st.set('tc',D);
+function montar(el,ctx){let tema=ctx?INTEGRACIONES.temaLeccion('teclado',ctx):null;const D=st.get('tc',{lec:0,hecho:{},teclas:{},mejor:0,hist:[]});const guardar=()=>st.set('tc',D);
  let R=null;
  function debiles(){return Object.entries(D.teclas).filter(([k,v])=>v.n>=6&&v.e/v.n>.08).sort((a,b)=>b[1].e/b[1].n-a[1].e/a[1].n).slice(0,5).map(x=>x[0])}
  function empezar(i,repaso){D.lec=i;guardar();const L=LECC[i];R={L,i,repaso,t:texto(L,repaso?debiles():[]),pos:0,err:new Set(),ini:0,fallos:0,pulsa:0,fin:false};pintar();setTimeout(()=>el.querySelector('#tcIn')?.focus(),0)}
@@ -39,7 +54,8 @@ function montar(el){const D=st.get('tc',{lec:0,hecho:{},teclas:{},mejor:0,hist:[
    <div class="tc-fila f4"><span class="tc-k mayus ${may?'sig':''}">Mayús</span><span class="tc-k esp ${sig===' '?'sig':''}">espacio</span><span class="tc-k mayus ${may?'sig':''}">Mayús</span></div></div>`}
  function pintar(){if(!R){const deb=debiles();
    el.innerHTML=`<div class="tc"><div class="tc-menu"><div class="tc-cab"><div><b>Lecciones</b><small>Supera cada una con un 95 % de precisión y la velocidad indicada.</small></div>${D.mejor?`<div class="tc-rec"><small>Tu récord</small><b>${D.mejor}<em>ppm</em></b></div>`:''}</div>
-    <ol class="tc-lecs">${LECC.map((L,i)=>{const h=D.hecho[i],ab=i===0||D.hecho[i-1]||h;return`<li><button class="tc-lec ${h?'h':''} ${i===D.lec?'on':''}" data-tc="lec" data-i="${i}" ${ab?'':'disabled'}><span class="n">${h?'✓':i+1}</span><span><b>${L.t}</b><small>${L.d} · objetivo ${L.meta} ppm</small></span>${h?`<em>${h.ppm} ppm</em>`:''}</button></li>`}).join('')}</ol>
+    ${tema?`<button class="tc-rec-lec" data-tc="lec" data-i="${tema.k}"><small>Para esta lección</small><b>${esc(tema.n)}</b><span>Empezar</span></button>`:''}
+    <ol class="tc-lecs">${LECC.map((L,i)=>{const h=D.hecho[i],ab=i===0||D.hecho[i-1]||h||L.libre||(tema&&+tema.k===i);return`<li><button class="tc-lec ${h?'h':''} ${i===D.lec?'on':''}" data-tc="lec" data-i="${i}" ${ab?'':'disabled'}><span class="n">${h?'✓':i+1}</span><span><b>${L.t}</b><small>${L.d} · objetivo ${L.meta} ppm</small></span>${h?`<em>${h.ppm} ppm</em>`:''}</button></li>`}).join('')}</ol>
     ${deb.length?`<button class="tc-rep" data-tc="repaso"><b>Repasa tus teclas difíciles</b><span>${deb.map(k=>`<kbd>${esc(k)}</kbd>`).join('')}</span></button>`:''}</div></div>`;return}
   const L=R.L,t=R.t,seg=R.ini?(Date.now()-R.ini)/6e4:0,ppm=seg?Math.round((R.pos/5)/seg):0,prec=R.pulsa?Math.round((1-R.fallos/R.pulsa)*100):100;
   if(R.fin){const pasa=prec>=95&&ppm>=L.meta;
@@ -67,10 +83,11 @@ function montar(el){const D=st.get('tc',{lec:0,hecho:{},teclas:{},mejor:0,hist:[
   const cur=el.querySelector('#tcTxt .cur');cur&&cur.scrollIntoView({block:'nearest'})}
  function terminar(){R.fin=true;const seg=(Date.now()-R.ini)/6e4,ppm=Math.round((R.t.length/5)/seg),prec=Math.round((1-R.fallos/R.pulsa)*100);
   if(!R.repaso&&prec>=95&&ppm>=R.L.meta){const h=D.hecho[R.i];if(!h||ppm>h.ppm)D.hecho[R.i]={ppm,prec}}
-  D.mejor=Math.max(D.mejor||0,prec>=90?ppm:0);D.hist=[...(D.hist||[]),{f:Date.now(),ppm,prec,l:R.i}].slice(-50);guardar();pintar()}
+  window.SONIDO&&SONIDO.tocar(prec>=95&&ppm>=R.L.meta?'bien':'mal');D.mejor=Math.max(D.mejor||0,prec>=90?ppm:0);D.hist=[...(D.hist||[]),{f:Date.now(),ppm,prec,l:R.i}].slice(-50);guardar();pintar()}
  el.addEventListener('click',e=>{const b=e.target.closest('[data-tc]');if(!b||b.disabled)return;const k=b.dataset.tc;
   if(k==='lec')empezar(+b.dataset.i);else if(k==='menu'){R=null;pintar()}else if(k==='otra')empezar(R.i,R.repaso);else if(k==='sig')empezar(R.i+1);
   else if(k==='repaso')empezar(Math.min(D.lec,5),true)});
- pintar();return{destruir(){}}}
-INTEGRACIONES.registrar('teclado',montar);
+ if(tema&&!st.get('tc.auto.'+(ctx.c.id)+'.'+(ctx.g||0),false)){st.set('tc.auto.'+ctx.c.id+'.'+(ctx.g||0),true);empezar(+tema.k)}else pintar();
+ return{destruir(){},leccion(c2){ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion('teclado',ctx);if((t2&&t2.k)===(tema&&tema.k))return;tema=t2;if(tema)empezar(+tema.k);else if(!R)pintar()}}}
+INTEGRACIONES.registrar('teclado',montar,TEMAS_TC);
 })();

@@ -101,7 +101,7 @@ function pintar(){clearInterval(tmr);if(PL){try{PL.yp&&PL.yp.destroy()}catch(e){
  const cm=$('#cMail');if(cm)cm.onkeydown=e=>{if(e.key==='Enter')document.querySelector('[data-a=cCodigo]').click()};const cc=$('#cCod');if(cc)cc.onkeydown=e=>{if(e.key==='Enter')document.querySelector('[data-a=cVerificar]').click()};
  const nt=$('#nota');if(nt)nt.oninput=()=>st.set('n.'+MIOS[S.c].id+'.'+S.l,nt.value);
  const vl=$('#vel');if(vl)vl.onchange=()=>{S.vel=vl.value;PL&&PL.rate(+S.vel)};
- if(S.v==='leccion'){montarReproductor();barraAuto();$('#tl').onclick=ev=>{if(!PL||!PL.listo)return;const r=$('#tl').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a+x*(PL.b-PL.a))}}
+ if(S.v==='leccion'&&!plano(MIOS[S.c])[S.l].texto){montarReproductor();barraAuto();$('#tl').onclick=ev=>{if(!PL||!PL.listo)return;const r=$('#tl').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width;PL.fin=false;$('#vid').classList.remove('acabado');PL.seek(PL.a+x*(PL.b-PL.a))}}
  const lk=$('#links');if(lk){lk.oninput=()=>{clearTimeout(_pe);_pe=setTimeout(pintarEnlaces,600)};pintarEnlaces()}
  const cn=$('#cfgNom');if(cn)cn.onchange=()=>{st.set('nombre',cn.value.trim());toast('Nombre guardado')};
  const et=$('#et');if(et)et.onchange=()=>{MIOS[S.c].t=et.value.trim()||MIOS[S.c].t;guardar()};
@@ -169,7 +169,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(a==='p10')mover(10);
  else if(a==='full'){const v=$('#vid');if(document.fullscreenElement)return document.exitFullscreen();try{(v.requestFullscreen?v.requestFullscreen():Promise.reject()).catch(()=>toast('La pantalla completa no está disponible aquí'))}catch(e){toast('La pantalla completa no está disponible aquí')}}
  else if(a==='atajos')modal(`<h3>Atajos de teclado</h3><div class="atajos"><kbd>Espacio</kbd><span>Reproducir o pausar</span><kbd>←</kbd><span>Retroceder 10 segundos</span><kbd>→</kbd><span>Avanzar 10 segundos</span><kbd>N</kbd><span>Siguiente lección</span><kbd>M</kbd><span>Añadir marca de tiempo a tus notas</span><kbd>F</kbd><span>Pantalla completa</span><kbd>Esc</kbd><span>Cerrar ventanas</span></div><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
- else if(a==='sig'){c.prog=c.prog||[];const nueva=!c.prog[S.l];if(nueva){c.prog[S.l]='hecha';sumarDia()}else if(c.prog[S.l]==='saltada'){c.prog[S.l]='hecha';sumarDia()}guardar();
+ else if(a==='sig'){c.prog=c.prog||[];const nueva=!c.prog[S.l];if(nueva){c.prog[S.l]='hecha';sumarDia();logro('Lección superada')}else if(c.prog[S.l]==='saltada'){c.prog[S.l]='hecha';sumarDia()}guardar();
   const L=plano(c)[S.l],fin=L.li===c.fases[L.fi].lec.length-1&&hechasFase(c,L.fi)===c.fases[L.fi].lec.length;
   if(terminado(c)&&S.l+1>=total(c))return modal(`<div style="text-align:center"><div style="width:84px;height:84px;margin:0 auto 14px">${LOGOS[0].s('var(--ac)')}</div><h3 style="font-size:22px">¡Curso completado!</h3><p style="margin-top:6px">${esc(c.t)}</p></div><div class="row" style="justify-content:center"><button class="btn" data-a="repasoFin">Ver repaso</button>${!VAL[c.id]&&!c.propio?`<button class="btn" data-ficha="${c.id}">Valorar</button>`:''}<button class="btn pri" data-go="cursos">Mis cursos</button></div>`);
   if(fin)return ir('repaso',{rf:L.fi});
@@ -242,7 +242,7 @@ async function iniciar(){let cat=null;
  const h0=location.hash.slice(1);if(VISTAS.includes(h0))S.v=h0;
  if(!st.get('bienvenida',0))S.v='bienvenida';
  if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(!x.activo&&COMUNIDAD.length){COMUNIDAD=[];pintar()}else if(x.activo&&!COMUNIDAD.length&&typeof cargarComunidad==='function')cargarComunidad();if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
- aplicar();pintar();cargarComunidad();
+ aplicar();revisarHielo();pintar();cargarComunidad();
  if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v})}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
  try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}

@@ -8,7 +8,7 @@
 const SV=(p,extra='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
 const C32=x=>`<svg viewBox="0 0 32 32" aria-hidden="true">${x}</svg>`;
 const ICON={
- ajedrez:C32('<rect x="7" y="25" width="18" height="5" rx="2.5" fill="#5a4bd1"/><path d="M10 25c0-5 2-8 4.4-10.4-3 .7-5.6-.2-6.3-2.4-.7-2 3-4.6 5.1-7 1.1-1.3 2-3 2.6-4.2 1 1.6 2 2.3 3.2 2.6 4.4 1.6 5.8 7.6 5 13.4-.4 3.8-1.5 6.2-2 8z" fill="#7b6cf6"/><circle cx="14.6" cy="9.4" r="1.3" fill="#2d2470"/><path d="M19.6 7.8c1.6 2.8 1.7 6.4.6 9.4" stroke="#a99eff" stroke-width="1.6" stroke-linecap="round" fill="none"/>'),
+ ajedrez:'<svg viewBox="4 2 64 66" aria-hidden="true"><path d="m58 54.74-1.55-1.49c5.76-22.22-.61-33.41-7.13-38.91-3.03-2.56-6.88-3.98-11.18-4.15l-2.28-3.2a5.578 5.578 0 0 0-4.53-2.33c-1.57 0-3.07.67-4.12 1.83-2.03 2.24-3.02 5.01-2.9 7.89-3 2.44-3.98 5.63-4.23 6.64l-1.28 4.15c-.14.45-.38.86-.71 1.19l-3.84 3.93c-1.65 1.69-2.43 4-2.14 6.34a7.679 7.679 0 0 0 3.79 5.73l.77.42c1.33.73 2.84 1.12 4.37 1.12.99 0 1.97-.16 2.9-.48-3.36 3.34-4.48 6.98-4.85 9.15l-2.23 2.14c-.16.15-.3.31-.44.48a6.31 6.31 0 0 0-1.51 4.1v2.85c0 2.85 2.32 5.17 5.17 5.17h34.7c2.85 0 5.17-2.32 5.17-5.17v-2.85c0-1.49-.54-2.94-1.51-4.09-.14-.17-.28-.33-.44-.48Z" style="fill:#1b1d22"/><path d="M55.37 57.78c-.05-.05-.08-.11-.13-.16l-3.27-3.14c6.1-21.19 1.05-31.8-5.23-37.09-2.99-2.53-6.87-3.43-10.64-3.18l-3.49-4.9c-.58-.81-1.76-.89-2.43-.14-1.21 1.34-2.58 3.74-1.49 7.13-.4.21-.78.43-1.15.67-2.97 1.93-3.59 5.09-3.59 5.09l-1.32 4.29c-.33 1.06-.9 2.02-1.67 2.81l-3.85 3.93a3.72 3.72 0 0 0 .71 5.77l.78.42c1.56.86 3.46.83 5-.06.81-.55 1.82-.67 2.76-.39 5.27 1.56 9.52-2.67 9.52-2.67-.45 4.76-2.94 6.05-4.83 7.04-8.29 4.32-8.15 11.29-8.15 11.29l-3.27 3.14-.13.16c-.37.43-.59.97-.59 1.54v2.85c0 .65.53 1.17 1.17 1.17h34.7c.65 0 1.17-.53 1.17-1.17v-2.85c0-.57-.22-1.11-.59-1.54Z" style="fill:#f4f6f9"/><path d="M33.74 23.98c-.04-.53-.47-.96-1-1-1.04-.09-2.15.29-2.99 1.13s-1.22 1.94-1.13 2.99c.04.53.47.96 1 1 1.04.09 2.15-.29 2.99-1.13s1.22-1.94 1.13-2.99" style="fill:#aab8c7"/><path d="M37.43 50.81c-4.37 0-8.46-1.11-11.97-3.04-2.63 3.45-2.57 6.72-2.57 6.72h29.07c1.07-3.72 1.79-7.12 2.23-10.21-4.27 4.03-10.2 6.54-16.77 6.54Z" style="fill:#e2e8ef"/><path d="M18.9 62.17c0 .65.53 1.17 1.17 1.17h34.71c.65 0 1.17-.53 1.17-1.17v-2.85c0-.57-.22-1.11-.59-1.54H19.49c-.37.43-.59.97-.59 1.54z" style="fill:#c9d3de"/></svg>',
  js:C32('<rect x="3.5" y="5" width="25" height="24" rx="6" fill="#d4a800"/><rect x="3.5" y="3.5" width="25" height="23.5" rx="6" fill="#f7cd1c"/><text x="16" y="21.5" text-anchor="middle" font-size="12" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="#2b2400">JS</text>'),
  py:C32('<rect x="3.5" y="5" width="25" height="24" rx="6" fill="#255d91"/><rect x="3.5" y="3.5" width="25" height="23.5" rx="6" fill="#3776ab"/><path d="M3.5 18h25v3a6 6 0 0 1-6 6h-13a6 6 0 0 1-6-6z" fill="#ffd43b"/><text x="16" y="17" text-anchor="middle" font-size="11" font-weight="900" font-family="Nunito,system-ui,sans-serif" fill="#fff">Py</text>'),
  sql:C32('<ellipse cx="16" cy="25" rx="11" ry="4.5" fill="#0c8a7d"/><path d="M5 8v17h22V8z" fill="#14b8a6"/><ellipse cx="16" cy="16.5" rx="11" ry="4.5" fill="#0fa596"/><path d="M5 8v8.5c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V8z" fill="#14b8a6"/><ellipse cx="16" cy="8" rx="11" ry="4.5" fill="#5eead4"/>'),
@@ -48,14 +48,22 @@ function porTema(c){const cat=c.cat||'',sub=c.sub||'',t=tx(c);
 const propio=c=>!c.cat||c.cat==='Mío';
 function detectar(c){if(!c)return null;if(c.integ==='no')return null;if(propio(c)&&c.integ&&lista.some(x=>x.id===c.integ))return c.integ;return porTema(c)}
 const H={}; // montadores registrados por cada herramienta
-window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn)=>{H[id]=fn}};
+/* Tema de la lección para elegir ejercicios, sin IA: primero el tema que el usuario fijó en el editor
+   (L.tema), luego palabras clave del título de la lección y, si no hay, los temas y el título del curso. */
+const TEMAS={};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function temaLeccion(id,ctx){const T=TEMAS[id]||[],L=ctx.L||{},c=ctx.c||{};
+ if(L.tema&&L.tema!=='auto'){const f=T.find(x=>x.k===L.tema);if(f)return f}
+ const busca=txt=>{const t=norm(txt);if(!t)return null;return T.find(x=>x.re&&x.re.test(t))||null};
+ return busca(L.t)||busca((c.temas||[]).join(' · '))||busca(c.t)||null}
+window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn,temas)=>{H[id]=fn;if(temas)TEMAS[id]=temas},temas:id=>TEMAS[id]||[],temaLeccion};
 
 /* ----- panel en la lección ----- */
 const PR=()=>st.get('prac',{abierta:true,amplia:false});
 const _lec=V.leccion;
 V.leccion=()=>{let h=_lec();const c=MIOS[S.c],id=detectar(c);if(!id)return h;const x=lista.find(i=>i.id===id),p=PR();
  const panel=`<section class="prac ${p.abierta?'':'cerr'}" id="prac" data-integ="${id}">
-  <header class="prac-h"><button class="prac-tg" data-pr="abrir" aria-expanded="${p.abierta}"><span class="prac-ic">${x.icono}</span><span><b>Practica</b><small>${esc(x.n)} · funciona sin internet</small></span>${SV('<path d="m6 9 6 6 6-6"/>','class="prac-fl"')}</button>
+  <header class="prac-h"><button class="prac-tg" data-pr="abrir" aria-expanded="${p.abierta}"><span class="prac-ic">${x.icono}</span><span><b>Practica</b><small>${esc(x.n)}</small></span>${SV('<path d="m6 9 6 6 6-6"/>','class="prac-fl"')}</button>
    ${p.abierta?`<button class="ico-b" data-pr="amplia" title="${p.amplia?'Volver al tamaño normal':'Ampliar la práctica'}">${p.amplia?SV('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'):SV('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')}</button>`:''}</header>
   ${p.abierta?'<div class="prac-c" id="pracC"></div>':''}</section>`;
  h=h.replace('<div class="lec">',`<div class="lec ${p.abierta&&p.amplia?'amplia':''}">`);
