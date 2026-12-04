@@ -1,25 +1,43 @@
 {
   "name": "nextstep",
   "productName": "NextStep",
-  "version": "0.3.0",
-  "description": "Convierte vídeos de YouTube, Internet Archive y más en cursos paso a paso.",
+  "version": "0.4.0",
+  "description": "Convierte vídeos de YouTube, Internet Archive y más en cursos paso a paso, con prácticas interactivas.",
   "main": "src/main.js",
   "author": "Uquenttin",
   "license": "MIT",
   "homepage": "https://github.com/Uquenttin/nextstep",
   "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "prestart": "node scripts/vendor.js",
     "start": "electron .",
     "icono": "node build/icono.js",
-    "dist": "npm run icono && electron-builder --win --x64",
-    "release": "npm run icono && electron-builder --win --x64 --publish always"
+    "dist": "npm run icono && npm run vendor && electron-builder --win --x64",
+    "release": "npm run icono && npm run vendor && electron-builder --win --x64 --publish always"
   },
   "dependencies": {
     "electron-updater": "6.3.9"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "electron": "33.2.1",
     "electron-builder": "25.1.8",
-    "@resvg/resvg-js": "2.6.2"
+    "esbuild": "0.28.2",
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-css": "6.3.1",
+    "@codemirror/lang-html": "6.4.12",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/lang-sql": "6.10.0",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
+    "chess.js": "1.4.0",
+    "codemirror": "6.0.2",
+    "pyodide": "314.0.8",
+    "sql.js": "1.17.0"
   },
   "build": {
     "appId": "io.github.uquenttin.nextstep",

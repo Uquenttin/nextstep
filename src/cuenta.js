@@ -24,6 +24,26 @@ function config() {
 }
 const activo = () => !!config();
 
+// ---------- disponibilidad del servicio ----------
+// Si Supabase no responde (cuota agotada, proyecto en pausa, caída o sin internet) las cuentas se
+// desactivan solas: la app oculta el inicio de sesión y todo sigue funcionando solo en este ordenador.
+// Se vuelve a comprobar cada pocos minutos y las cuentas reaparecen cuando el servicio vuelve.
+let servicio = null, tServicio = null;
+function marcarServicio(ok) {
+  const antes = servicio; servicio = ok;
+  clearTimeout(tServicio); tServicio = setTimeout(comprobarServicio, ok ? 60 * 60000 : 5 * 60000);
+  if (antes !== ok) avisar(estado());
+}
+async function comprobarServicio() {
+  const c = config(); if (!c) return;
+  try {
+    const r = await fetch(c.url + '/auth/v1/health', { headers: { apikey: c.clave }, signal: AbortSignal.timeout(8000), redirect: 'error' });
+    marcarServicio(r.ok);
+    if (r.ok && !prov) cargarProveedores();
+  } catch (e) { marcarServicio(false); }
+}
+const disponible = () => activo() && servicio !== false;
+
 const b64url = b => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const archivo = () => path.join(app.getPath('userData'), 'sesion.bin');
 let sesion = null, pendiente = null, avisar = () => {}, prov = null;
@@ -34,6 +54,7 @@ const falla = m => { throw new ErrorCuenta(m); };
 
 async function pedir(ruta, { metodo = 'GET', cuerpo, token, cabeceras = {} } = {}) {
   const c = config(); if (!c) falla('Las cuentas aún no están activadas en esta versión.');
+  if (servicio === false && !ruta.startsWith('/auth/v1/settings')) falla('Las cuentas no están disponibles ahora mismo. Todo lo demás funciona con normalidad.');
   let r;
   try {
     r = await fetch(c.url + ruta, {
@@ -41,7 +62,10 @@ async function pedir(ruta, { metodo = 'GET', cuerpo, token, cabeceras = {} } = {
       headers: { apikey: c.clave, Authorization: 'Bearer ' + (token || c.clave), 'Content-Type': 'application/json', ...cabeceras },
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo)
     });
-  } catch (e) { falla('No se pudo conectar. Revisa tu conexión a internet.'); }
+  } catch (e) { marcarServicio(false); falla('Las cuentas no están disponibles ahora mismo. Todo lo demás funciona con normalidad.'); }
+  // 402: cuota agotada · 5xx/540: proyecto en pausa o caído
+  if (r.status === 402 || r.status >= 500) { marcarServicio(false); falla('Las cuentas no están disponibles ahora mismo. Todo lo demás funciona con normalidad.'); }
+  if (servicio !== true) marcarServicio(true);
   const texto = await r.text(); let datos = null; try { datos = texto ? JSON.parse(texto) : null; } catch (e) {}
   if (!r.ok) {
     const m = (datos && (datos.msg || datos.message || datos.error_description)) || '';
@@ -61,7 +85,9 @@ function guardarSesion() {
   try {
     if (!sesion) { if (fs.existsSync(archivo())) fs.rmSync(archivo()); return; }
     if (!safeStorage.isEncryptionAvailable()) return; // sin cifrado del sistema no se guarda en disco
-    fs.writeFileSync(archivo(), safeStorage.encryptString(JSON.stringify(sesion)), { mode: 0o600 });
+    // En disco solo lo imprescindible para seguir dentro: los tokens y el id. Ni correo ni nombre.
+    const u = sesion.user || {}, min = { access_token: sesion.access_token, refresh_token: sesion.refresh_token, expira: sesion.expira, user: { id: u.id, app_metadata: { provider: (u.app_metadata && u.app_metadata.provider) || 'email' } } };
+    fs.writeFileSync(archivo(), safeStorage.encryptString(JSON.stringify(min)), { mode: 0o600 });
   } catch (e) {}
 }
 function cargarSesion() {
@@ -84,6 +110,7 @@ async function token() {
 }
 function estado() {
   if (!activo()) return { activo: false };
+  if (servicio === false) return { activo: false, caido: true };
   if (!sesion) return { activo: true, prov: prov || {}, dentro: false };
   const u = sesion.user, m = u.user_metadata || {};
   return { activo: true, prov: prov || {}, dentro: true, correo: u.email || '', proveedor: (u.app_metadata && u.app_metadata.provider) || 'email', nombre: (m.full_name || m.user_name || '').slice(0, 40), usuario: sesion.usuario || '', perfilListo: !!sesion.perfilListo };
@@ -210,6 +237,15 @@ async function cambiarUsuario(u) {
   await pedir('/rest/v1/perfiles?id=eq.' + sesion.user.id, { metodo: 'PATCH', cuerpo: { usuario: u }, token: await token() });
   sesion.usuario = u; sesion.perfilListo = true; guardarSesion(); avisar(estado()); return estado();
 }
-function iniciar(fnAvisar) { avisar = fnAvisar; if (activo()) { cargarSesion(); cargarProveedores(); if (sesion) cargarPerfil(); } }
+// Al arrancar con sesión guardada se piden el correo y el nombre al servidor (no se guardan en disco)
+async function cargarUsuario() {
+  if (!sesion) return;
+  try { const u = await pedir('/auth/v1/user', { token: await token() }); if (u && u.id === sesion.user.id) { sesion.user = u; avisar(estado()); } } catch (e) {}
+}
+async function iniciar(fnAvisar) {
+  avisar = fnAvisar; if (!activo()) return;
+  cargarSesion(); await comprobarServicio();
+  if (servicio) { cargarProveedores(); if (sesion) { cargarUsuario(); cargarPerfil(); } }
+}
 
-module.exports = { iniciar, estado, cambiarUsuario, entrarCon, volverDeNavegador, enviarCodigo, verificarCodigo, salir, publicar, listar, valorar, miValoracion, borrar, cambiarNombre, limpiarCurso, ErrorCuenta, ESQUEMA, _test: { config: c => { CFG = c; }, ponerSesion, get sesion() { return sesion; }, set pendiente(p) { pendiente = p; }, limites } };
+module.exports = { iniciar, comprobarServicio, estado, cambiarUsuario, entrarCon, volverDeNavegador, enviarCodigo, verificarCodigo, salir, publicar, listar, valorar, miValoracion, borrar, cambiarNombre, limpiarCurso, ErrorCuenta, ESQUEMA, _test: { config: c => { CFG = c; }, ponerSesion, get sesion() { return sesion; }, set pendiente(p) { pendiente = p; }, limites } };

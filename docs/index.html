@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NextStep — Convierte cualquier vídeo en un curso</title>
-<meta name="description" content="NextStep es una app gratuita para Windows que convierte vídeos en cursos por pasos, con rachas, preguntas y más de 370 cursos listos.">
+<meta name="description" content="NextStep es una app gratuita para Windows que convierte vídeos en cursos por pasos, con rachas, prácticas interactivas y más de 500 cursos listos.">
 <meta name="theme-color" content="#0b0b0e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta property="og:title" content="NextStep — Convierte cualquier vídeo en un curso">
@@ -69,12 +69,14 @@ h1{font-size:clamp(44px,7.4vw,88px);line-height:1;letter-spacing:-.035em;font-we
 .ns .sd{background:#0c0d0f;border-right:1px solid var(--bd);padding:16px 12px}
 .ns .lg{display:flex;align-items:center;gap:9px;font:900 18px Nunito,system-ui,sans-serif;margin:4px 6px 16px}
 .ns .lg svg{width:26px;height:26px}
-.ns .rc{display:flex;align-items:center;gap:10px;border:1px solid var(--bd2);background:#17181b;border-radius:12px;padding:10px 12px;margin-bottom:12px}
-.ns .rc svg{width:22px;height:22px}
+.ns .rc{border:1px solid var(--bd2);background:#141518;border-radius:12px;padding:10px 11px;margin-bottom:14px}
+.ns .rt{display:flex;align-items:center;gap:10px}.ns .fl{width:30px;height:30px;border-radius:9px;background:#ff96001f;display:grid;place-items:center}.ns .fl svg{width:19px;height:19px}
 .ns .rc b{display:block;font:900 17px/1 Nunito,system-ui,sans-serif}.ns .rc small{color:var(--mu);font-size:11px}
+.ns .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}.ns .wk i{height:18px;border-radius:6px;background:#1f2025;display:grid;place-items:center;font:800 9px Nunito,system-ui,sans-serif;font-style:normal;color:var(--fa)}
+.ns .wk i.ok{background:var(--fire);color:#fff}.ns .wk i.hoy{box-shadow:inset 0 0 0 1.5px var(--fire);color:var(--fire)}
 .ns .it{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;color:var(--mu);font:800 13.5px Nunito,system-ui,sans-serif;margin-bottom:3px;border:1px solid transparent}
-.ns .it.on{background:#17181b;border-color:var(--bd2);color:var(--tx)}
-.ns .it svg{width:22px;height:22px}
+.ns .it.on{background:#7b6cf624;color:var(--tx)}
+.ns .it svg{width:24px;height:24px}
 .ns .mn{display:flex;flex-direction:column;min-width:0}
 .ns .tb{display:flex;align-items:center;gap:16px;height:52px;padding:0 24px;border-bottom:1px solid var(--bd)}
 .ns .tb svg{width:16px;height:16px;color:var(--mu)}
@@ -170,13 +172,19 @@ h2.s{font-size:clamp(28px,3.4vw,40px)}
 .toast svg{width:20px;height:20px;stroke-width:3}
 .xp{margin-left:auto;background:#00000026;padding:3px 10px;border-radius:999px;font-size:13px}
 /* vis racha */
-.rk{display:flex;align-items:center;gap:16px;margin-bottom:22px}
-.rk svg{width:56px;height:56px}
-.rk b{font:900 56px/1 Nunito,system-ui,sans-serif;letter-spacing:-.03em}.rk span{color:var(--mu);display:block}
-.cal{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
-.cal i{aspect-ratio:1;border-radius:5px;background:#1f2025;opacity:0;transform:scale(.5);transition:.5s var(--e)}
-.in .cal i{opacity:1;transform:none}
-.cal i.a{background:#ff960030}.cal i.b{background:#ff960070}.cal i.c{background:var(--fire)}
+.rk{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.rkf{width:64px;height:64px;border-radius:18px;background:#ff96001c;display:grid;place-items:center;flex:none}.rkf svg{width:38px;height:38px}
+.rk b{font:900 48px/1 Nunito,system-ui,sans-serif;letter-spacing:-.02em}.rk>div>span{color:var(--mu);display:block;margin-top:2px}
+.rkm{margin-left:auto;text-align:right;padding:8px 14px;border:1px solid var(--bd2);border-radius:12px;background:#ffffff05}.rkm small{display:block;color:var(--mu);font-size:12px}.rkm b{font:900 18px Nunito,system-ui,sans-serif}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:22px}
+.dy{display:flex;flex-direction:column;align-items:center;gap:8px}.dy span{font:800 12px Nunito,system-ui,sans-serif;color:var(--fa)}
+.dy i{width:100%;aspect-ratio:1;max-width:52px;border-radius:14px;background:#1f2025;display:grid;place-items:center;transform:scale(.6);opacity:.4;transition:.55s var(--e) var(--d)}
+.dy i svg{width:55%;height:55%;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.in .dy i{transform:none;opacity:1}.in .dy.ok i{background:var(--fire);box-shadow:0 4px 0 #c26f00}.dy.ok span{color:var(--tx)}
+.dy.hoy i{box-shadow:inset 0 0 0 2px var(--fire)}.dy.hoy span{color:var(--fire)}
+.obj{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#ffffff06;border:1px solid var(--bd2)}
+.obj b{display:block;font:800 15px Nunito,system-ui,sans-serif}.obj span{color:var(--mu);font-size:13.5px}
+.ring{width:44px;height:44px;transform:rotate(-90deg);flex:none}.ring circle{fill:none;stroke-width:4}.ring .bg{stroke:#25262c}.ring .fg{stroke:var(--ac);stroke-linecap:round;stroke-dasharray:94.2;stroke-dashoffset:94.2;transition:stroke-dashoffset 1.2s var(--e) .5s}.in .ring .fg{stroke-dashoffset:31.4}
 /* vis niveles */
 .lv{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .lv span{padding:6px 12px;border-radius:999px;font:800 12px Nunito,system-ui,sans-serif;border:1px solid}
@@ -233,7 +241,43 @@ footer{padding:80px 0 50px;color:var(--fa);font-size:14px}
 footer .w{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;border-top:1px solid var(--bd);padding-top:36px}
 footer a{transition:color .2s}footer a:hover{color:var(--tx)}
 footer .lk{display:flex;gap:22px}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ln>span,.fi,.rv,.pl,.toast,.cal i{opacity:1!important;transform:none!important}.typed{max-width:320px}.cut{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.ln>span,.fi,.rv,.pl,.toast,.dy i{opacity:1!important;transform:none!important}.typed{max-width:320px}.cut{transform:none}}
+
+/* práctica */
+.pv{padding:18px}
+.ptabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#ffffff08;border:1px solid var(--bd2);margin-bottom:16px}
+.ptabs button{border:0;background:none;color:var(--mu);font:800 13px Nunito,system-ui,sans-serif;padding:7px 14px;border-radius:9px;cursor:pointer}.ptabs button.on{background:#ffffff12;color:var(--tx)}
+.pp{display:none;animation:ppIn .5s var(--e)}.pp.on{display:flex}@keyframes ppIn{from{opacity:0;transform:translateY(8px)}}
+.pp[data-pp="0"]{gap:16px;align-items:center}
+.pboard{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:58%;aspect-ratio:1;border-radius:12px;overflow:hidden;flex:none}
+.pboard div{display:grid;place-items:center;background:#3a3d45;position:relative}.pboard div.o{background:#30333a}
+.pboard div.u{background:#5e5537}.pboard div.o.u{background:#585034}
+.pboard svg{position:absolute;inset:6%;width:88%;height:88%}.pboard .sh{fill:#00000030}.pboard .cu>*{stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.pboard .pw .cu>*{fill:#eef2f6;stroke:#a9b8c6}.pboard .pb2 .cu>*{fill:#1f2125;stroke:#0d0e10}.pboard .ln{fill:none!important}.pboard .ojo{stroke:none!important}
+.pboard .pw .ojo{fill:#8ea2b4!important}.pboard .pb2 .ojo{fill:#6b6f78!important}
+.pboard div.ok{background:#2f6b47!important}.pboard div.dot::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:#7b6cf680}
+.pside{flex:1;min-width:0}.pside small{font:800 11px Nunito,system-ui,sans-serif;color:var(--ac2);letter-spacing:.06em}.pside>b{display:block;font:900 18px Nunito,system-ui,sans-serif;margin:2px 0 12px}
+.plv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.plv span{padding:8px 10px;border-radius:10px;background:#ffffff06;border:1px solid var(--bd2);color:var(--mu);font-size:11px;font-weight:700}.plv b{display:block;font:900 17px Nunito,system-ui,sans-serif;color:var(--tx)}
+.pmsg{padding:10px 12px;border-radius:10px;background:#ffffff06;color:var(--mu);font-size:13px;transition:.3s}.pmsg.ok{background:#3fbf7322;color:#5fd68f;font-weight:700}
+.pide{width:100%;border:1px solid var(--bd2);border-radius:12px;overflow:hidden;background:#15161a}
+.pbar{display:flex;align-items:center;justify-content:space-between;background:#18191d;border-bottom:1px solid var(--bd)}
+.ptab{display:flex;align-items:center;gap:8px;padding:10px 16px;font:600 12.5px ui-monospace,Consolas,monospace;background:#15161a;border-top:2px solid #4f9be8}.ptab i{width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#3776ab 50%,#ffd43b 50%)}
+.prun{margin-right:8px;background:#4f9be8;color:#fff;font:800 12px Nunito,system-ui,sans-serif;padding:6px 12px;border-radius:8px;transition:.2s}.prun.go{transform:translateY(2px);filter:brightness(1.15)}
+.pcols{display:grid;grid-template-columns:1.3fr 1fr;min-height:230px}
+.pcode,.pout{margin:0;padding:14px;font:12.5px/1.65 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.pout{border-left:1px solid var(--bd);background:#111215;color:#e4e5e9}
+.pcode .k{color:#f7c948}.pcode .s{color:#9ece6a}.pcode .f{color:#7aa2f7}.pcode .n{color:#ff9e64}.pcode .c{color:#5c6380;font-style:italic}
+.pcode .cur{display:inline-block;width:2px;height:1.1em;background:#4f9be8;vertical-align:-2px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.pp[data-pp="2"]{flex-direction:column;align-items:center;gap:16px;padding:10px 0}
+.pcard{position:relative;width:min(100%,380px);height:190px;perspective:900px}
+.pf{position:absolute;inset:0;border-radius:18px;background:#18191d;border:2px solid var(--bd2);border-bottom-width:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;backface-visibility:hidden;transition:transform .6s var(--e)}
+.pf small{font:800 11px Nunito,system-ui,sans-serif;color:var(--mu);letter-spacing:.08em}.pf b{font:900 26px Nunito,system-ui,sans-serif}
+.pf.pb{transform:rotateY(180deg);background:#7b6cf618;border-color:#7b6cf655}.pcard.v .pf:not(.pb){transform:rotateY(-180deg)}.pcard.v .pb{transform:none}
+.pspk{width:38px;height:38px;border-radius:50%;background:var(--ac);display:grid;place-items:center;box-shadow:0 3px 0 var(--acd)}.pspk svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prate{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,380px);opacity:0;transition:.4s}.pcard.v+.prate{opacity:1}
+.prate span{text-align:center;padding:8px 0;border-radius:10px;border:2px solid var(--bd2);border-bottom-width:4px;font:800 12.5px Nunito,system-ui,sans-serif}
+.prate .r0{color:#ff6b6b}.prate .r1{color:#ffa94d}.prate .r2{color:#5fd68f;border-color:#3fbf73}.prate .r3{color:#4dabf7}
+@media(max-width:700px){.pp[data-pp="0"]{flex-direction:column}.pboard{width:100%}.pcols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -252,7 +296,7 @@ footer .lk{display:flex;gap:22px}
 <header class="hero">
   <div class="aura"></div><div class="lines"></div>
   <div class="w">
-    <span class="badge fi" style="animation-delay:.1s"><b>0.3</b>Se actualiza sola · Nuevas fuentes de cursos</span>
+    <span class="badge fi" style="animation-delay:.1s"><b>0.4</b>Practica dentro de cada curso: ajedrez, código, idiomas y más</span>
     <h1><span class="ln"><span style="animation-delay:.15s">Convierte cualquier vídeo</span></span><span class="ln"><span style="animation-delay:.27s">en un <span class="acc">curso de verdad</span></span></span></h1>
     <p class="sub fi" style="animation-delay:.5s">NextStep divide vídeos largos en lecciones cortas, con preguntas, racha diaria y progreso. Gratis, sin anuncios y sin IA.</p>
     <div class="cta fi" style="animation-delay:.62s">
@@ -267,13 +311,13 @@ footer .lk{display:flex;gap:22px}
         <div class="ns">
           <aside class="sd">
             <div class="lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect x="6" y="6" width="108" height="108" rx="30" fill="#7b6cf6"/><circle cx="38" cy="80" r="12" fill="#fff"/><circle cx="60" cy="58" r="12" fill="#fff" opacity=".7"/><circle cx="82" cy="36" r="12" fill="#fff" opacity=".4"/></svg>NextStep</div>
-            <div class="rc"><svg viewBox="0 0 32 32"><path d="M16 3c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-4 0-7 1-9z" fill="#ff9600"/><path d="M16 15c.6 2.6 3.5 3.4 3.5 6.5a3.5 3.5 0 0 1-7 0c0-2 1.2-3 1.6-4 .4 1 .9 1.4 1.6 1.4-.4-1.8-.2-3 .3-3.9z" fill="#ffc800"/></svg><span><b id="mRacha">12</b><small>días de racha</small></span></div>
-            <div class="it"><svg viewBox="0 0 32 32"><path d="M5 14.5 16 5.5l11 9V25a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#ffc800"/><rect x="13" y="18" width="6" height="10" rx="2" fill="#e5a000"/><path d="M3.5 15 16 4.5 28.5 15" fill="none" stroke="#ff4b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Inicio</div>
-            <div class="it on"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="21" height="26" rx="4" fill="#1cb0f6"/><path d="M10 3h-1a3 3 0 0 0-3 3v20a3 3 0 0 0 3 3h1z" fill="#1899d6"/><rect x="14" y="9" width="9" height="3.5" rx="1.75" fill="#fff"/><rect x="14" y="15" width="6" height="3.5" rx="1.75" fill="#ddf4ff"/></svg>Mis cursos</div>
-            <div class="it"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#18c29c"/><circle cx="16" cy="16" r="9.5" fill="#fff" opacity=".22"/><path d="M21 11l-3 7-7 3 3-7z" fill="#fff"/><path d="M21 11l-3 7-4-4z" fill="#ff4b4b"/></svg>Catálogo</div>
-            <div class="it"><svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="8" fill="#58cc02"/><path d="M16 10v12M10 16h12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>Crear curso</div>
-            <div class="it"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="4" fill="#ffc800"/><path d="M11 10h10M11 15h10M11 20h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>Mis notas</div>
-            <div class="it"><svg viewBox="0 0 32 32"><g fill="#ce82ff"><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(0 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(45 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(90 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(135 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(180 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(225 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(270 16 16)"/><rect x="13.5" y="2.5" width="5" height="7" rx="2" transform="rotate(315 16 16)"/><circle cx="16" cy="16" r="10"/></g><circle cx="16" cy="16" r="4.5" fill="#fff"/></svg>Configuración</div>
+            <div class="rc"><div class="rt"><span class="fl"><svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12.4 2.8c.5 3.2 4.9 5 4.9 10.3a5.3 5.3 0 0 1-10.6 0c0-2.8 1.5-4.4 2.4-5.8.3 1.4 1 2.2 2 2.4-.6-2.6 0-5 1.3-6.9z"/><path fill="#ffc800" d="M12 12.6c.4 1.7 2.4 2.4 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.3.8-2 1.1-2.7.3.6.6.9 1.1.9-.3-1.2-.1-1.9.2-2.6z"/></svg></span><span><b id="mRacha">12</b><small>días de racha</small></span></div><div class="wk"><i class="ok">L</i><i class="ok">M</i><i class="ok">X</i><i class="ok">J</i><i class="hoy">V</i><i class="">S</i><i class="">D</i></div></div>
+            <div class="it"><svg viewBox="0 0 32 32"><path d="M5 15.5 16 6l11 9.5V26a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#ffc21a"/><path d="M5 24h22v2a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" fill="#e8a400"/><rect x="12.5" y="17.5" width="7" height="11.5" rx="2.5" fill="#a86b00"/><path d="M2.8 15.6 16 4.3l13.2 11.3" fill="none" stroke="#ff5a36" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 14.2 16 7.4" stroke="#ff9a80" stroke-width="1.4" stroke-linecap="round" fill="none"/><rect x="21" y="5.5" width="3.6" height="7" rx="1.2" fill="#ff5a36"/></svg>Inicio</div>
+            <div class="it on"><svg viewBox="0 0 32 32"><path d="M7 4h17a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H7z" fill="#1ea7f0"/><path d="M7 25h20v1a3 3 0 0 1-3 3H7z" fill="#1584c4"/><rect x="4.5" y="4" width="5.5" height="25" rx="2.7" fill="#1584c4"/><rect x="13" y="9" width="10" height="4" rx="2" fill="#fff"/><rect x="13" y="15.5" width="6.5" height="3.2" rx="1.6" fill="#bfe8ff"/><path d="M20 4h4v8.5l-2-1.6-2 1.6z" fill="#ff4b4b"/></svg>Mis cursos</div>
+            <div class="it"><svg viewBox="0 0 32 32"><circle cx="16" cy="16.6" r="13" fill="#0f9e7e"/><circle cx="16" cy="15.4" r="13" fill="#18c29c"/><circle cx="16" cy="15.4" r="9.6" fill="#eafff9"/><path d="m16 7.6 3.2 7.8H12.8z" fill="#ff4b4b"/><path d="m16 23.2-3.2-7.8h6.4z" fill="#9aa8b4"/><circle cx="16" cy="15.4" r="1.9" fill="#3d4650"/></svg>Catálogo</div>
+            <div class="it"><svg viewBox="0 0 32 32"><rect x="3.5" y="5" width="25" height="24" rx="8" fill="#46a302"/><rect x="3.5" y="3.5" width="25" height="23.5" rx="8" fill="#58cc02"/><path d="M8 9.5c1.5-2 3.5-3 6-3" stroke="#8ee04a" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M16 9.6v11.2M10.4 15.2h11.2" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>Crear curso</div>
+            <div class="it"><svg viewBox="0 0 32 32"><rect x="6" y="5" width="20" height="24.5" rx="4" fill="#e3a600"/><rect x="6" y="4" width="20" height="23.5" rx="4" fill="#ffc800"/><path d="M11 12h10M11 16.5h10M11 21h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><rect x="10" y="2" width="3" height="5.5" rx="1.5" fill="#8a6a00"/><rect x="19" y="2" width="3" height="5.5" rx="1.5" fill="#8a6a00"/></svg>Mis notas</div>
+            <div class="it"><svg viewBox="0 0 32 32"><path d="M14.1 3.4h3.8l.7 3.4a10 10 0 0 1 2.6 1.1l2.9-1.9 2.7 2.7-1.9 2.9a10 10 0 0 1 1.1 2.6l3.4.7v3.8l-3.4.7a10 10 0 0 1-1.1 2.6l1.9 2.9-2.7 2.7-2.9-1.9a10 10 0 0 1-2.6 1.1l-.7 3.4h-3.8l-.7-3.4a10 10 0 0 1-2.6-1.1l-2.9 1.9-2.7-2.7 1.9-2.9a10 10 0 0 1-1.1-2.6l-3.4-.7v-3.8l3.4-.7a10 10 0 0 1 1.1-2.6L5.2 9.4 7.9 6.7l2.9 1.9a10 10 0 0 1 2.6-1.1z" fill="#8f6ad8" transform="translate(0 1.2)"/><path d="M14.1 3.4h3.8l.7 3.4a10 10 0 0 1 2.6 1.1l2.9-1.9 2.7 2.7-1.9 2.9a10 10 0 0 1 1.1 2.6l3.4.7v3.8l-3.4.7a10 10 0 0 1-1.1 2.6l1.9 2.9-2.7 2.7-2.9-1.9a10 10 0 0 1-2.6 1.1l-.7 3.4h-3.8l-.7-3.4a10 10 0 0 1-2.6-1.1l-2.9 1.9-2.7-2.7 1.9-2.9a10 10 0 0 1-1.1-2.6l-3.4-.7v-3.8l3.4-.7a10 10 0 0 1 1.1-2.6L5.2 9.4 7.9 6.7l2.9 1.9a10 10 0 0 1 2.6-1.1z" fill="#b48cff"/><circle cx="16" cy="16" r="5.2" fill="#fff"/><circle cx="16" cy="16" r="2.6" fill="#8f6ad8"/></svg>Configuración</div>
           </aside>
           <div class="mn">
             <div class="tb"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><h5>Python desde cero</h5><div class="bar"><i id="mBar" style="width:25%"></i></div><span class="pc" id="mPc">25%</span></div>
@@ -297,7 +341,7 @@ footer .lk{display:flex;gap:22px}
 
 <main>
   <div class="mq">
-    <p>Más de 470 cursos en 16 categorías</p>
+    <p>Más de 500 cursos en 16 categorías</p>
     <div class="trk" id="t1"></div>
     <div class="trk r" id="t2"></div>
   </div>
@@ -307,7 +351,7 @@ footer .lk{display:flex;gap:22px}
 
     <div class="feat">
       <div class="tx rv"><span class="lbl">Crear</span><h2 class="s">Pega un enlace.<br>Ya tienes curso.</h2>
-        <p class="lead">NextStep lee los capítulos y los subtítulos del vídeo y corta cada lección en una pausa natural, nunca a mitad de frase.</p>
+        <p class="lead">NextStep lee los capítulos del vídeo y detecta los cambios de escena para cortar cada lección en un punto natural. Si no te convence, ajustas los cortes arrastrándolos.</p>
         <ul><li><svg class="i"><use href="#chk"/></svg>YouTube, Internet Archive, Vimeo y tus propios MP4</li><li><svg class="i"><use href="#chk"/></svg>Cortes en los cambios de tema, ajustables a mano</li><li><svg class="i"><use href="#chk"/></svg>Preguntas para repasar lo aprendido</li></ul></div>
       <div class="vis rv d1" id="vCrear">
         <div class="url"><span class="yt"></span><span class="typed">youtube.com/watch?v=python</span></div>
@@ -336,7 +380,9 @@ footer .lk{display:flex;gap:22px}
       <div class="tx rv"><span class="lbl">Constancia</span><h2 class="s">Una racha<br>que te engancha.</h2>
         <p class="lead">Ponte un objetivo diario y mantén la llama encendida. Lo poco cada día es lo que funciona.</p>
         <ul><li><svg class="i"><use href="#chk"/></svg>Objetivo diario a tu medida</li><li><svg class="i"><use href="#chk"/></svg>Resumen de tu semana</li><li><svg class="i"><use href="#chk"/></svg>Solo cuentan las lecciones que ves de verdad</li></ul></div>
-      <div class="vis rv d1"><div class="rk"><svg viewBox="0 0 32 32"><path d="M16 3c1 5 7 7 7 14a7 7 0 0 1-14 0c0-4 2-6 3-8 .5 2 1.5 3 3 3-1-4 0-7 1-9z" fill="#ff9600"/><path d="M16 15c.6 2.6 3.5 3.4 3.5 6.5a3.5 3.5 0 0 1-7 0c0-2 1.2-3 1.6-4 .4 1 .9 1.4 1.6 1.4-.4-1.8-.2-3 .3-3.9z" fill="#ffc800"/></svg><div><b id="rkN">0</b><span>días seguidos</span></div></div><div class="cal" id="cal"></div></div>
+      <div class="vis rv d1 rkv"><div class="rk"><span class="rkf"><svg viewBox="0 0 24 24"><path fill="#ff9600" d="M12.4 2.8c.5 3.2 4.9 5 4.9 10.3a5.3 5.3 0 0 1-10.6 0c0-2.8 1.5-4.4 2.4-5.8.3 1.4 1 2.2 2 2.4-.6-2.6 0-5 1.3-6.9z"/><path fill="#ffc800" d="M12 12.6c.4 1.7 2.4 2.4 2.4 4.4a2.4 2.4 0 0 1-4.8 0c0-1.3.8-2 1.1-2.7.3.6.6.9 1.1.9-.3-1.2-.1-1.9.2-2.6z"/></svg></span><div><b id="rkN">0</b><span>días de racha</span></div><div class="rkm"><small>Mejor racha</small><b>31 días</b></div></div>
+        <div class="sem"><div class="dy ok" style="--d:0.00s"><span>L</span><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div><div class="dy ok" style="--d:0.09s"><span>M</span><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div><div class="dy ok" style="--d:0.18s"><span>X</span><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div><div class="dy ok" style="--d:0.27s"><span>J</span><i><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div><div class="dy hoy" style="--d:0.36s"><span>V</span><i></i></div><div class="dy " style="--d:0.45s"><span>S</span><i></i></div><div class="dy " style="--d:0.54s"><span>D</span><i></i></div></div>
+        <div class="obj"><svg viewBox="0 0 36 36" class="ring"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg"/></svg><div><b>Objetivo de hoy</b><span>2 de 3 lecciones · te falta una para mantener la racha</span></div></div></div>
     </div>
 
     <div class="feat inv">
@@ -353,6 +399,17 @@ footer .lk{display:flex;gap:22px}
         <p class="lead">Cursos de YouTube, del MIT en Internet Archive y de PeerTube, ordenados por categoría, tema y dificultad. Y la comunidad publica más cada día.</p>
         <ul><li><svg class="i"><use href="#chk"/></svg>4 niveles, de principiante a experto</li><li><svg class="i"><use href="#chk"/></svg>Categorías con subcategorías</li><li><svg class="i"><use href="#chk"/></svg>Publica tus cursos con tu nombre de usuario</li></ul></div>
     </div>
+    <div class="feat">
+      <div class="tx rv"><span class="lbl">Practicar</span><h2 class="s">Aprende haciendo,<br>junto al vídeo.</h2>
+        <p class="lead">Cada curso trae su propia herramienta de práctica, debajo del vídeo de la lección. Funciona sin internet y se adapta a lo que estás aprendiendo.</p>
+        <ul><li><svg class="i"><use href="#chk"/></svg>Ajedrez: tablero y ejercicios que se ajustan a tu nivel</li><li><svg class="i"><use href="#chk"/></svg>Programación: editores de Python, JavaScript, SQL y HTML</li><li><svg class="i"><use href="#chk"/></svg>Matemáticas, idiomas y mecanografía con sus propias prácticas</li></ul></div>
+      <div class="vis rv d1 pv">
+        <div class="ptabs" id="pTabs"><button class="on" data-p="0">Ajedrez</button><button data-p="1">Python</button><button data-p="2">Vocabulario</button></div>
+        <div class="pp on" data-pp="0"><div class="pboard" id="pBoard"></div><div class="pside"><small>MATE EN 1</small><b>Juegan blancas</b><div class="plv"><span>Tu nivel<b id="pElo">1180</b></span><span>Dificultad<b>1210</b></span></div><div class="pmsg" id="pMsg">Mueve una pieza…</div></div></div>
+        <div class="pp" data-pp="1"><div class="pide"><div class="pbar"><span class="ptab"><i></i>main.py</span><span class="prun">Ejecutar</span></div><div class="pcols"><pre class="pcode" id="pCode"></pre><pre class="pout" id="pOut"></pre></div></div></div>
+        <div class="pp" data-pp="2"><div class="pcard" id="pCard"><div class="pf"><small>INGLÉS</small><b>Nice to meet you</b><span class="pspk"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span></div><div class="pf pb"><small>ESPAÑOL</small><b>Encantado de conocerte</b></div></div><div class="prate"><span class="r0">Otra vez</span><span class="r1">Difícil</span><span class="r2">Bien</span><span class="r3">Fácil</span></div></div>
+      </div>
+    </div>
   </div></section>
 
   <section id="funciones"><div class="w">
@@ -365,7 +422,7 @@ footer .lk{display:flex;gap:22px}
       <div class="bx rv d2"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg></div><h3>Entra con Google o GitHub</h3><p>Inicio de sesión seguro, sin contraseñas nuevas.</p></div>
     </div>
     <div class="stats rv">
-      <div class="st"><b data-n="478">0</b><span>cursos listos</span></div>
+      <div class="st"><b data-n="504">0</b><span>cursos listos</span></div>
       <div class="st"><b data-n="16">0</b><span>categorías</span></div>
       <div class="st"><b>0 €</b><span>para siempre</span></div>
       <div class="st"><b data-n="100" data-s="%">0</b><span>código abierto</span></div>
@@ -427,9 +484,8 @@ $('#t1').innerHTML=a+a+a;$('#t2').innerHTML=b+b+b;
 // onda de audio
 $('#wave').innerHTML=Array.from({length:90},(_,i)=>`<i style="height:${18+Math.abs(Math.sin(i*.7)*Math.cos(i*.23))*80}%"></i>`).join('');
 // calendario
-let h='';for(let i=0;i<56;i++){const r=(Math.sin(i*12.9898)*43758.5453)%1,v=Math.abs(r),c=i>41?'c':v>.75?'c':v>.5?'b':v>.25?'a':'';h+=`<i class="${c}" style="transition-delay:${(i%14)*.025+Math.floor(i/14)*.08}s"></i>`}$('#cal').innerHTML=h;
 // aparición
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);e.target.querySelectorAll('[data-n]').forEach(cnt);if(e.target.querySelector('#rkN'))cntEl($('#rkN'),47)}}),{threshold:.25,rootMargin:'0px 0px -40px'});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);e.target.querySelectorAll('[data-n]').forEach(cnt);if(e.target.querySelector('#rkN'))cntEl($('#rkN'),12)}}),{threshold:.25,rootMargin:'0px 0px -40px'});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 function cntEl(e,n,s=''){const t0=performance.now();const f=t=>{const p=Math.min((t-t0)/1500,1),v=Math.round(n*(1-Math.pow(1-p,4)));e.textContent=v+s;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function cnt(e){cntEl(e,+e.dataset.n,e.dataset.s||'')}
@@ -438,6 +494,31 @@ const win=$('#win'),nav=$('#nav');let tk=false;
 const onS=()=>{const y=scrollY,p=Math.min(y/500,1);win.style.transform=`rotateX(${14-14*p}deg) translateY(${10-10*p}px)`;nav.classList.toggle('sc',y>20);tk=false};
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(onS)}},{passive:true});onS();
 document.querySelectorAll('.bx').forEach(b=>b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--x',e.clientX-r.left+'px');b.style.setProperty('--y',e.clientY-r.top+'px')}));
+
+// práctica: ajedrez, Python y tarjetas
+(()=>{const B='<path d="M29 83.5Q29 77 36 77H64Q71 77 71 83.5V85Q71 89 66 89H34Q29 89 29 85Z"/>',F={
+p:'<path d="M37 77C37 66 43 60 45 54H55C57 60 63 66 63 77Z"/><ellipse cx="50" cy="53" rx="11" ry="4"/><circle cx="50" cy="36" r="12"/>',
+r:'<path d="M35 77L38 50H62L65 77Z"/><path d="M31 28H39V34H45.5V28H54.5V34H61V28H69V42Q69 50 61 50H39Q31 50 31 42Z"/>',
+n:'<path d="M36 77C36 67 42 61 46 55C39 57 31 55 29 49C27 43 36 37 42 30C45 25 48 19 50 14C53 18 55 20 58 21C69 25 72 41 70 56C69 66 66 71 65 77Z"/><circle class="ojo" cx="47" cy="32" r="3"/><path class="ln" d="M60 26C64 34 64 44 61 52"/>',
+q:'<path d="M37 77C37 68 41 62 43 58H57C59 62 63 68 63 77Z"/><path d="M33 57L28 30L40 42L50 25L60 42L72 30L67 57Z"/><ellipse cx="50" cy="57" rx="17" ry="4.5"/><circle cx="28" cy="27" r="5"/><circle cx="50" cy="20" r="5"/><circle cx="72" cy="27" r="5"/>',
+k:'<path d="M37 77C37 68 41 62 43 58H57C59 62 63 68 63 77Z"/><path d="M33 56C29 40 38 33 50 33C62 33 71 40 67 56Z"/><ellipse cx="50" cy="57" rx="17" ry="4.5"/><path d="M46 12H54V18H60V25H54V33H46V25H40V18H46Z"/>',
+b:'<path d="M37 77C37 68 42 62 44 57H56C58 62 63 68 63 77Z"/><ellipse cx="50" cy="56" rx="12" ry="4"/><path d="M50 21C61 29 65 40 60 53H40C35 40 39 29 50 21Z"/><path class="ln" d="M55 30L47 40"/><circle cx="50" cy="17" r="5"/>'};
+const pz=(t,c)=>`<svg viewBox="0 0 100 100" class="${c==="w"?"pw":"pb2"}"><ellipse class="sh" cx="50" cy="89" rx="30" ry="6.5"/><g class="cu" transform="translate(50 89) scale(1.26 1.07) translate(-50 -89)">${B}${F[t]}</g></svg>`;
+// mate del pasillo: Ta1-a8#
+const pos={a8:'',g8:'bk',f7:'bp',g7:'bp',h7:'bp',a1:'wr',g1:'wk',f2:'wp',g2:'wp',h2:'wp',c6:'bn',e5:'wq'};
+const brd=$('#pBoard');const pinta=(p,ex={})=>{let h='';for(let r=7;r>=0;r--)for(let f=0;f<8;f++){const s='abcdefgh'[f]+(r+1),x=p[s];h+=`<div class="${(f+r)%2?'':'o'} ${ex[s]||''}">${x?pz(x[1],x[0]):''}</div>`}brd.innerHTML=h};
+const ini={...pos};delete ini.e5;ini.d4='wq';
+const pasos=()=>{pinta(ini);$('#pMsg').textContent='Mueve una pieza…';$('#pMsg').className='pmsg';
+ setTimeout(()=>pinta(ini,{a1:'u',a2:'dot',a3:'dot',a4:'dot',a5:'dot',a6:'dot',a7:'dot',a8:'dot',b1:'dot',c1:'dot',d1:'dot',e1:'dot',f1:'dot'}),900);
+ setTimeout(()=>{const p={...ini};delete p.a1;p.a8='wr';pinta(p,{a1:'u',a8:'ok'});$('#pMsg').textContent='¡Jaque mate! Resuelto.';$('#pMsg').className='pmsg ok';$('#pElo').textContent='1194'},2000)};
+// Python
+const code=[['c','# Media de notas\n'],['','notas = ['],['n','7.5'],['',', '],['n','9'],['',', '],['n','6'],['',']\n'],['f','print'],['','('],['s','"Media:"'],['',', '],['f','sum'],['','(notas) / '],['f','len'],['','(notas))']];
+const tipa=()=>{const el=$('#pCode'),out=$('#pOut');out.textContent='';let i=0,j=0,h='';const t=setInterval(()=>{if(i>=code.length){clearInterval(t);el.innerHTML=h;setTimeout(()=>{$('.prun').classList.add('go');setTimeout(()=>{$('.prun').classList.remove('go');out.textContent='Media: 7.5'},250)},400);return}const[c,x]=code[i];j++;const parcial=x.slice(0,j);el.innerHTML=h+(c?`<span class="${c}">${parcial}</span>`:parcial)+'<span class="cur"></span>';if(j>=x.length){h+=c?`<span class="${c}">${x}</span>`:x;i++;j=0}},40)};
+const carta=()=>{$('#pCard').classList.remove('v');setTimeout(()=>$('#pCard').classList.add('v'),1400)};
+const tabs=[...document.querySelectorAll('#pTabs button')],pps=[...document.querySelectorAll('.pp')];let cur=0,auto=null;
+const ver=i=>{cur=i;tabs.forEach((b,k)=>b.classList.toggle('on',k===i));pps.forEach((p,k)=>p.classList.toggle('on',k===i));[pasos,tipa,carta][i]()};
+tabs.forEach((b,i)=>b.onclick=()=>{clearInterval(auto);ver(i)});
+const pv=document.querySelector('.pv');new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();ver(0);if(mov)auto=setInterval(()=>ver((cur+1)%3),5200)}},{threshold:.3}).observe(pv);pinta(ini)})();
 </script>
 </body>
 </html>
