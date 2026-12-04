@@ -6,6 +6,9 @@ contextBridge.exposeInMainWorld('ns', {
   guardarYa: d => ipcRenderer.sendSync('datos:guardarYa', d),
   video: id => ipcRenderer.invoke('yt:info', id),
   lista: id => ipcRenderer.invoke('yt:lista', id),
+  escenas: id => ipcRenderer.invoke('yt:escenas', id),
+  fuente: url => ipcRenderer.invoke('fuente:info', url),
+  permitirRemotos: urls => ipcRenderer.invoke('fuente:permitir', urls),
   elegirMP4: () => ipcRenderer.invoke('mp4:elegir'),
   exportar: t => ipcRenderer.invoke('copia:exportar', t),
   importar: () => ipcRenderer.invoke('copia:importar'),
@@ -13,6 +16,8 @@ contextBridge.exposeInMainWorld('ns', {
   version: () => ipcRenderer.invoke('version'),
   alActualizar: fn => ipcRenderer.on('actualizacion', (e, x) => fn(x)),
   reiniciar: () => ipcRenderer.invoke('actualizar:reiniciar'),
+  estadoActu: () => ipcRenderer.invoke('actualizar:estado'),
+  buscarActu: () => ipcRenderer.invoke('actualizar:buscar'),
   cuenta: {
     estado: () => ipcRenderer.invoke('cuenta:estado'),
     entrar: p => ipcRenderer.invoke('cuenta:entrar', p),
