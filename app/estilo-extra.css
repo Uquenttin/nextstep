@@ -370,3 +370,16 @@ svg.ci{width:28px;height:28px;flex:none}
 .os-auto{display:flex;gap:8px;flex-wrap:wrap}
 .os-term{font-weight:800}
 .os-lab{list-style:none;padding-left:4px}
+.por-autor{margin:6px 0 0;color:var(--mu);font-size:13px}
+.perfil{margin-top:auto;display:flex;align-items:center;gap:6px;padding:10px 6px 0;border-top:1px solid var(--bd)}
+.pf-yo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--tx);padding:6px;border-radius:12px;cursor:pointer;text-align:left}
+.pf-yo:hover,.pf-campana:hover{background:var(--s2,rgba(127,127,127,.12))}
+.pf-av{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;display:block;box-shadow:0 0 0 2px var(--bd)}
+.pf-av svg,.pf-av img,.pf-grande svg,.pf-grande img,.pf-rep svg{width:100%;height:100%;display:block;object-fit:cover}
+.pf-tx{display:flex;flex-direction:column;min-width:0}.pf-tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pf-tx small{color:var(--mu);font-size:11.5px}
+.pf-campana{position:relative;width:38px;height:38px;border-radius:10px;border:0;background:none;color:var(--mu);display:grid;place-items:center;cursor:pointer}
+.pf-campana svg{width:20px;height:20px}.pf-campana i{position:absolute;top:5px;right:5px;min-width:15px;height:15px;border-radius:8px;background:var(--ac);color:#fff;font:700 9.5px/15px system-ui;font-style:normal;padding:0 3px;box-shadow:0 0 0 2px var(--sb)}
+.pf-grande{width:96px;height:96px;border-radius:50%;overflow:hidden;margin:0 auto 6px;box-shadow:0 0 0 3px var(--bd)}
+.pf-rep{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.pf-rep button{aspect-ratio:1;border-radius:50%;overflow:hidden;border:0;padding:0;cursor:pointer;box-shadow:0 0 0 2px transparent}.pf-rep button.on{box-shadow:0 0 0 3px var(--ac)}
+.pf-nots{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.pf-not{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:none;color:var(--tx);cursor:pointer}.pf-not span{color:var(--mu);font-size:13px}.pf-not small{color:var(--mu);font-size:11px}.pf-not.nueva{border-color:var(--ac)}
