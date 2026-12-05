@@ -97,6 +97,11 @@ No necesita `break`: solo se ejecuta el caso que coincide. Un `switch` sin condi
 [vf]
 V: En un switch de Go no hace falta escribir break. // Solo se ejecuta el caso que coincide.
 F: La variable declarada en `if v := ...` existe después del if. // Solo dentro del if y su else.
+?? ¿Cómo se escribe un bucle infinito en Go?
++ for { }
+- while true { }
+- loop { }
+= Exacto: for sin condición.
 
 # Fase: Datos
 ## Lección: Arrays, slices y mapas {tema=no}
@@ -137,6 +142,8 @@ len(s) => número de elementos
 cap(s) => capacidad del array de debajo
 delete(m, k) => borra una clave
 range => recorre índices y valores
+[huecos] Crea un slice vacío de strings con capacidad 10.
+m := [[make]]([]string, 0, 10)
 
 ## Lección: Structs, métodos e interfaces {tema=no}
 ### Structs y métodos

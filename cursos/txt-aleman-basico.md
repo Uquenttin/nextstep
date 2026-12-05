@@ -81,6 +81,11 @@ Danke => gracias
 Bitte => por favor / de nada
 Tschüss => adiós
 Guten Morgen => buenos días
+?? ¿Qué saludo usas a las ocho de la mañana?
++ Guten Morgen
+- Guten Abend
+- Gute Nacht
+= Correcto: buenos días.
 
 # Fase: La gramática que necesitas ya
 ## Lección: Der, die, das {tema=no}

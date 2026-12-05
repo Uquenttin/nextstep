@@ -84,6 +84,9 @@ Bom dia => buenos días
 Tudo bem? => ¿qué tal?
 Desculpe => perdón
 Tchau => adiós
+[vf]
+V: En Brasil se usa mucho «você» con el verbo en tercera persona. // Você fala espanhol?
+F: «Boa noite» solo se usa para despedirse. // También para saludar por la noche.
 
 # Fase: Evitar errores
 ## Lección: Falsos amigos {tema=no}

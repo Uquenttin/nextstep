@@ -97,6 +97,11 @@ function imprimir(n: [[number]]): [[void]] { console.log(n); }
 [vf]
 V: Un parámetro con valor por defecto se puede omitir al llamar. // Toma el valor por defecto.
 F: TypeScript no puede inferir el tipo de retorno de una función. // Sí puede, aunque anotarlo ayuda.
+?? ¿Qué tipo de retorno tiene una función que no devuelve nada?
++ void
+- null
+- never
+= Correcto.
 
 # Fase: Dar forma a los datos
 ## Lección: Objetos, interfaces y alias {tema=no}
@@ -273,3 +278,10 @@ private => solo dentro de la clase
 protected => clase y subclases
 abstract => no se puede instanciar
 implements => cumple una interface
+[huecos] Completa la clase para que saldo solo sea accesible dentro de ella.
+class Cuenta { [[private]] saldo = 0; }
+?? ¿Qué hace una clase con `implements Figura`?
++ Garantiza que tiene la forma que pide la interface Figura
+- Hereda el código de Figura
+- Hace la clase abstracta
+= Correcto: implements solo comprueba la forma.

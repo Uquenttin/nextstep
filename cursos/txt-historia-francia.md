@@ -37,6 +37,14 @@ Con la caída de Roma, los **francos**, un pueblo germánico, se impusieron. **C
 3) Batalla de Poitiers
 4) Coronación de Carlomagno
 5) Tratado de Verdún
+?? ¿Qué pueblo germánico se impuso en la Galia tras la caída de Roma?
++ Los francos
+- Los visigodos
+- Los vándalos
+= Correcto.
+[vf]
+V: El francés procede del latín hablado en la Galia. // Por la romanización.
+F: Carlos Martel fue coronado emperador en el año 800. // Fue su nieto, Carlomagno.
 
 ## Lección: Capetos, guerra de los Cien Años y absolutismo {tema=no}
 ### Nace el reino
@@ -111,6 +119,9 @@ Volvieron los Borbones; las revoluciones de **1830** y **1848** trajeron la mona
 3) Waterloo
 4) Revolución de 1848
 5) Tercera República
+[vf]
+V: Tras perder la guerra con Prusia nació la Tercera República. // En 1870.
+F: Napoleón conquistó Rusia en 1812. // Su campaña en Rusia fracasó.
 
 ## Lección: Guerras mundiales y Quinta República {tema=no}
 ### Las guerras mundiales
