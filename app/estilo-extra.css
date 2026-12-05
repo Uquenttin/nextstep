@@ -335,3 +335,38 @@ svg.ci{width:28px;height:28px;flex:none}
 .campo select{background:var(--s1);border:1px solid var(--bd2);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;color:var(--tx);outline:0}.campo select:focus{border-color:var(--ac)}
 .ed2-bot{flex-wrap:wrap}.ed2-bot .btn{white-space:nowrap}
 .ed2-qo input:not([type=radio]){background:var(--s1);border:1px solid var(--bd2);border-radius:10px;padding:8px 12px;font-size:14px}
+/* insertar una parte entre dos lecciones */
+.ed2-ins-l{list-style:none;height:6px;position:relative;margin:-3px 0;z-index:2}
+.ed2-ins-l button{position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);height:22px;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:600 12px/1 inherit;opacity:0;cursor:pointer;transition:opacity .15s}
+.ed2-ins-l button svg{width:14px;height:14px}
+.ed2-ins-l:hover button,.ed2-ins-l button:focus-visible{opacity:1}
+.ed2-ins-l::before{content:'';position:absolute;left:14px;right:14px;top:50%;border-top:2px dashed transparent}
+.ed2-ins-l:hover::before{border-color:var(--ac)}
+/* creador */
+.creador{color:inherit;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
+.creador:hover{color:var(--ac)}.creador.sin{text-decoration:none}
+.sigue{display:flex;gap:12px;align-items:center;margin:18px 0;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--ac) 10%,var(--s2,transparent));border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);font-size:14px;line-height:1.45}
+.sigue svg{width:22px;height:22px;flex:none;color:var(--ac)}
+.sigue a{color:var(--ac);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+/* lecciones de OpenStax */
+.os-lec img{max-width:100%;height:auto;border-radius:10px;background:#fff}
+.os-fig{margin:18px 0;text-align:center}.os-fig figcaption{font-size:13px;color:var(--mu);margin-top:6px;text-align:left}
+.os-sub{display:inline-block;max-width:48%;margin:0 1%}
+.os-eq{margin:12px 0;text-align:center;overflow-x:auto}
+.os-lec math{font-size:1.08em}
+.os-nota{margin:16px 0;padding:12px 16px;border-left:4px solid var(--ac);background:var(--s2,#ffffff08);border-radius:0 10px 10px 0}
+.os-nota>b{display:block;margin-bottom:4px}
+.os-ej{margin:18px 0;padding:14px 16px;border:1px solid var(--bd2,#ffffff1a);border-radius:12px}
+.os-k{display:inline-block;font:800 11px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin-bottom:6px;margin-right:8px}
+.os-sol{margin-top:10px}.os-sol summary{cursor:pointer;font-weight:700;color:var(--ac)}
+.os-tab{overflow-x:auto;margin:14px 0}.os-tab table{border-collapse:collapse;min-width:50%}.os-tab td,.os-tab th{border:1px solid var(--bd2,#ffffff1a);padding:6px 10px;text-align:left}
+.os-carga{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:30px 0;color:var(--mu)}
+.os-cred{margin-top:26px;font-size:12px;color:var(--mu)}.os-cred a{color:inherit;text-decoration:underline}
+.os-p{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--bd2,#ffffff14)}
+.os-p.ok .os-n{background:#2fb35a;color:#fff}.os-p.mal .os-n{background:#e5484d;color:#fff}
+.os-n{flex:none;min-width:30px;height:24px;padding:0 6px;border-radius:999px;background:var(--s3,#ffffff14);display:grid;place-items:center;font:700 12px/1 inherit}
+.os-pb{flex:1;min-width:0}.os-pb>p:first-child{margin-top:0}
+.os-s{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--s2,#ffffff08)}.os-s>b{display:block;margin-bottom:4px;color:var(--ac)}
+.os-auto{display:flex;gap:8px;flex-wrap:wrap}
+.os-term{font-weight:800}
+.os-lab{list-style:none;padding-left:4px}
