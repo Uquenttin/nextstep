@@ -195,7 +195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  else if(a==='cSalir'){NS.cuenta.salir().then(r=>{CUENTA=r.datos||{activo:true,dentro:false};toast('Has cerrado sesión');pintar()})}
  else if(a==='publicarSel'){const p=MIOS.filter(x=>x.propio&&!x.publicado);modal(p.length?`<h3>Publicar un curso</h3><p>Elige uno de los cursos que has creado.</p>${p.map(x=>`<button class="fase" data-pub="${MIOS.indexOf(x)}"><b>${esc(x.t)}</b><small style="margin-left:auto">${total(x)} lecciones</small></button>`).join('')}`:`<h3>Publicar un curso</h3><p>Primero crea un curso con tus enlaces de YouTube. Después podrás publicarlo aquí para que otras personas lo usen y lo valoren.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cerrar</button><button class="btn pri" data-go="crear">Crear curso</button></div>`)}
  else if(a==='publicar')formPublicar(S.c);
- else if(a==='pubOk'){const k=MIOS[S.pub],desc=$('#pd').value.trim();if(desc.length<20)return toast('Escribe una descripción de al menos 20 caracteres');
+ else if(a==='pubOk'){if(!$('#pubTerm')||!$('#pubTerm').checked)return toast('Acepta los términos de uso para publicar');const k=MIOS[S.pub],desc=$('#pd').value.trim();if(desc.length<20)return toast('Escribe una descripción de al menos 20 caracteres');
   const temas=$('#pt').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);const cat=$('#pc').value,nivel=$('#pn').value;
   b.disabled=true;b.textContent='Publicando…';
   NS.comunidad.publicar({t:k.t,desc,cat,nivel,lang:k.lang||'es',vid:k.vid,temas:temas.length?temas:k.fases.map(f=>f.t).slice(0,6),fases:k.fases}).then(async r=>{b.disabled=false;b.textContent='Publicar';if(!r.ok)return toast(r.error);
@@ -214,12 +214,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(
 function formPublicar(i){S.pub=i;const k=MIOS[i];const cats=[...new Set(CATALOGO.map(c=>c.cat))].sort((a,b)=>a.localeCompare(b));
  if(!NS||!CUENTA.activo)return modal(`<h3>Publicar un curso</h3><p>La publicación en el catálogo llegará con las cuentas de NextStep.</p><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
  if(!CUENTA.dentro)return modal(`<h3>Entra para publicar</h3><p>Para publicar cursos y que otras personas los valoren necesitas una cuenta. Puedes entrar con Google, GitHub o tu correo.</p><div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-go="ajustes">Ir a mi cuenta</button></div>`);
- if(k.fases.some(f=>f.lec.some(l=>l.archivo)))return modal(`<h3>No se puede publicar</h3><p>Este curso tiene lecciones con vídeos MP4 de tu ordenador. Solo se pueden publicar cursos hechos con enlaces de YouTube.</p><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
+ if(k.fases.some(f=>f.lec.some(l=>!l.vid&&!k.vid||l.archivo||l.url||l.vimeo||l.texto!=null)))return modal(`<h3>No se puede publicar</h3><p>Este curso tiene lecciones que no son vídeos de YouTube (vídeos de tu ordenador o textos de GitHub). Solo se pueden publicar cursos hechos con enlaces de YouTube.</p><div class="row"><button class="btn pri" data-a="cerrar">Entendido</button></div>`);
  modal(`<h3>Publicar “${esc(k.t)}”</h3><p>Aparecerá en el catálogo para que cualquiera pueda añadirlo y valorarlo.</p>
  <div class="campo" style="margin:0"><label for="pc">Categoría</label><select id="pc" class="inp" style="width:100%">${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
  <div class="campo" style="margin:0"><label for="pn">Nivel</label><select id="pn" class="inp" style="width:100%">${NIVELES.map(n=>`<option ${nivelDe(k)===n?'selected':''}>${n}</option>`).join('')}</select></div>
  <div class="campo" style="margin:0"><label for="pd">Descripción</label><textarea id="pd" rows="3" placeholder="¿Qué aprenderá quien haga este curso?"></textarea></div>
  <div class="campo" style="margin:0"><label for="pt">Temas (separados por comas)</label><input id="pt" placeholder="Ej.: variables, bucles, funciones"></div>
+ <label class="cr-term"><input type="checkbox" id="pubTerm"><span>Acepto los <button type="button" class="enlace" data-a="terminos">términos de uso</button> y confirmo que tengo derecho a compartir este curso.</span></label>
  <div class="row"><button class="btn ghost" data-a="cerrar">Cancelar</button><button class="btn pri" data-a="pubOk">Publicar</button></div>`)}
 function abrirCurso(i){const k=MIOS[i];ir('curso',{c:i,f:faseDe(k,actual(k)),scroll:1})}
 

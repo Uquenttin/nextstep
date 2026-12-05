@@ -1,6 +1,6 @@
 /* ---------- Crear curso: asistente en 3 pasos con editor de cortes ----------
-   1. Vídeos: enlaces de YouTube, Internet Archive, Vimeo, Wikimedia, PeerTube, enlaces
-      directos o archivos del ordenador. Cada vídeo se comprueba y se analiza en segundo plano.
+   1. Contenido: enlaces de YouTube, repositorios públicos de GitHub (texto e imágenes) o vídeos
+      del ordenador. Nada más: así se evita usar material de terceros sin permiso. Cada vídeo se comprueba y se analiza en segundo plano.
    2. Lecciones: línea de tiempo de cada vídeo con los cortes propuestos. Se pueden arrastrar,
       añadir (doble clic), quitar y escuchar antes de decidir.
    3. Detalles: nombre, nivel, categoría, descripción y fases. */
@@ -8,27 +8,51 @@
 Object.assign(I,{x:'<path d="M6 6l12 12M18 6 6 18"/>',play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',corte:'<path d="M12 3v18M5 8l-3 4 3 4M19 8l3 4-3 4"/>'});
 const CR={paso:1,items:[],sel:0,obj:null,nf:0,nombre:'',nivel:'',cat:'',desc:'',fasesModo:'auto'};
 window.CREAR=CR;CR._t={}; // ganchos para pruebas
-const FUENTES=[['YouTube','Vídeos y listas'],['Internet Archive','archive.org/details/…'],['Vimeo','Si el autor lo permite'],['Wikimedia Commons','Vídeos libres'],['PeerTube','Vídeos y listas'],['Enlace directo','.mp4 · .webm'],['Tu ordenador','MP4, M4V, WebM']];
+const FUENTES=[['YouTube','Vídeos y listas de reproducción'],['GitHub','Repositorios públicos con texto e imágenes (.md)'],['Tu ordenador','MP4, M4V o WebM']];
 const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const objetivo=()=>CR.obj||CFG.tramo||10;
 const P=window.PARTICION;
 let uid=0;
 
 /* ----- fuentes ----- */
-function tipoEnlace(u){if(idYT(u))return'yt';try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'?'otra':null}catch(e){return null}}
+function tipoEnlace(u){if(idYT(u))return'yt';return repoGH(u)?'gh':null}
+// github.com/dueño/repositorio[/tree/rama/carpeta]
+function repoGH(u){try{const x=new URL(u.startsWith('http')?u:'https://'+u);if(x.hostname!=='github.com')return null;const p=x.pathname.split('/').filter(Boolean);
+ if(p.length<2||!/^[\w.-]+$/.test(p[0])||!/^[\w.-]+$/.test(p[1]))return null;return{o:p[0],r:p[1].replace(/\.git$/,''),rama:p[2]==='tree'?p[3]:null,dir:p[2]==='tree'?p.slice(4).join('/'):''}}catch(e){return null}}
+const GH='https://api.github.com/repos/',RAW='https://raw.githubusercontent.com/';
+async function leerRepo(it){const g=repoGH(it.u),q=await fetch(GH+g.o+'/'+g.r,{headers:{Accept:'application/vnd.github+json'}});
+ if(q.status===404)throw new Error('El repositorio no existe o es privado');if(!q.ok)throw new Error('GitHub no responde ahora mismo (prueba en un rato)');
+ const info=await q.json();if(info.private)throw new Error('Solo se pueden usar repositorios públicos');const rama=g.rama||info.default_branch;
+ const t=await fetch(GH+g.o+'/'+g.r+'/git/trees/'+encodeURIComponent(rama)+'?recursive=1');if(!t.ok)throw new Error('No se pudo leer el repositorio');const tree=(await t.json()).tree||[];
+ const pre=g.dir?g.dir.replace(/\/$/,'')+'/':'';
+ let mds=tree.filter(x=>x.type==='blob'&&/\.(md|markdown)$/i.test(x.path)&&x.path.startsWith(pre)&&x.size<300000&&!/(^|\/)(license|licence|code_of_conduct|contributing|security|changelog)[^/]*$/i.test(x.path));
+ if(!pre)mds=mds.filter(x=>!/(^|\/)readme[-_.][a-z]{2}([-_][a-z]{2,4})?\.(md|markdown)$/i.test(x.path));
+ mds.sort((a,b)=>{const ra=/readme/i.test(a.path)?0:1,rb=/readme/i.test(b.path)?0:1;return ra-rb||a.path.split('/').length-b.path.split('/').length||a.path.localeCompare(b.path,'es',{numeric:true})});
+ if(!mds.length)throw new Error('El repositorio no tiene archivos de texto (.md)');mds=mds.slice(0,60);
+ Object.assign(it,{t:info.name,autor:info.owner&&info.owner.login,autorUrl:'https://github.com/'+g.o,fuente:'GitHub'+(info.license&&info.license.spdx_id&&info.license.spdx_id!=='NOASSERTION'?' · '+info.license.spdx_id:' · sin licencia indicada'),
+  lic:info.license&&info.license.spdx_id||'',thumb:'',videos:[],docs:mds.map(x=>({path:x.path,t:tituloDoc(x.path)})),gh:{o:g.o,r:g.r,rama}})}
+const tituloDoc=p=>{const n=p.split('/').pop().replace(/\.(md|markdown)$/i,'');return/^readme$/i.test(n)?(p.includes('/')?p.split('/').slice(-2,-1)[0]:'Introducción'):n.replace(/^\d+[-_. ]*/,'').replace(/[-_]+/g,' ').replace(/^./,c=>c.toUpperCase())||n};
+// descarga el texto y convierte las imágenes relativas en direcciones de raw.githubusercontent.com
+async function bajarDoc(it,d){const base=RAW+it.gh.o+'/'+it.gh.r+'/'+it.gh.rama+'/',dir=d.path.includes('/')?d.path.slice(0,d.path.lastIndexOf('/')+1):'';
+ const r=await fetch(base+d.path.split('/').map(encodeURIComponent).join('/'));if(!r.ok)throw 0;let md=await r.text();
+ const abs=u=>{if(/^https:\/\/raw\.githubusercontent\.com\//.test(u))return u;const m=u.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/);if(m)return RAW+m[1]+'/'+m[2]+'/'+m[3];if(/^[a-z]+:/i.test(u)||u.startsWith('//'))return null;
+  const parts=(u.startsWith('/')?u.slice(1):dir+u).split('/'),out=[];for(const x of parts){if(x==='..')out.pop();else if(x&&x!=='.')out.push(x)}return base+out.join('/')};
+ md=md.replace(/<img[^>]*src=["']([^"']+)["'][^>]*>/gi,(m,u)=>{const a=abs(u);return a?`![](${a})`:''}).replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g,(m,t,u)=>{const a=abs(u);return a?`![${t}](${a})`:t}).replace(/<[^>]+>/g,'');
+ return md.slice(0,120000)}
 function anadirEnlaces(txt){const ls=txt.split(/[\n\s]+/).map(x=>x.trim()).filter(Boolean);let n=0;
- for(const u of ls){if(CR.items.some(i=>i.u===u))continue;const t=tipoEnlace(u);if(!t){toast('No reconozco este enlace: '+u.slice(0,60));continue}
+ for(const u of ls){if(CR.items.some(i=>i.u===u))continue;const t=tipoEnlace(u);if(!t){toast('Solo se admiten enlaces de YouTube o repositorios públicos de GitHub');continue}
   const it={k:++uid,u,tipo:t,e:'wait',m:'Comprobando…',videos:[]};CR.items.push(it);n++;comprobarItem(it)}
  if(n)pintar();return n}
 async function comprobarItem(it){
  try{
+  if(it.tipo==='gh'){await leerRepo(it);it.e='ok';it.m=it.docs.length+(it.docs.length===1?' lección de lectura':' lecciones de lectura');if(S.v==='crear')pintar();return}
   if(it.tipo==='yt'){const r=idYT(it.u);if(!r||r.tipo==='v'&&!/^[\w-]{11}$/.test(r.id))throw new Error('El enlace de YouTube está incompleto');
    if(!NS)throw new Error('Se comprobará en la app de escritorio');
    if(r.tipo==='v'){const x=await NS.video(r.id);if(x.estado!=='ok')throw new Error(x.motivo||'No disponible');
     Object.assign(it,{t:x.t,autor:x.autor,fuente:'YouTube',thumb:`https://i.ytimg.com/vi/${r.id}/mqdefault.jpg`,videos:[nuevoVideo({t:x.t,dur:x.dur,caps:x.caps,vid:r.id})]})}
    else{const x=await NS.lista(r.id);if(x.estado!=='ok')throw new Error(x.motivo||'No disponible');
     Object.assign(it,{t:x.titulo||'Lista de YouTube',autor:x.autor,fuente:'YouTube · lista',thumb:`https://i.ytimg.com/vi/${x.videos[0].id}/mqdefault.jpg`,videos:x.videos.filter(v=>v.dur>0).map(v=>nuevoVideo({t:v.t,dur:v.dur,caps:null,vid:v.id}))})}}
-  else{if(!NS)throw new Error('Se comprobará en la app de escritorio');const x=await NS.fuente(it.u);if(!x||x.estado!=='ok')throw new Error(x&&x.motivo||'No disponible');
+  else{throw new Error('Solo se admiten enlaces de YouTube o repositorios de GitHub');const x=await NS.fuente(it.u);if(!x||x.estado!=='ok')throw new Error(x&&x.motivo||'No disponible');
    const nom={archive:'Internet Archive',commons:'Wikimedia Commons',peertube:'PeerTube',vimeo:'Vimeo',directo:'Enlace directo'}[x.fuente]||x.fuente;
    Object.assign(it,{t:x.titulo,autor:x.autor,fuente:nom+(x.licencia?' · '+x.licencia:''),thumb:x.fuente==='archive'?`https://archive.org/services/img/${encodeURIComponent(x.id)}`:'',
     videos:x.videos.map(v=>nuevoVideo({t:v.t,dur:v.dur,caps:v.caps||[],url:v.url,vimeo:v.vimeo,hash:v.hash}))})}
@@ -67,30 +91,31 @@ function recalcular(v,forzar){if(v.editado&&!forzar)return;
 CR._t.recalcular=(...a)=>recalcular(...a);
 const lecDe=v=>(v.cortes||[{a:0,t:v.t}]).map((c,i,arr)=>({t:c.t,a:Math.round(c.a),b:Math.round(i+1<arr.length?arr[i+1].a:v.dur),auto:c.auto}));
 const todosVideos=()=>CR.items.filter(i=>i.e==='ok').flatMap(i=>i.videos);
+const repos=()=>CR.items.filter(i=>i.e==='ok'&&i.docs);const hayAlgo=()=>todosVideos().length+repos().reduce((a,i)=>a+i.docs.length,0)>0;
 
 /* ----- vistas ----- */
-const pasoBtn=(n,t)=>`<button class="cr-paso ${CR.paso===n?'on':''} ${CR.paso>n?'hecho':''}" data-cr="paso" data-n="${n}" ${n>1&&!todosVideos().length?'disabled':''}><i>${CR.paso>n?ic('check'):n}</i>${t}</button>`;
+const pasoBtn=(n,t)=>`<button class="cr-paso ${CR.paso===n?'on':''} ${CR.paso>n?'hecho':''}" data-cr="paso" data-n="${n}" ${n>1&&!hayAlgo()?'disabled':''}><i>${CR.paso>n?ic('check'):n}</i>${t}</button>`;
 V.crear=()=>{const add=S.addTo!=null;
- return`<div class="wrap cr"><div class="head"><div><h1>${add?'Añadir vídeos a '+esc(MIOS[S.addTo].t):'Crear curso'}</h1><p>${['','Añade los vídeos que formarán el curso.','Revisa dónde empieza y acaba cada lección.','Ponle nombre y organízalo en fases.'][CR.paso]}</p></div>
- <div class="cr-pasos">${pasoBtn(1,'Vídeos')}<span></span>${pasoBtn(2,'Lecciones')}<span></span>${pasoBtn(3,add?'Añadir':'Detalles')}</div></div>
+ return`<div class="wrap cr"><div class="head"><div><h1>${add?'Añadir vídeos a '+esc(MIOS[S.addTo].t):'Crear curso'}</h1><p>${['','Añade vídeos de YouTube, repositorios de GitHub o vídeos de tu ordenador.','Revisa dónde empieza y acaba cada lección.','Ponle nombre y organízalo en fases.'][CR.paso]}</p></div>
+ <div class="cr-pasos">${pasoBtn(1,'Contenido')}<span></span>${pasoBtn(2,'Lecciones')}<span></span>${pasoBtn(3,add?'Añadir':'Detalles')}</div></div>
  ${CR.paso===1?paso1():CR.paso===2?paso2():paso3()}</div>`};
 
-function paso1(){const its=CR.items,n=todosVideos().length;
+function paso1(){const its=CR.items,n=todosVideos().length,nd=repos().reduce((a,i)=>a+i.docs.length,0);
  return`<div class="cr-1"><div class="panel">
   <label class="cr-lbl" for="crUrl">Pega un enlace</label>
-  <div class="cr-in"><input id="crUrl" placeholder="youtube.com/watch?v=…  ·  archive.org/details/…  ·  vimeo.com/…" autocomplete="off" spellcheck="false"><button class="btn pri" data-cr="anadir">Añadir</button></div>
+  <div class="cr-in"><input id="crUrl" placeholder="youtube.com/watch?v=…  ·  github.com/usuario/repositorio" autocomplete="off" spellcheck="false"><button class="btn pri" data-cr="anadir">Añadir</button></div>
   <div class="cr-o"><span>o</span></div>
   <button class="drop" data-cr="archivos" style="width:100%;text-align:left">${ic('subir')}<span><b style="color:var(--tx)">Elegir vídeos del ordenador</b><br><small>MP4, M4V o WebM · se quedan en tu equipo</small></span></button>
   ${its.length?`<div class="cr-lista">${its.map(tarjeta).join('')}</div>`:''}
-  <div class="cr-pie"><span>${n?`<b>${n} ${n===1?'vídeo':'vídeos'}</b> · ${hm(Math.round(todosVideos().reduce((a,v)=>a+(v.dur||0),0)/60))}`:'Aún no has añadido vídeos'}</span><button class="btn pri" data-cr="paso" data-n="2" ${n?'':'disabled'}>Siguiente: revisar lecciones</button></div></div>
+  <div class="cr-pie"><span>${n||nd?[n?`<b>${n} ${n===1?'vídeo':'vídeos'}</b> · ${hm(Math.round(todosVideos().reduce((a,v)=>a+(v.dur||0),0)/60))}`:'',nd?`<b>${nd} ${nd===1?'lección':'lecciones'} de lectura</b>`:''].filter(Boolean).join(' · '):'Aún no has añadido contenido'}</span><button class="btn pri" data-cr="paso" data-n="${n?2:3}" ${n||nd?'':'disabled'}>Siguiente: revisar lecciones</button></div></div>
   <div class="panel cr-ayuda"><span class="kicker">Fuentes compatibles</span><ul>${FUENTES.map(([a,b])=>`<li><b>${a}</b><small>${b}</small></li>`).join('')}</ul>
-  <p class="nota">NextStep lee los capítulos del autor y busca los cambios de escena para cortar cada lección en un buen momento. En tus archivos, además, ajusta cada corte al silencio más cercano.</p></div></div>`}
+  <p class="nota">De YouTube, NextStep lee los capítulos del autor y busca los cambios de escena para cortar cada lección en un buen momento. De GitHub, cada archivo .md es una lección de lectura con sus imágenes. Usa solo contenido que tengas derecho a usar.</p></div></div>`}
 function tarjeta(it){const st=it.e==='ok'?(it.videos.some(v=>v.estado!=='listo')?`<span class="cr-chip an">${it.videos.filter(v=>v.estado==='listo').length}/${it.videos.length} analizados</span>`:'<span class="cr-chip ok">Listo</span>'):it.e==='mal'?'<span class="cr-chip mal">Problema</span>':'<span class="cr-chip an">Comprobando</span>';
  return`<div class="cr-it ${it.e}"><div class="cr-th"${it.thumb?` style="background-image:url('${esc(it.thumb)}')"`:''}>${it.thumb?'':ic(it.tipo==='archivo'?'subir':'globo')}</div>
  <div class="cr-tx"><b>${esc(it.t||it.u)}</b><small>${esc([it.fuente,it.autor].filter(Boolean).join(' · '))}</small><small class="${it.e==='mal'?'err':''}">${esc(it.m||'')}</small></div>${st}
  <button class="ico-b" data-cr="quitar" data-k="${it.k}" title="Quitar">${ic('x')}</button></div>`}
 
-function paso2(){const vs=todosVideos();if(CR.sel>=vs.length)CR.sel=0;const v=vs[CR.sel];const ls=lecDe(v),total=vs.reduce((a,x)=>a+lecDe(x).length,0);
+function paso2(){const vs=todosVideos();if(!vs.length){CR.paso=3;return paso3()}if(CR.sel>=vs.length)CR.sel=0;const v=vs[CR.sel];const ls=lecDe(v),total=vs.reduce((a,x)=>a+lecDe(x).length,0);
  return`<div class="cr-2"><div class="cr-barra panel"><div><b>${total} lecciones</b><small>${vs.length} ${vs.length===1?'vídeo':'vídeos'} · ${hm(Math.round(vs.reduce((a,x)=>a+(x.dur||0),0)/60))}</small></div>
   <div class="cr-dur"><span>Duración de cada lección</span><div class="seg">${[5,8,10,15,20].map(m=>`<button class="${objetivo()===m?'on':''}" data-cr="obj" data-m="${m}">${m} min</button>`).join('')}</div></div>
   <button class="btn pri" data-cr="paso" data-n="3">Siguiente</button></div>
@@ -111,7 +136,7 @@ function editor(v,ls){const D=v.dur||1,est={analizando:v.prog!=null?`Analizando 
  <ol class="cr-ls">${ls.map((l,i)=>`<li><span class="n">${i+1}</span><input value="${esc(l.t)}" data-crt="${i}" aria-label="Título de la lección ${i+1}"><small>${fmt(l.a)} – ${fmt(l.b)} · ${hm(Math.max(1,Math.round((l.b-l.a)/60)))}</small>
   <button class="ico-b" data-cr="ver" data-i="${i}" title="Ver el principio">${ic('play')}</button>${i?`<button class="ico-b" data-cr="oir" data-i="${i}" title="Ver el corte: 5 s antes y después">${ic('corte')}</button><button class="ico-b" data-cr="unir" data-i="${i}" title="Unir con la anterior">${ic('unir')}</button>`:''}${l.b-l.a>=240?`<button class="ico-b" data-cr="partir" data-i="${i}" title="Partir en dos">${ic('tijera')}</button>`:''}</li>`).join('')}</ol>`}
 
-function paso3(){const vs=todosVideos(),lec=vs.flatMap(v=>lecDe(v).map(l=>({...l,v}))),add=S.addTo!=null;
+function paso3(){const vs=todosVideos(),lec=fasesPropuestas().flatMap(f=>f.lec),add=S.addTo!=null;
  const cats=[...new Set(CATALOGO.map(c=>c.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const f=fasesPropuestas();
  if(!CR.nombre)CR.nombre=(CR.items.find(i=>i.e==='ok')||{}).t||'';
  return`<div class="cr-3"><div class="panel">
@@ -121,7 +146,7 @@ function paso3(){const vs=todosVideos(),lec=vs.flatMap(v=>lecDe(v).map(l=>({...l
  <div class="campo"><label for="crCat">Categoría</label><select id="crCat" class="inp"><option value="Mío">Sin categoría</option>${cats.map(c=>`<option ${CR.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`}
  <div class="campo"><label>Fases</label><div class="cr-fm"><div class="seg">${vs.length>1?`<button class="${CR.fasesModo==='video'?'on':''}" data-cr="fm" data-m="video">Una por vídeo</button>`:''}<button class="${CR.fasesModo==='auto'?'on':''}" data-cr="fm" data-m="auto">Automático</button><button class="${CR.fasesModo==='n'?'on':''}" data-cr="fm" data-m="n">Elegir número</button></div>
  ${CR.fasesModo==='n'?`<div class="cr-num"><button class="btn sm" data-cr="nf" data-d="-1">−</button><b>${CR.nf||3}</b><button class="btn sm" data-cr="nf" data-d="1">+</button></div>`:''}</div></div>
- <div class="cr-pie"><button class="btn ghost" data-cr="paso" data-n="2">Atrás</button><button class="btn ok" data-cr="crear">${add?'Añadir '+lec.length+' lecciones':'Crear curso'}</button></div></div>
+ <div class="cr-pie"><button class="btn ghost" data-cr="paso" data-n="${todosVideos().length?2:1}">Atrás</button></div><label class="cr-term"><input type="checkbox" id="crTerm"><span>He leído y acepto los <button type="button" class="enlace" data-a="terminos">términos de uso</button>: confirmo que tengo derecho a usar este contenido y que soy responsable de él.</span></label><div class="cr-pie" style="margin-top:10px"><span></span><button class="btn ok" data-cr="crear">${add?'Añadir '+lec.length+' lecciones':'Crear curso'}</button></div></div>
  <div class="panel cr-res"><span class="kicker">Vista previa</span><h3>${esc(add?MIOS[S.addTo].t:CR.nombre||'Tu curso')}</h3><p class="nota" style="margin:4px 0 14px">${f.length} ${f.length===1?'fase':'fases'} · ${lec.length} lecciones · ${hm(Math.round(lec.reduce((a,l)=>a+l.b-l.a,0)/60))}</p>
  ${f.map((x,i)=>`<div class="cr-f"><span class="pt" style="background:${fc(i)[0]}"></span><input value="${esc(x.t)}" data-crf="${i}" aria-label="Nombre de la fase ${i+1}"><small>${x.lec.length} lecciones · ${hm(x.lec.reduce((a,l)=>a+l.dur,0))}</small></div><ol class="cr-fl">${x.lec.map(l=>`<li>${esc(l.t)}<small>${l.dur} min</small></li>`).join('')}</ol>`).join('')}<p class="nota" style="margin-top:12px">Puedes renombrar las fases aquí. Después podrás mover lecciones entre fases en Editar curso.</p></div></div>`}
 
@@ -131,14 +156,24 @@ function fasesPropuestas(){const vs=todosVideos();let fases;
  else{const lec=vs.flatMap(v=>lecDe(v).map(l=>leccion(v,l)));lec.forEach(conDur);const tot=lec.reduce((a,l)=>a+l.dur,0);
   const n=CR.fasesModo==='n'?(CR.nf||3):Math.max(1,Math.min(6,Math.max(Math.round(tot/40),Math.round(lec.length/5)),Math.ceil(lec.length/3)));fases=repartir(lec,n);
   fases.forEach((f,i)=>{const t=f.lec[0].t.replace(/ \(\d+\/\d+\)$/,'').replace(/^Parte \d+$/,'');f.t=t&&n>1?`${i+1}. ${t.slice(0,50)}`:`Fase ${i+1}`})}
- (CR.fasesT||[]).forEach((t,i)=>{if(t&&fases[i])fases[i].t=t});fases.forEach(f=>f.lec.forEach(conDur));return fases}
+ if(!vs.length)fases=[];
+ repos().forEach(it=>fases.push({t:it.t.slice(0,60),lec:it.docs.map(d=>({t:d.t.slice(0,90),texto:null,gh:{...it.gh,path:d.path},a:0,b:300,dur:5}))}));
+ (CR.fasesT||[]).forEach((t,i)=>{if(t&&fases[i])fases[i].t=t});fases.forEach(f=>f.lec.forEach(l=>{if(!l.gh)conDur(l)}));return fases}
 function leccion(v,l){const o={t:(v.titulos[l.a]||l.t).slice(0,90),a:l.a,b:l.b};if(l.auto)o.auto=1;
  if(v.vid)o.vid=v.vid;else if(v.vimeo){o.vimeo=v.vimeo;if(v.hash)o.hash=v.hash}else if(v.url)o.url=v.url;else if(v.archivo)o.archivo=v.archivo;return o}
 
-function crear(){const f=fasesPropuestas(),lec=f.flatMap(x=>x.lec);if(!lec.length)return toast('No hay lecciones');
+async function crear(){const ok=$('#crTerm');if(!ok||!ok.checked){toast('Acepta los términos de uso para continuar');ok&&ok.closest('.cr-term').classList.add('aviso');return}
+ st.set('terminos',{v:TERMINOS_V,fecha:new Date().toISOString()});
+ const f=fasesPropuestas(),lec=f.flatMap(x=>x.lec);if(!lec.length)return toast('No hay lecciones');
+ const docs=lec.filter(l=>l.gh);if(docs.length){const btn=document.querySelector('[data-cr=crear]');if(btn){btn.disabled=true;btn.textContent='Descargando textos…'}
+  for(const l of docs){const it=repos().find(i=>i.gh.o===l.gh.o&&i.gh.r===l.gh.r);try{l.texto=await bajarDoc(it,{path:l.gh.path})}catch(e){l.texto='No se pudo descargar este archivo. Ábrelo en GitHub: https://github.com/'+l.gh.o+'/'+l.gh.r}
+   const pal=l.texto.split(/\s+/).length;l.dur=Math.max(3,Math.round(pal/170));l.b=l.dur*60;l.fuente='https://github.com/'+l.gh.o+'/'+l.gh.r+'/blob/'+l.gh.rama+'/'+l.gh.path}}
+ // los textos muy largos se parten por sus apartados (##) para que cada lección sea manejable
+ f.forEach(fa=>{fa.lec=fa.lec.flatMap(l=>{if(!l.gh)return[l];const partes=l.texto.split(/\n(?=## )/);if(partes.length<3||l.texto.split(/\s+/).length<1200)return[l];
+  return partes.filter(x=>x.trim()).map((x,k)=>{const t=k?x.match(/^## (.+)/)[1].replace(/[*`#]/g,'').trim():l.t,pal=x.split(/\s+/).length,dur=Math.max(2,Math.round(pal/170));return{...l,t:t.slice(0,90),texto:x.trim(),dur,a:0,b:dur*60}})})});lec.length=0;lec.push(...f.flatMap(x=>x.lec));
  if(S.addTo!=null){const c=MIOS[S.addTo];c.fases.push(...f.map(x=>({...x,t:x.t||'Nuevos vídeos'})));c.dur=(c.dur||0)+lec.reduce((a,l)=>a+l.b-l.a,0);guardar();toast(lec.length+' lecciones añadidas');const i=S.addTo;reiniciar();return ir('editar',{c:i,addTo:null})}
  const nom=(CR.nombre||'').trim()||'Mi curso',v0=todosVideos()[0]||{};
- const c={id:'u'+Date.now(),t:nom.slice(0,90),cat:CR.cat||'Mío',lang:'es',autor:(CR.items.find(i=>i.e==='ok')||{}).autor||st.get('nombre','')||'Tú',nivel:NIVELES.includes(CR.nivel)?CR.nivel:'Principiante',propio:true,
+ const it0=CR.items.find(i=>i.e==='ok')||{};const c={id:'u'+Date.now(),t:nom.slice(0,90),cat:CR.cat||'Mío',lang:'es',autor:it0.autor||st.get('nombre','')||'Tú',...(it0.autorUrl?{autorUrl:it0.autorUrl,autorRed:'GitHub'}:{}),...(it0.lic?{lic:it0.lic}:{}),nivel:NIVELES.includes(CR.nivel)?CR.nivel:'Principiante',propio:true,
   vid:v0.vid||null,dur:lec.reduce((a,l)=>a+(l.b-l.a),0),temas:[],desc:(CR.desc||'').trim().slice(0,600),fases:f,prog:[],vis:Date.now()};
  if(!c.vid&&v0.url&&v0.url.includes('archive.org/download/'))c.img=`https://archive.org/services/img/${encodeURIComponent(v0.url.split('/')[4])}`;
  MIOS.push(c);guardar();reiniciar();toast('Curso creado');abrirCurso(MIOS.length-1)}
@@ -169,7 +204,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!
  if(a==='anadir'){const i=$('#crUrl');if(i&&i.value.trim()){if(anadirEnlaces(i.value))i.value=''}else toast('Pega primero un enlace')}
  else if(a==='archivos'){if(!NS)return toast('Disponible en la app de escritorio');NS.elegirMP4().then(fs=>fs&&fs.length&&anadirArchivos(fs))}
  else if(a==='quitar'){CR.items=CR.items.filter(i=>i.k!==+b.dataset.k);pintar()}
- else if(a==='paso'){const n=+b.dataset.n;if(n>1&&!todosVideos().length)return;guardarTitulos();if(PV&&PV.parar)PV.parar();CR.paso=n;pintar()}
+ else if(a==='paso'){const n=+b.dataset.n;if(n>1&&!hayAlgo())return;guardarTitulos();if(PV&&PV.parar)PV.parar();CR.paso=n;pintar()}
  else if(a==='sel'){guardarTitulos();if(PV&&PV.parar)PV.parar();CR.sel=+b.dataset.i;pintar()}
  else if(a==='obj'){CR.obj=+b.dataset.m;todosVideos().forEach(x=>{if(!x.editado)recalcular(x)});pintar()}
  else if(a==='reset'){recalcular(v,true);v.titulos={};pintar()}

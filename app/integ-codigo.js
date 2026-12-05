@@ -98,7 +98,7 @@ const TC={
 // al buscar el tema, primero los más concretos (así «Consultas con JOIN» es JOIN y no SELECT)
 const PRIO={py:['recursion','comprensiones','excepciones','clases','diccionarios','conjuntos','listas','funciones','bucles','condicionales','cadenas','entrada','operadores','variables'],js:['asincronia','recursion','clases','errores','objetos','arrays','funciones','bucles','condicionales','cadenas','operadores','variables'],sql:['join','subconsultas','agrupar','agregacion','orden','where','modificar','tablas','select'],web:['dom','grid','flexbox','caja','formularios','tablas','listas','enlaces','css','html']};
 const TEMAS_C={};for(const l in TC)TEMAS_C[l]=PRIO[l].map(k=>TC[l].find(x=>x[0]===k)).map(([k,n,re])=>({k,n,re}));
-const META_C=4;
+const META_C=5;
 
 /* ----- montaje ----- */
 function montarCodigo(lang){return(el,ctx)=>{

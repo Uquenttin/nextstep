@@ -17,6 +17,33 @@
 const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '..', 'cursos');
 const cursos = [];
+// Cada lección debe tener al menos 5 ejercicios. Si el autor puso menos, se completan con huecos sacados
+// de las frases de la propia lección que llevan un término en negrita (así siempre tratan de esa lección).
+const MIN_EJ = 5;
+function completar(L, c) {
+  const n = () => L.preguntas.length + L.ej.length;
+  if (n() >= MIN_EJ) return;
+  const usados = new Set(L.ej.filter(e => e.tipo === 'huecos').map(e => e.txt));
+  let enCodigo = false;
+  for (const raw of L.texto.split('\n')) {
+    if (/^```/.test(raw)) { enCodigo = !enCodigo; continue }
+    if (enCodigo || /^\s*(\||#|>|!)/.test(raw)) continue;
+    const linea = raw.replace(/^\s*(- |\d+\. )/, '').trim();
+    const m = /\*\*([^*]{2,40})\*\*/.exec(linea);
+    if (!m) continue;
+    const pal = linea.replace(/\*\*/g, '').split(/\s+/).length;
+    if (pal < 6 || pal > 45) continue;
+    const term = m[1].trim();
+    if (/[\[\]|]/.test(term) || term.split(/\s+/).length > 4 || /:$/.test(linea)) continue;
+    const txt = (linea.slice(0, m.index) + '[[' + term + ']]' + linea.slice(m.index + m[0].length)).replace(/\*\*([^*]+)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2');
+    if (usados.has(txt)) continue;
+    usados.add(txt);
+    const ej = { tipo: 'huecos', p: 'Completa con el término de la lección', txt, auto: 1 };
+    if (c.cat === 'Programación') ej.cod = true;
+    L.ej.push(ej);
+    if (n() >= MIN_EJ) break;
+  }
+}
 for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '');
   const m = /^---\n([\s\S]*?)\n---\n/.exec(src); if (!m) throw new Error(f + ': falta la cabecera');
@@ -27,7 +54,7 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
   if (H.img) c.img = H.img, c.imgCred = { autor: H.imgAutor || '', lic: H.imgLic || '', fuente: H.imgFuente || '' };
   if (H.integ) c.integ = H.integ;
   let fase = null, lec = null, modo = 'texto', ej = null;
-  const cerrarLec = () => { if (!lec) return; lec.texto = lec.texto.join('\n').trim(); const pal = lec.texto.split(/\s+/).length; lec.dur = Math.max(4, Math.round(pal / 170 + (lec.preguntas.length + lec.ej.length) * 1.2)); lec.a = 0; lec.b = lec.dur * 60; if (!lec.ej.length) delete lec.ej; if (!lec.preguntas.length) delete lec.preguntas; };
+  const cerrarLec = () => { if (!lec) return; lec.texto = lec.texto.join('\n').trim(); completar(lec, c); const pal = lec.texto.split(/\s+/).length; lec.dur = Math.max(4, Math.round(pal / 170 + (lec.preguntas.length + lec.ej.length) * 1.2)); lec.a = 0; lec.b = lec.dur * 60; if (!lec.ej.length) delete lec.ej; if (!lec.preguntas.length) delete lec.preguntas; };
   for (const l of src.slice(m[0].length).split('\n')) {
     let r;
     if ((r = /^# Fase:\s*(.+)$/.exec(l))) { cerrarLec(); lec = null; fase = { t: r[1].trim(), lec: [] }; c.fases.push(fase); continue }
@@ -66,7 +93,7 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
   cursos.push(c);
 }
 // cada curso va al archivo de su cabecera «parte» (6 por defecto); así los nuevos no reescriben los anteriores
-const VERS = { '6': 7, '8': 9 };
+const VERS = { '6': 8, '8': 10 };
 for (const p of [...new Set(cursos.map(c => c._parte))]) {
   const lista = cursos.filter(c => c._parte === p).map(c => { const x = { ...c }; delete x._parte; return x });
   fs.writeFileSync(path.join(__dirname, '..', 'app', `catalogo-${p}.json`), JSON.stringify({ version: VERS[p] || 8, cursos: lista }));

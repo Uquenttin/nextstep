@@ -141,7 +141,7 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   if(A.sel&&A.sel!==s&&!propia(s)){intentar(A.sel,s)||(A.sel=null,pintarTab());return}
   if(!propia(s)){A.sel=null;return pintarTab()}
   A.sel=s;pintarTab();const svg=tab.querySelector(`[data-sq="${s}"] .pz`);if(!svg)return;
-  const R=tab.querySelector(`[data-sq="${s}"]`).getBoundingClientRect();const fl=svg.cloneNode(true);fl.classList.add('aj-vuela');fl.style.width=R.width+'px';fl.style.height=R.height+'px';document.body.append(fl);
+  const R=tab.querySelector(`[data-sq="${s}"]`).getBoundingClientRect();const fl=svg.cloneNode(true);fl.classList.add('aj-vuela');fl.style.width=R.width+'px';fl.style.height=R.height+'px';document.documentElement.append(fl);
   const mover=ev=>{fl.style.transform=`translate(${ev.clientX-R.width/2}px,${ev.clientY-R.height/2}px)`;const o=tab.querySelector('.sobre');o&&o.classList.remove('sobre');const t=document.elementFromPoint(ev.clientX,ev.clientY);const k=t&&t.closest&&t.closest('#ajTab [data-sq]');k&&k.classList.add('sobre')};
   const pid=e.pointerId,atenuar=()=>{const p=tab.querySelector(`[data-sq="${s}"] .pz`);if(p)p.style.opacity=.25};
   drag={s,fl,movido:false,x:e.clientX,y:e.clientY};mover(e);atenuar();

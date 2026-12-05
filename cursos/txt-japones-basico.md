@@ -87,6 +87,16 @@ Fíjate en las excepciones: し se lee *shi*, ち *chi* y つ *tsu*.
 すし => sushi
 たこ => pulpo (tako)
 いけ => estanque (ike)
+[unir] Relaciona cada hiragana con su lectura.
+か => ka
+し => shi
+ち => chi
+つ => tsu
+?? ¿Cómo se lee こ?
++ ko
+- ka
+- ku
+= Correcto.
 
 ## Lección: Hiragana (2): filas N, H, M, Y, R, W y ん {tema=no}
 | な na | に ni | ぬ nu | ね ne | の no |
@@ -172,3 +182,6 @@ Dos rayitas sonorizan la consonante: か ka → が **ga**, さ sa → ざ **za*
 すみません => perdón
 はい => sí
 いいえ => no
+[vf]
+V: こんばんは se usa al llegar por la noche. // Buenas noches como saludo.
+F: さようなら es el saludo normal para despedirse de un amigo hasta mañana. // Se usa para despedidas largas.
