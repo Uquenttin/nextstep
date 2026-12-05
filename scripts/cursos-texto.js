@@ -21,7 +21,9 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
   const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r/g, '');
   const m = /^---\n([\s\S]*?)\n---\n/.exec(src); if (!m) throw new Error(f + ': falta la cabecera');
   const H = {}; m[1].split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0) H[l.slice(0, i).trim()] = l.slice(i + 1).trim() });
-  const c = { id: H.id, t: H.t, autor: H.autor || 'NextStep', cat: H.cat, sub: H.sub, lang: H.lang || 'es', nivel: H.nivel || 'Principiante', tipo: 'texto', lic: 'CC BY 4.0', temas: (H.temas || '').split(';').map(x => x.trim()).filter(Boolean), desc: H.desc, fases: [] };
+  const c = { id: H.id, t: H.t, autor: H.autor || 'NextStep', cat: H.cat, sub: H.sub, lang: H.lang || 'es', nivel: H.nivel || 'Principiante', tipo: 'texto', lic: H.lic || 'CC BY 4.0', temas: (H.temas || '').split(';').map(x => x.trim()).filter(Boolean), desc: H.desc, fases: [] };
+  c.autorUrl = H.autorUrl || 'https://github.com/Uquenttin/nextstep'; if (H.autorRed) c.autorRed = H.autorRed;
+  if (H.fuente) c.fuente = H.fuente, c.fuenteT = H.fuenteT || '';
   if (H.img) c.img = H.img, c.imgCred = { autor: H.imgAutor || '', lic: H.imgLic || '', fuente: H.imgFuente || '' };
   if (H.integ) c.integ = H.integ;
   let fase = null, lec = null, modo = 'texto', ej = null;
