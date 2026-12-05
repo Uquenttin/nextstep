@@ -108,7 +108,7 @@ async function crearVentana() {
     width: 1280, height: 820, minWidth: 900, minHeight: 600,
     backgroundColor: '#111214', title: 'NextStep', autoHideMenuBar: true, show: false,
     icon: path.join(__dirname, '..', 'build', 'icon.png'),
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, spellcheck: false, autoplayPolicy: 'no-user-gesture-required', backgroundThrottling: false }
   });
   ventana.once('ready-to-show', () => ventana.show());
   ventana.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });

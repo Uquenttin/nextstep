@@ -129,8 +129,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]
  if(d.add){let i=MIOS.findIndex(x=>x.id===d.add);if(i<0){MIOS.push(Object.assign(structuredClone(todos().find(x=>x.id===d.add)),{prog:[],vis:Date.now()}));i=MIOS.length-1;guardar();toast('Añadido a tus cursos')}return abrirCurso(i)}
  if(d.quitamp4!=null){S.mp4.splice(+d.quitamp4,1);return pintarEnlaces()}
  if(d.cat){S.cat=d.cat;S.sub='';const m=$('#main');if(m)m.scrollTop=0;return pintar()}
- if(d.sub!==undefined&&b.classList.contains('chip')){S.sub=d.sub;return pintar()}
+ if(d.sub!==undefined&&(b.classList.contains('chip')||b.classList.contains('vsub'))){S.sub=d.sub;return pintar()}
  if(d.idioma){S.idioma=d.idioma;return pintar()}
+ if(d.fmt){S.fmt=d.fmt;return pintar()}
  if(d.filtro){S.filtro=d.filtro;return pintar()}
  if(d.val){const k=todos().find(x=>x.id===S.fid);if(k&&k.remoto){const n=+d.val;NS.comunidad.valorar(k.id,n).then(r=>{if(!r.ok)return toast(r.error);S.miVal={id:k.id,n};toast('Gracias por tu valoración');cargarComunidad()});return}
   VAL[S.fid]=+d.val;st.set('val',VAL);toast('Guardado');return pintar()}
@@ -235,15 +236,21 @@ async function leerCatalogo(base,opc){const pedir=p=>fetch(base+p,opc).then(r=>{
  const idx=await pedir('catalogo.json');let partes=[];try{partes=await pedir('catalogo-partes.json')}catch(e){}
  const ps=await Promise.all(partes.map(pedir));const todo=[idx,...ps];const vistos=new Set();let niv={},cats={};try{niv=await pedir('niveles.json')}catch(e){}try{cats=await pedir('categorias.json')}catch(e){}
  return{version:Math.max(...todo.map(p=>p.version||0)),cursos:todo.flatMap(p=>p.cursos||[]).filter(c=>!vistos.has(c.id)&&vistos.add(c.id)).map(c=>(niv[c.id]&&!c.nivel?{...c,nivel:niv[c.id]}:c)).map(c=>cats[c.id]?{...c,cat:cats[c.id][0],sub:cats[c.id][1]}:c)}}
+// Los cursos de lectura que ya tienes se actualizan con la última versión del catálogo,
+// conservando las lecciones hechas (se reconocen por su título).
+function actualizarLectura(){let n=0;for(const m of MIOS){if(m.tipo!=='texto')continue;const c=CATALOGO.find(x=>x.id===m.id);if(!c)continue;
+ const firma=x=>JSON.stringify(x.fases);if(firma(c)===firma(m))continue;const antes=plano(m).map((l,i)=>[l.t,(m.prog||[])[i]]),hechas=new Map(antes);
+ const prog=plano(c).map(l=>hechas.get(l.t)||0);Object.assign(m,structuredClone({...c,prog}),{vis:m.vis});n++}
+ if(n){guardar()}}
 async function iniciar(){let cat=null;
  try{cat=await leerCatalogo('',{})}catch(e){cat={version:0,cursos:[]}}
  const guardado=st.get('catRemoto',null);if(guardado&&guardado.version>cat.version)cat=guardado;
- CATALOGO=cat.cursos.map(normalizar);
+ CATALOGO=cat.cursos.map(normalizar);actualizarLectura();
  const h0=location.hash.slice(1);if(VISTAS.includes(h0))S.v=h0;
  if(!st.get('bienvenida',0))S.v='bienvenida';
  if(NS&&NS.cuenta){try{CUENTA=await NS.cuenta.estado()}catch(e){}NS.cuenta.alCambiar(x=>{const antes=CUENTA.dentro;CUENTA=x;if(!x.activo&&COMUNIDAD.length){COMUNIDAD=[];pintar()}else if(x.activo&&!COMUNIDAD.length&&typeof cargarComunidad==='function')cargarComunidad();if(x.error)toast(x.error);else if(x.dentro&&!antes)toast('Has entrado en tu cuenta');cargarComunidad();pintar()})}
  aplicar();revisarHielo();pintar();cargarComunidad();
  if(NS){NS.version().then(v=>{const e=$('#ver');if(e)e.textContent='NextStep '+v})}
  // el catálogo se actualiza desde GitHub sin reinstalar la app
- try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}
+ try{const n=await leerCatalogo(URL_CAT,{cache:'no-store'});{if(n.version>cat.version&&Array.isArray(n.cursos)&&n.cursos.length){st.set('catRemoto',n);CATALOGO=n.cursos.map(normalizar);actualizarLectura();if(['catalogo','inicio'].includes(S.v))pintar()}}}catch(e){}}
 iniciar();

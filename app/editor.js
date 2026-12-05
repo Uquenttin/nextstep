@@ -17,7 +17,7 @@ const fmt=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.f
 const leer=t=>{const p=String(t).trim().split(':').map(Number);if(!p.length||p.some(isNaN))return null;return p.reduce((a,x)=>a*60+x,0)};
 const minDe=s=>Math.max(1,Math.round(s/60));
 const curso=()=>MIOS[S.c];
-const foto=c=>JSON.stringify({t:c.t,nivel:c.nivel,desc:c.desc,integ:c.integ,fases:c.fases,prog:c.prog});
+const foto=c=>JSON.stringify({mio:c.mio,t:c.t,nivel:c.nivel,desc:c.desc,integ:c.integ,cat:c.cat,sub:c.sub,lang:c.lang,temas:c.temas,img:c.img,fases:c.fases,prog:c.prog});
 function recordar(){const c=curso();E.antes.push(foto(c));if(E.antes.length>80)E.antes.shift();E.despues=[]}
 function volverA(de,a){const av=document.getElementById('edAviso');if(av)av.classList.remove('on');const c=curso();if(!de.length)return toast('No hay nada que '+(de===E.antes?'deshacer':'rehacer'));a.push(foto(c));Object.assign(c,JSON.parse(de.pop()));guardar();validarSel();pintar()}
 function cambiar(fn,msg){recordar();reorganizar(curso(),fn);validarSel();if(msg)avisoDeshacer(msg)}
@@ -43,7 +43,7 @@ V.editar=()=>{const c=curso();if(!c)return'';validarSel();if(!E.sel){const P=pla
   <div class="ed2-izq">
    <div class="ed2-res"><div><b>${esc(c.t)}</b><small>${c.fases.length} ${c.fases.length===1?'fase':'fases'} · ${tl} ${tl===1?'lección':'lecciones'} · ${hm(dur)}</small></div></div>
    <div class="ed2-tem">${temario}</div>
-   <div class="ed2-bot"><button class="btn sm" data-e="nuevaF">${ic('mas')}Nueva fase</button><button class="btn sm" data-a="addLinks">${ic('subir')}Añadir vídeos</button></div>
+   <div class="ed2-bot"><button class="btn sm" data-e="nuevaF">${ic('mas')}Nueva fase</button><button class="btn sm" data-e="nuevaLec">${ic('libro')}Lección de lectura</button><button class="btn sm" data-a="addLinks">${ic('subir')}Añadir vídeos</button></div>
   </div>
   <div class="ed2-der">
    <div class="seg ed2-tabs"><button class="${E.tab==='leccion'?'on':''}" data-e="tab" data-t="leccion">Lección</button><button class="${E.tab==='curso'?'on':''}" data-e="tab" data-t="curso">Detalles del curso</button></div>
@@ -56,6 +56,12 @@ function detalles(c){const ig=INTEG(),act=c.integ||'auto';
   <div class="campo"><label for="et2">Nombre del curso</label><input id="et2" value="${esc(c.t)}" data-ec="t"></div>
   <div class="campo"><label for="ed2d">Descripción</label><textarea id="ed2d" rows="3" data-ec="desc" placeholder="Qué aprenderá quien haga este curso">${esc(c.desc||'')}</textarea></div>
   <div class="campo"><label>Nivel</label><div class="seg" style="align-self:flex-start">${NIVELES.map(x=>`<button class="${nivelDe(c)===x?'on':''}" data-e="nivel" data-n="${x}">${x}</button>`).join('')}</div></div>
+  ${(()=>{const T=todos(),cats=[...new Set(T.map(x=>x.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es')),subs=[...new Set(T.filter(x=>x.cat===c.cat).map(x=>x.sub).filter(Boolean))].sort();
+   return`<div class="ed2-2c"><div class="campo"><label for="ed2cat">Categoría</label><select id="ed2cat" data-ec="cat">${['Mío',...cats].map(x=>`<option ${c.cat===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+   <div class="campo"><label for="ed2sub">Subcategoría</label><input id="ed2sub" list="ed2subs" value="${esc(c.sub||'')}" data-ec="sub" placeholder="Por ejemplo: ${esc(subs[0]||'Primeros pasos')}"><datalist id="ed2subs">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
+   <div class="campo"><label>Idioma del curso</label><div class="seg" style="align-self:flex-start">${[['es','Español'],['en','English']].map(([k,t])=>`<button class="${(c.lang||'es')===k?'on':''}" data-e="lang" data-v="${k}">${t}</button>`).join('')}</div></div>
+   <div class="campo"><label for="ed2tm">Temas del curso</label><input id="ed2tm" value="${esc((c.temas||[]).join(', '))}" data-ec="temas" placeholder="Separados por comas, en el orden del curso"><p class="ed2-ay">Van en el orden del curso: cada lección sin tema propio practica el tema que le toca según su posición.</p></div>
+   <div class="campo"><label for="ed2img">Portada</label><div class="ed2-port"><span style="${portada(c)}"></span><input id="ed2img" value="${esc(c.img||'')}" data-ec="img" placeholder="Dirección de una imagen (déjalo vacío para usar la del vídeo)"></div></div>`})()}
   ${ig.length?(()=>{const I=INTEGRACIONES,pro=I.propio(c),tema=I.porTema(c),x=tema&&ig.find(i=>i.id===tema);
    if(!pro)return`<div class="campo"><label>Práctica del curso</label><div class="ed2-integ"><button class="${c.integ!=='no'?'on':''}" data-e="integ" data-i="auto" ${x?'':'disabled'}>${x?`<span class="ed2-ii">${x.icono}</span><b>${esc(x.n)}</b><small>${esc(x.d)}</small>`:'<b>Sin práctica</b><small>Este tema no tiene herramienta</small>'}</button>${x?`<button class="${c.integ==='no'?'on':''}" data-e="integ" data-i="no"><b>Ocultar</b><small>Solo el vídeo</small></button>`:''}</div></div>`;
    return`<div class="campo"><label>Herramienta de práctica</label><p class="ed2-ay">Es un curso tuyo: elige la práctica que encaje con su tema.</p>
@@ -79,7 +85,15 @@ function inspector(c){if(!E.sel)return`<div class="panel ed2-ins ed2-nada">Este 
   </div>`:`<p class="ed2-ay">Esta lección usa el vídeo completo (${l.dur} min).</p>`}
   ${(()=>{const id=INTEGRACIONES.detectar(c),T=id?INTEGRACIONES.temas(id):[];if(!T.length)return'';const auto=INTEGRACIONES.temaLeccion(id,{c,L:{...l,tema:null}});
    return`<label class="ed2-tema"><span>Ejercicios de esta lección</span><select data-e="tema"><option value="auto" ${!l.tema||l.tema==='auto'?'selected':''}>Automático${auto?' · '+esc(auto.n):' · sin tema'}</option>${T.map(x=>`<option value="${x.k}" ${l.tema===x.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`})()}
+  ${l.texto!=null?`<div class="campo ed2-txt"><label for="ed2tx">Texto de la lección</label><textarea id="ed2tx" rows="12" data-el="texto" spellcheck="true">${esc(l.texto)}</textarea><p class="ed2-ay">Usa ### para apartados, **negrita**, listas con -, código entre \`comillas\`, tablas con | y diagramas de ajedrez con !tablero seguido de la posición FEN.</p></div>`
+   :`<div class="campo"><label for="ed2ap">Apuntes para el alumno <small>(opcional)</small></label><textarea id="ed2ap" rows="4" data-el="apunte" placeholder="Un resumen, enlaces o lo más importante de esta lección. Se muestra debajo del vídeo.">${esc(l.apunte||'')}</textarea></div>`}
+  <div class="campo ed2-qs"><label>Preguntas de repaso <small>(${(l.preguntas||[]).length})</small></label>
+   ${(l.preguntas||[]).map((q,i)=>`<div class="ed2-q"><div class="ed2-qh"><input value="${esc(q.p)}" data-qp="${i}" placeholder="Escribe la pregunta"><button class="ico-b" data-e="qBorrar" data-i="${i}" title="Quitar pregunta">${ic('papelera2')}</button></div>
+    ${q.ops.map((o,j)=>`<label class="ed2-qo ${q.ok===j?'ok':''}"><input type="radio" name="qok${i}" data-qok="${i}.${j}" ${q.ok===j?'checked':''} title="Respuesta correcta"><input value="${esc(o)}" data-qo="${i}.${j}" placeholder="Opción ${j+1}"></label>`).join('')}
+    ${q.ops.length<4?`<button class="ed2-qmas" data-e="qOpcion" data-i="${i}">${ic('mas')}Opción</button>`:''}</div>`).join('')}
+   <button class="btn sm" data-e="qNueva">${ic('mas')}Añadir pregunta</button><p class="ed2-ay">Marca con el círculo la respuesta correcta. Se muestran en la lección para comprobar lo aprendido.</p></div>
   <div class="ed2-ops">
+   <button class="btn sm" data-e="duplicar">${ic('mas')}Duplicar</button>
    <button class="btn sm" data-e="partir" ${l.dur<2&&!tiempos?'disabled':''}>${ic('partir')}${tiempos?'Partir aquí':'Partir en dos'}</button>
    <button class="btn sm" data-e="unir" ${sig?'':'disabled'}>${ic('unir')}Unir con la siguiente</button>
    <label class="ed2-mover">Mover a <select data-e="mover">${c.fases.map((x,k)=>`<option value="${k}" ${k===fi?'selected':''}>${esc(x.t)}</option>`).join('')}</select></label>
@@ -161,8 +175,25 @@ document.addEventListener('click',e=>{if(S.v!=='editar')return;const b=e.target.
   case'unir':cerrarPrev();return unir();
   case'borrarL':cerrarPrev();return borrarL();
   case'vecina':E.vecina=b.checked;return;
+  case'lang':recordar();c.lang=d.v;guardar();return pintar();
+  case'nuevaLec':{const fi=E.sel?E.sel[0]:c.fases.length-1,pos=E.sel?E.sel[1]+1:c.fases[fi].lec.length;return cambiar(()=>{c.fases[fi].lec.splice(pos,0,{t:'Nueva lección',texto:'### Introducción\nEscribe aquí el contenido de la lección.',dur:5,a:0,b:300});E.sel=[fi,pos]},'Lección de lectura añadida')}
+  case'duplicar':{if(!E.sel)return;const[fi,li]=E.sel;return cambiar(()=>{const x=structuredClone(c.fases[fi].lec[li]);x.t+=' (copia)';c.fases[fi].lec.splice(li+1,0,x);E.sel=[fi,li+1]},'Lección duplicada')}
+  case'qNueva':case'qBorrar':case'qOpcion':{if(!E.sel)return;const[fi,li]=E.sel,L=c.fases[fi].lec[li];recordar();L.preguntas=L.preguntas||[];
+   if(d.e==='qNueva')L.preguntas.push({p:'',ops:['','',''],ok:0});else if(d.e==='qBorrar')L.preguntas.splice(+d.i,1);else L.preguntas[+d.i].ops.push('');
+   if(!L.preguntas.length)delete L.preguntas;guardar();return pintar()}
  }});
 document.addEventListener('change',e=>{if(S.v!=='editar')return;const t=e.target,c=curso();
+ const LS=()=>E.sel&&c.fases[E.sel[0]].lec[E.sel[1]];
+ if(t.dataset.el){const L=LS();if(!L)return;recordar();const v=t.value;if(t.dataset.el==='apunte'){if(v.trim())L.apunte=v;else delete L.apunte}else{L.texto=v;L.dur=Math.max(2,Math.round(v.split(/\s+/).length/170+(L.preguntas||[]).length));L.a=0;L.b=L.dur*60}guardar();return}
+ if(t.dataset.qp!=null||t.dataset.qo!=null||t.dataset.qok!=null){const L=LS();if(!L||!L.preguntas)return;recordar();
+  if(t.dataset.qp!=null)L.preguntas[+t.dataset.qp].p=t.value.trim();
+  else if(t.dataset.qo!=null){const[i,j]=t.dataset.qo.split('.').map(Number);L.preguntas[i].ops[j]=t.value.trim()}
+  else{const[i,j]=t.dataset.qok.split('.').map(Number);L.preguntas[i].ok=j;guardar();return pintar()}
+  guardar();return}
+ if(t.dataset.ec==='cat'){recordar();if(window.INTEGRACIONES&&INTEGRACIONES.propio(c))c.mio=true;c.cat=t.value;guardar();return pintar()}
+ if(t.dataset.ec==='sub'){recordar();c.sub=t.value.trim();guardar();return}
+ if(t.dataset.ec==='temas'){recordar();c.temas=t.value.split(',').map(x=>x.trim()).filter(Boolean);guardar();return pintar()}
+ if(t.dataset.ec==='img'){recordar();const v=t.value.trim();if(v&&!/^https:\/\//.test(v)){toast('La portada debe ser una dirección https://');return}if(v)c.img=v;else delete c.img;guardar();return pintar()}
  if(t.dataset.e==='tema'&&E.sel){const[fi,li]=E.sel;recordar();const L=c.fases[fi].lec[li];if(t.value==='auto')delete L.tema;else L.tema=t.value;guardar();return pintar()}
  if(t.dataset.e==='mover'){const a=+t.value;if(E.sel&&a!==E.sel[0])mover(E.sel,a,null);return}
  if(t.dataset.tm)return fijarTiempo(t.dataset.tm,leer(t.value));
