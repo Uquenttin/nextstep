@@ -12,14 +12,15 @@ completar=async function(c){if(!c||!c.fuente||!esLigero(c))return _completar(c);
  // lecciones de cada vídeo: el título del vídeo, partido en tramos si es largo
  const porVideo=vs.map(v=>PARTICION.lecciones({dur:v.dur,caps:[{a:0,t:limpiarTitulo(v.t)}].concat((v.caps||[]).filter(k=>k.a>0).map(k=>({a:k.a,t:limpiarTitulo(k.t)})))},{objetivo:CFG.tramo})
   .map(l=>({...l,url:v.url})));
- // fases con vídeos completos: unas 5 clases por fase, como mucho 10 fases
- const nf=Math.max(1,Math.min(10,Math.round(vs.length/5)||1)),tam=Math.ceil(vs.length/nf),fases=[];
- for(let i=0;i<vs.length;i+=tam){const lec=porVideo.slice(i,i+tam).flat();lec.forEach(conDur);
-  const t0=limpiarTitulo(vs[i].t).replace(/^(lecture|lec|clase)\s*\d+\s*[:.-]\s*/i,'').replace(/^\d+[.)]\s*/,'');
-  fases.push({t:nf===1?(en?'Course':'Curso'):`${fases.length+1}. ${t0.slice(0,48)}`,lec})}
+ // fases cortas: se juntan vídeos seguidos hasta tener unas 5 lecciones (un vídeo largo puede ser una fase él solo)
+ const fases=[];let cur=null;
+ vs.forEach((v,i)=>{const t0=limpiarTitulo(v.t).replace(/^(lecture|lec|clase)\s*\d+\s*[:.-]\s*/i,'').replace(/^\d+[.)]\s*/,'');
+  if(!cur||cur.lec.length>=5||cur.lec.length+porVideo[i].length>7){cur={t:t0.slice(0,48),lec:[]};fases.push(cur)}
+  porVideo[i].forEach(l=>{conDur(l);cur.lec.push(l)})});
+ fases.forEach((f,i)=>f.t=fases.length===1?(en?'Course':'Curso'):`${i+1}. ${f.t}`);
  const lec=fases.flatMap(f=>f.lec),dur=vs.reduce((a,v)=>a+v.dur,0);
  const temas=c.temas&&c.temas.length?c.temas:[...new Set(vs.map(v=>limpiarTitulo(v.t).replace(/^(lecture|lec|clase)\s*\d+\s*[:.-]\s*/i,'').replace(/^\d+[.)]\s*/,'')))].filter(t=>t.length>3&&!/^(clase|part|parte)\s*\d+$/i.test(t)).slice(0,6);
- const datos={fases,temas,dur,n:lec.length,ligero:false};st.set('cf2.'+c.id,datos);Object.assign(c,datos);return c};
+ const datos={fases,temas,dur,n:lec.length,ligero:false};st.set('cf3.'+c.id,datos);Object.assign(c,datos);return c};
 
 // Ficha: texto de carga adecuado para estos cursos
 const _ficha=V.ficha;

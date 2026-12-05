@@ -20,7 +20,7 @@ const curso=()=>MIOS[S.c];
 const foto=c=>JSON.stringify({mio:c.mio,t:c.t,nivel:c.nivel,desc:c.desc,integ:c.integ,cat:c.cat,sub:c.sub,lang:c.lang,temas:c.temas,img:c.img,fases:c.fases,prog:c.prog});
 function recordar(){const c=curso();E.antes.push(foto(c));if(E.antes.length>80)E.antes.shift();E.despues=[]}
 function volverA(de,a){const av=document.getElementById('edAviso');if(av)av.classList.remove('on');const c=curso();if(!de.length)return toast('No hay nada que '+(de===E.antes?'deshacer':'rehacer'));a.push(foto(c));Object.assign(c,JSON.parse(de.pop()));guardar();validarSel();pintar()}
-function cambiar(fn,msg){recordar();reorganizar(curso(),fn);validarSel();if(msg)avisoDeshacer(msg)}
+function cambiar(fn,msg){recordar();reorganizar(curso(),fn);curso().editado=1;validarSel();if(msg)avisoDeshacer(msg)}
 function validarSel(){const c=curso();if(!E.sel)return;const[f,l]=E.sel;if(!c.fases[f]||!c.fases[f].lec[l]){const P=plano(c);E.sel=P.length?[P[0].fi,P[0].li]:null}}
 let tAv;function avisoDeshacer(t){let e=document.getElementById('edAviso');if(!e){e=document.createElement('div');e.id='edAviso';e.className='ed2-aviso';document.body.append(e)}
  e.innerHTML=`<span>${esc(t)}</span><button data-e="deshacer">Deshacer</button>`;e.classList.add('on');clearTimeout(tAv);tAv=setTimeout(()=>e.classList.remove('on'),5000)}
@@ -97,7 +97,7 @@ function inspector(c){if(!E.sel)return`<div class="panel ed2-ins ed2-nada">Este 
    <button class="btn sm" data-e="partir" ${l.dur<2&&!tiempos?'disabled':''}>${ic('partir')}${tiempos?'Partir aquí':'Partir en dos'}</button>
    <button class="btn sm" data-e="unir" ${sig?'':'disabled'}>${ic('unir')}Unir con la siguiente</button>
    <label class="ed2-mover">Mover a <select data-e="mover">${c.fases.map((x,k)=>`<option value="${k}" ${k===fi?'selected':''}>${esc(x.t)}</option>`).join('')}</select></label>
-   <button class="btn sm ed2-borrar" data-e="borrarL">${ic('papelera2')}Quitar</button>
+   ${tiempos?`<button class="btn sm" data-e="saltarL" title="Quita la lección y deja ese trozo del vídeo sin ver">${ic('papelera2')}Saltar esta parte</button>`:''}<button class="btn sm ed2-borrar" data-e="borrarL" title="${tiempos?'Quita la lección; su tiempo pasa a la vecina':'Quita la lección'}">${ic('papelera2')}Quitar</button>
   </div>
   <p class="ed2-atajos"><kbd>↑</kbd><kbd>↓</kbd> cambiar de lección · <kbd>Supr</kbd> quitar · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer</p>
  </div>`}
@@ -132,7 +132,14 @@ function insertar(fi,pos){const c=curso(),f=c.fases[fi],x=f.lec[pos-1],y=f.lec[p
   else{n={...structuredClone(x),t:'Nueva parte'};delete n.preguntas;delete n.apunte;delete n.tema}
   delete n._p;f.lec.splice(pos,0,n);E.sel=[fi,pos];E.tab='leccion'},tiempos?'Parte creada entre las dos: ajusta los tiempos con la barra':'Parte nueva creada')}
 function unir(){const c=curso(),[fi,li]=E.sel;cambiar(()=>{const f=c.fases[fi],x=f.lec[li],y=f.lec[li+1];x.dur+=y.dur;if(x.b!=null&&y.b!=null&&(x.vid||x.url)===(y.vid||y.url))x.b=y.b;x._p=x._p&&y._p?x._p:'';f.lec.splice(li+1,1)},'Lecciones unidas')}
-function borrarL(){const c=curso();if(total(c)<2)return toast('Un curso necesita al menos una lección');const[fi,li]=E.sel,t=c.fases[fi].lec[li].t;cambiar(()=>c.fases[fi].lec.splice(li,1),'“'+t.slice(0,40)+'” quitada')}
+/* Quitar una lección: su trozo de vídeo pasa a la lección vecina (la anterior si es contigua, si no la siguiente),
+   así no queda un hueco sin querer. «Saltar esta parte» sí deja el hueco: es la forma voluntaria de omitir un trozo. */
+function borrarL(saltar){const c=curso();if(total(c)<2)return toast('Un curso necesita al menos una lección');const[fi,li]=E.sel,l=c.fases[fi].lec[li],t=l.t;
+ const{ant,sig}=l.a!=null&&l.b!=null?vecinas(c,fi,li):{};let a=null;
+ if(!saltar&&ant&&Math.abs(ant.b-l.a)<=2)a=()=>{ant.b=l.b;ant.dur=minDe(ant.b-ant.a);ant.af=1};
+ else if(!saltar&&sig&&Math.abs(sig.a-l.b)<=2)a=()=>{sig.a=l.a;sig.dur=minDe(sig.b-sig.a);sig.af=1};
+ cambiar(()=>{a&&a();c.fases[fi].lec.splice(li,1);const f=c.fases[fi];if(!f.lec.length&&c.fases.length>1){c.fases.splice(fi,1);E.sel=[Math.max(0,fi-1),0]}else E.sel=[fi,Math.min(li,f.lec.length-1)]},
+  saltar?'“'+t.slice(0,40)+'” saltada: ese trozo del vídeo no se verá':a?'“'+t.slice(0,40)+'” quitada; su tiempo pasa a la lección vecina':'“'+t.slice(0,40)+'” quitada')}
 function mover(de,a,pos){const c=curso();cambiar(()=>{const[x]=c.fases[de[0]].lec.splice(de[1],1);let p=pos??c.fases[a].lec.length;if(a===de[0]&&p>de[1])p--;c.fases[a].lec.splice(p,0,x);E.sel=[a,p]})}
 function sel(d){const c=curso(),P=plano(c),g=P.findIndex(x=>x.fi===E.sel[0]&&x.li===E.sel[1])+d;if(P[g]){E.sel=[P[g].fi,P[g].li];if(E.cerradas[P[g].fi])delete E.cerradas[P[g].fi];pintar();setTimeout(()=>{const e=document.querySelector('.ed2-l.on');e&&e.scrollIntoView({block:'nearest'})},0)}}
 
@@ -186,6 +193,7 @@ document.addEventListener('click',e=>{if(S.v!=='editar')return;const b=e.target.
   case'insertar':cerrarPrev();return insertar(+d.f,+d.i);
   case'unir':cerrarPrev();return unir();
   case'borrarL':cerrarPrev();return borrarL();
+  case'saltarL':cerrarPrev();return borrarL(true);
   case'vecina':E.vecina=b.checked;return;
   case'lang':recordar();c.lang=d.v;guardar();return pintar();
   case'nuevaLec':{const fi=E.sel?E.sel[0]:c.fases.length-1,pos=E.sel?E.sel[1]+1:c.fases[fi].lec.length;return cambiar(()=>{c.fases[fi].lec.splice(pos,0,{t:'Nueva lección',texto:'### Introducción\nEscribe aquí el contenido de la lección.',dur:5,a:0,b:300});E.sel=[fi,pos]},'Lección de lectura añadida')}

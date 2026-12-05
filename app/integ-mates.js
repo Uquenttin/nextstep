@@ -103,19 +103,21 @@ window.MATES={parse,evalua,fmt};
 function conEjercicios(el,ctx){const M=window.EJ_MATES;if(!M)return montar(el,ctx);
  el.innerHTML='<div class="ide-ejw" id="mtEj"></div><div id="mtCalc"></div>';const box=el.querySelector('#mtEj'),api=montar(el.querySelector('#mtCalc'),ctx)||{};
  let tema=INTEGRACIONES.temaLeccion('mates',ctx);const Z={modo:tema?'leccion':(st.get('mt.modo','ej')==='libre'?'libre':'ej'),ej:null,n:0,res:null,pista:false,contado:false};
- const nuevo=()=>{Z.ej=M.gen(Z.modo==='leccion'&&tema?tema.k:(tema&&Math.random()<.3?tema.k:M.claves[Math.floor(Math.random()*M.claves.length)]));Z.res=null;Z.pista=false;Z.contado=false;pintar2();const i=box.querySelector('#mtR');i&&i.focus()};
- function pintar2(){const e=Z.ej,fin=Z.modo==='leccion'&&Z.n>=5&&Z.res&&Z.res.t==='bien';
+ const nuevo=()=>{const lec=Z.modo==='leccion'&&tema;if(lec){Z.req=INTEGRACIONES.metaLeccion(ctx,10);Z.n=INTEGRACIONES.hechosL(ctx).length}
+  // los enunciados se generan con números distintos: en la lección no se repite ninguno ya resuelto
+  const ya=lec?INTEGRACIONES.hechosL(ctx):[];let e,n=0;do{e=M.gen(lec?tema.k:(tema&&Math.random()<.3?tema.k:M.claves[Math.floor(Math.random()*M.claves.length)]))}while(ya.includes(e.e)&&n++<40);Z.ej=e;Z.res=null;Z.pista=false;Z.contado=false;pintar2();const i=box.querySelector('#mtR');i&&i.focus()};
+ function pintar2(){const e=Z.ej,fin=Z.modo==='leccion'&&Z.n>=(Z.req||5)&&Z.res&&Z.res.t==='bien';
   const tabs=`<div class="seg ide-modos">${tema?`<button class="${Z.modo==='leccion'?'on':''}" data-mz="modo" data-m="leccion">Esta lección</button>`:''}<button class="${Z.modo==='ej'?'on':''}" data-mz="modo" data-m="ej">${tema?'Otros ejercicios':'Ejercicios'}</button><button class="${Z.modo==='libre'?'on':''}" data-mz="modo" data-m="libre">Práctica libre</button></div>`;
   if(Z.modo==='libre'||!e){box.innerHTML=`<div class="ide-ej libre">${tabs}<p>Dibuja funciones y usa la calculadora como quieras.</p></div>`;return}
   const nt=(M.temas.find(x=>x.k===e.tema)||{}).n||'';
-  box.innerHTML=`<div class="ide-ej">${tabs}<div class="ide-ej-cab"><span class="ide-ej-tema">${esc(nt)}</span>${Z.modo==='leccion'?`<span class="aj-pasos">${Array.from({length:5},(_,i)=>`<i class="${i<Z.n?'ok':''}"></i>`).join('')}</span>`:''}</div>
+  box.innerHTML=`<div class="ide-ej">${tabs}<div class="ide-ej-cab"><span class="ide-ej-tema">${esc(nt)}</span>${Z.modo==='leccion'?`<span class="aj-pasos">${Array.from({length:Z.req||5},(_,i)=>`<i class="${i<Z.n?'ok':''}"></i>`).join('')}</span>`:''}</div>
    <p class="ide-ej-en mt-en">${esc(e.e)}</p>${e.g?`<p class="ide-ej-pista">Puedes dibujar <b>${esc(e.g)}</b> abajo para verlo.</p>`:''}
    <div class="mt-resp"><input id="mtR" placeholder="Tu respuesta" autocomplete="off" spellcheck="false" ${Z.res&&Z.res.t==='bien'?'disabled':''}></div>
    ${Z.pista?`<p class="ide-ej-pista"><b>Pista:</b> ${esc(e.p)}</p>`:''}${Z.res?`<div class="ide-ej-res ${Z.res.t}">${Z.res.t==='bien'&&typeof ci==='function'?ci('diana'):''}${esc(Z.res.x)}</div>`:''}
    ${fin?`<div class="aj-fin-ses"><b>Has practicado esta lección</b><span>Sigue con más ejercicios del tema o prueba otros.</span></div>`:''}
    <div class="ide-ej-bot">${Z.res&&Z.res.t==='bien'?`<button class="btn pri sm" data-mz="sig">${fin?'Más de este tema':'Siguiente ejercicio'}</button>${fin?'<button class="btn sm" data-mz="modo" data-m="ej">Otros ejercicios</button>':''}`:`<button class="btn pri sm" data-mz="comp">Comprobar</button>${Z.pista?'':'<button class="btn sm" data-mz="pista">Pista</button>'}<button class="btn sm" data-mz="sol">Ver solución</button><button class="btn sm ghost" data-mz="sig">Saltar</button>`}</div></div>`}
  const comp=()=>{const v=box.querySelector('#mtR').value,r=M.comprobar(Z.ej,v);if(r===null){Z.res={t:'mal',x:'Escribe un número, una fracción como 3/4 o varias soluciones separadas por ;'};return pintar2()}
-  if(r&&Z.modo==='leccion'&&!Z.contado){Z.n++;Z.contado=true}if(r)st.set('mt.hechos',(st.get('mt.hechos',0)||0)+1);
+  if(r&&Z.modo==='leccion'&&tema&&!Z.contado){Z.n=INTEGRACIONES.anotar(ctx,Z.ej.e);Z.contado=true}if(r)st.set('mt.hechos',(st.get('mt.hechos',0)||0)+1);
   Z.res=r?{t:'bien',x:'¡Correcto!'}:{t:'mal',x:'No es correcto. Revísalo o pide una pista.'};window.SONIDO&&SONIDO.tocar(r?'bien':'mal');const vv=v;pintar2();const i=box.querySelector('#mtR');if(i){i.value=vv}};
  box.addEventListener('click',ev=>{const b=ev.target.closest('[data-mz]');if(!b)return;const k=b.dataset.mz;
   if(k==='modo'){Z.modo=b.dataset.m;if(Z.modo!=='leccion')st.set('mt.modo',Z.modo);Z.n=0;return Z.modo==='libre'?pintar2():nuevo()}
@@ -123,6 +125,6 @@ function conEjercicios(el,ctx){const M=window.EJ_MATES;if(!M)return montar(el,ct
   if(k==='sol'){Z.res={t:'',x:'Solución: '+M.texto(Z.ej)};return pintar2()}if(k==='sig')return nuevo()});
  box.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='mtR'){ev.preventDefault();Z.res&&Z.res.t==='bien'?nuevo():comp()}});
  Z.modo==='libre'?pintar2():nuevo();
- return{destruir(){api.destruir&&api.destruir()},leccion(c2){ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion('mates',ctx);if((t2&&t2.k)===(tema&&tema.k))return;tema=t2;Z.n=0;if(tema){Z.modo='leccion';nuevo()}else{if(Z.modo==='leccion')Z.modo='ej';Z.modo==='libre'?pintar2():nuevo()}}}}
+ return{destruir(){api.destruir&&api.destruir()},leccion(c2){const k0=INTEGRACIONES.claveL(ctx);ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion('mates',ctx);if((t2&&t2.k)===(tema&&tema.k)&&k0===INTEGRACIONES.claveL(ctx))return;tema=t2;Z.n=0;if(tema){Z.modo='leccion';nuevo()}else{if(Z.modo==='leccion')Z.modo='ej';Z.modo==='libre'?pintar2():nuevo()}}}}
 INTEGRACIONES.registrar('mates',conEjercicios,window.EJ_MATES?window.EJ_MATES.temas:[]);
 })();

@@ -18,7 +18,7 @@ const ICO={atras:SV('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0
 let BANCO=null;const cargar=u=>fetch(u).then(r=>r.ok?r.json():[]).catch(()=>[]);
 const banco=()=>BANCO||(BANCO=Promise.all([cargar('ajedrez-ejercicios.json'),cargar('vendor/ajedrez-lichess.json')]).then(([a,b])=>{const v=new Set(b.map(x=>x.fen));return b.concat(a.filter(x=>x.temas&&!v.has(x.fen)))}));
 const TEMAS_AJ=[
- {k:'mateIn1',n:'Mate en 1',re:/mate en (1|uno)\b|mate in (1|one)\b/},
+ {k:'mateIn1',n:'Mate en 1',base:true,re:/mate en (1|uno)\b|mate in (1|one)\b/},
  {k:'mateIn2',n:'Mate en 2',re:/mate en (2|dos)\b|mate in (2|two)\b/},
  {k:'mateIn3',n:'Mate en 3',re:/mate en (3|tres)\b|mate in (3|three)\b/},
  {k:'backRankMate',n:'Mate del pasillo',re:/pasillo|ultima fila|back.?rank/},
@@ -95,17 +95,19 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   const e=A.ej;if(!e){der.innerHTML=`${tabs}<div class="aj-carga">Preparando ejercicios…</div>`;return}
   const total=Object.keys(p.res).length,lado=new X.Chess(e.fen).turn()==='w'?'blancas':'negras';
   der.innerHTML=`${tabs}
-   ${A.modo==='leccion'&&tema?`<div class="aj-ses"><span>${esc(tema.n)}</span><div class="aj-pasos">${Array.from({length:META},(_,i)=>`<i class="${i<A.ses.n?'ok':''}"></i>`).join('')}</div></div>`:''}
+   ${A.modo==='leccion'&&tema?`<div class="aj-ses"><span>${esc(tema.n)}</span><div class="aj-pasos">${Array.from({length:A.req||META},(_,i)=>`<i class="${i<A.ses.n?'ok':''}"></i>`).join('')}</div></div>`:''}
    <div class="aj-ej"><span class="aj-k">${esc(e.t)}</span><h3>Juegan ${lado}${e.t.startsWith('Mate')?': da '+e.t.toLowerCase():': encuentra la mejor jugada'}</h3>
     <div class="aj-nivel"><div><small>Tu nivel</small><b>${Math.round(p.elo)}${(p.rd||500)>110?'?':''}${A.delta?`<em class="${A.delta>0?'sube':'baja'}">${A.delta>0?'+':''}${A.delta}</em>`:''}</b></div><div><small>Dificultad</small><b>${e.r}</b></div><div><small>Resueltos</small><b>${total}</b></div></div></div>
    <div class="aj-msj ${A.msj?A.msj.t:''}" aria-live="polite">${A.msj?`${A.msj.t==='bien'?(A.hecho&&typeof ci==='function'?ci('diana'):ICO.ok):A.msj.t==='mal'?ICO.x:''}<span>${esc(A.msj.x)}</span>`:'<span>Mueve una pieza arrastrándola o tocando la pieza y luego la casilla.</span>'}</div>
-   ${A.modo==='leccion'&&A.ses.n>=META&&A.hecho?`<div class="aj-fin-ses"><b>Has practicado esta lección</b><span>Puedes seguir con más ejercicios del tema o probar otros.</span></div>`:''}
-   <div class="aj-ctrl">${A.hecho&&A.modo==='leccion'&&A.ses.n>=META?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Más de este tema</button><button class="btn sm" data-aj="modo" data-m="ej">Otros ejercicios</button>`:A.hecho?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Siguiente ejercicio</button><button class="btn sm" data-aj="repetir">${ICO.inicio}Repetir</button>`:`<button class="btn sm" data-aj="pista">${ICO.pista}Pista</button><button class="btn sm" data-aj="solucion">${ICO.ver}Ver solución</button><button class="btn sm ghost" data-aj="siguiente">Saltar</button>`}</div>`}
+   ${A.modo==='leccion'&&A.ses.n>=(A.req||META)&&A.hecho?`<div class="aj-fin-ses"><b>Has practicado esta lección</b><span>Puedes seguir con más ejercicios del tema o probar otros.</span></div>`:''}
+   <div class="aj-ctrl">${A.hecho&&A.modo==='leccion'&&A.ses.n>=(A.req||META)?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Más de este tema</button><button class="btn sm" data-aj="modo" data-m="ej">Otros ejercicios</button>`:A.hecho?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Siguiente ejercicio</button><button class="btn sm" data-aj="repetir">${ICO.inicio}Repetir</button>`:`<button class="btn sm" data-aj="pista">${ICO.pista}Pista</button><button class="btn sm" data-aj="solucion">${ICO.ver}Ver solución</button><button class="btn sm ghost" data-aj="siguiente">Saltar</button>`}</div>`}
  function pintarTodo(){pintarTab();pintarDer()}
 
  /* ----- ejercicios adaptativos (Elo) ----- */
  async function nuevoEj(repetir){const B=await banco();if(!B.length){A.modo='libre';return pintarTodo()}const p=perfil();
-  const claves=A.modo==='leccion'&&tema?(tema.g||[tema.k]):null,F=claves?B.filter(x=>(x.temas||[]).some(t=>claves.includes(t))):B;
+  const lec=A.modo==='leccion'&&tema,claves=lec?(tema.g||[tema.k]):null,F0=claves?B.filter(x=>(x.temas||[]).some(t=>claves.includes(t))):B;
+  if(lec){A.req=INTEGRACIONES.metaLeccion(ctx,F0.length);A.ses.n=INTEGRACIONES.hechosL(ctx).length}
+  const yaL=lec?INTEGRACIONES.hechosL(ctx):[],F1=F0.filter(x=>!yaL.includes(x.fen)&&x!==A.ej),F=F1.length?F1:F0;
   let e=repetir&&A.ej;if(!e){const pend=F.filter(x=>!p.res[x.fen]).sort((a,b)=>Math.abs(a.r-p.elo)-Math.abs(b.r-p.elo));const lst=(pend.length?pend:F.slice().sort((a,b)=>Math.abs(a.r-p.elo)-Math.abs(b.r-p.elo))).slice(0,4);e=lst[Math.floor(Math.random()*lst.length)]}
   A.gen=(A.gen||0)+1;Object.assign(A,{anim:false,promo:null,rep:!!repetir,ej:e,paso:0,fallo:false,hecho:false,msj:null,pista:null,sel:null,ult:null,delta:0,marca:null});A.g=new X.Chess(e.fen);A.girado=A.g.turn()==='b';pintarTodo()}
  /* Puntuación de puzles igual que en Lichess: Glicko-2 (tau 0,75). Se empieza en 1500 con desviación 500; solo cuenta el
@@ -123,7 +125,7 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   if(!ok){A.marca={s:m.to,t:'mal'};if(!A.fallo){A.fallo=true;puntuar(false)}A.msj={t:'mal',x:'Esa no es. Piensa en las jugadas que obligan: jaques, capturas y amenazas.'};pintarTodo();
    A.anim=true;const gn=A.gen;setTimeout(()=>{if(gn!==A.gen)return;A.g.undo();A.ult=null;A.marca=null;A.anim=false;pintarTodo()},700);return}
   A.marca={s:m.to,t:'bien'};A.paso++;
-  if(A.paso>=e.sol.length){A.hecho=true;if(A.modo==='leccion')A.ses.n++;if(!A.fallo)puntuar(true);A.msj={t:'bien',x:A.fallo?'Resuelto. Esta vez no suma a tu nivel, pero ya sabes la idea.':A.g.isCheckmate()?'¡Jaque mate! Ejercicio resuelto.':'¡Correcto! Ejercicio resuelto.'};return pintarTodo()}
+  if(A.paso>=e.sol.length){A.hecho=true;if(A.modo==='leccion'&&tema&&!A.rep)A.ses.n=INTEGRACIONES.anotar(ctx,e.fen);if(!A.fallo)puntuar(true);A.msj={t:'bien',x:A.fallo?'Resuelto. Esta vez no suma a tu nivel, pero ya sabes la idea.':A.g.isCheckmate()?'¡Jaque mate! Ejercicio resuelto.':'¡Correcto! Ejercicio resuelto.'};return pintarTodo()}
   A.msj={t:'bien',x:'¡Bien! Sigue…'};pintarTodo();A.anim=true;const gn=A.gen;
   setTimeout(()=>{if(gn!==A.gen)return;const u=e.sol[A.paso];A.ult=A.g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});A.paso++;A.marca=null;A.anim=false;A.msj={t:'',x:'Te toca. ¿Cuál es la siguiente?'};pintarTodo()},520)}
  function solucion(){if(!A.fallo){A.fallo=true;puntuar(false)}A.anim=true;const gn=A.gen;const paso=()=>{if(gn!==A.gen)return;if(A.paso>=A.ej.sol.length){A.anim=false;A.hecho=true;A.msj={t:'',x:'Esta era la solución. Pulsa Repetir para intentarlo tú.'};return pintarTodo()}const u=A.ej.sol[A.paso++];A.ult=A.g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});pintarTodo();setTimeout(paso,700)};paso()}
@@ -165,6 +167,6 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   if(k==='repetir')return nuevoEj(true)});
  if(A.modo!=='libre')nuevoEj();else pintarTodo();
  return{destruir(){document.querySelectorAll('.aj-vuela').forEach(x=>x.remove())},
-  leccion(c2){ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion('ajedrez',ctx);if((t2&&t2.k)===(tema&&tema.k))return;tema=t2;A.gen=(A.gen||0)+1;A.anim=false;A.ses={n:0};A.modo=tema?'leccion':(A.modo==='leccion'?'ej':A.modo);A.ej=null;if(A.modo!=='libre')nuevoEj();else pintarTodo()}}}
+  leccion(c2){const k0=INTEGRACIONES.claveL(ctx);ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion('ajedrez',ctx);if((t2&&t2.k)===(tema&&tema.k)&&k0===INTEGRACIONES.claveL(ctx))return;tema=t2;A.gen=(A.gen||0)+1;A.anim=false;A.ses={n:0};A.modo=tema?'leccion':(A.modo==='leccion'?'ej':A.modo);A.ej=null;if(A.modo!=='libre')nuevoEj();else pintarTodo()}}}
 INTEGRACIONES.registrar('ajedrez',montar,TEMAS_AJ);
 })();

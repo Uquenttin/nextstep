@@ -144,6 +144,7 @@ function paso3(){const vs=todosVideos(),lec=fasesPropuestas().flatMap(f=>f.lec),
  <div class="campo"><label for="crDesc">Descripción <small style="color:var(--fa)">(opcional)</small></label><textarea id="crDesc" rows="3" maxlength="600" placeholder="Qué aprenderá quien haga el curso">${esc(CR.desc)}</textarea></div>
  <div class="campo"><label>Nivel</label><div class="seg" style="align-self:flex-start">${NIVELES.map(n=>`<button class="${(CR.nivel||'Principiante')===n?'on':''}" data-cr="niv" data-n="${n}">${n}</button>`).join('')}</div></div>
  <div class="campo"><label for="crCat">Categoría</label><select id="crCat" class="inp"><option value="Mío">Sin categoría</option>${cats.map(c=>`<option ${CR.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`}
+ ${add?'':`<div class="campo"><label for="crInteg">Práctica con ejercicios</label><select id="crInteg" class="inp"><option value="">Automática (según el nombre y la categoría)</option>${INTEGRACIONES.lista.map(x=>`<option value="${x.id}" ${CR.integ===x.id?'selected':''}>${esc(x.n)}</option>`).join('')}<option value="no" ${CR.integ==='no'?'selected':''}>Sin práctica</option></select><small class="nota">Con práctica, cada lección trae de 5 a 10 ejercicios de su tema que hay que acertar para pasar a la siguiente.</small></div>`}
  <div class="campo"><label>Fases</label><div class="cr-fm"><div class="seg">${vs.length>1?`<button class="${CR.fasesModo==='video'?'on':''}" data-cr="fm" data-m="video">Una por vídeo</button>`:''}<button class="${CR.fasesModo==='auto'?'on':''}" data-cr="fm" data-m="auto">Automático</button><button class="${CR.fasesModo==='n'?'on':''}" data-cr="fm" data-m="n">Elegir número</button></div>
  ${CR.fasesModo==='n'?`<div class="cr-num"><button class="btn sm" data-cr="nf" data-d="-1">−</button><b>${CR.nf||3}</b><button class="btn sm" data-cr="nf" data-d="1">+</button></div>`:''}</div></div>
  <div class="cr-pie"><button class="btn ghost" data-cr="paso" data-n="${todosVideos().length?2:1}">Atrás</button></div><label class="cr-term"><input type="checkbox" id="crTerm"><span>He leído y acepto los <button type="button" class="enlace" data-a="terminos">términos de uso</button>: confirmo que tengo derecho a usar este contenido y que soy responsable de él.</span></label><div class="cr-pie" style="margin-top:10px"><span></span><button class="btn ok" data-cr="crear">${add?'Añadir '+lec.length+' lecciones':'Crear curso'}</button></div></div>
@@ -175,9 +176,27 @@ async function crear(){const ok=$('#crTerm');if(!ok||!ok.checked){toast('Acepta 
  const nom=(CR.nombre||'').trim()||'Mi curso',v0=todosVideos()[0]||{};
  const it0=CR.items.find(i=>i.e==='ok')||{};const c={id:'u'+Date.now(),t:nom.slice(0,90),cat:CR.cat||'Mío',lang:'es',autor:it0.autor||st.get('nombre','')||'Tú',...(it0.autorUrl?{autorUrl:it0.autorUrl,autorRed:'GitHub'}:{}),...(it0.lic?{lic:it0.lic}:{}),nivel:NIVELES.includes(CR.nivel)?CR.nivel:'Principiante',propio:true,
   vid:v0.vid||null,dur:lec.reduce((a,l)=>a+(l.b-l.a),0),temas:[],desc:(CR.desc||'').trim().slice(0,600),fases:f,prog:[],vis:Date.now()};
+ const ig=($('#crInteg')||{}).value??CR.integ;if(ig)c.integ=ig;
+ f.forEach(fa=>fa.lec.forEach(l=>{if(l.texto!=null&&!(l.ej||[]).length)l.ej=ejerciciosDeTexto(l.texto,c)}));
  if(!c.vid&&v0.url&&v0.url.includes('archive.org/download/'))c.img=`https://archive.org/services/img/${encodeURIComponent(v0.url.split('/')[4])}`;
  MIOS.push(c);guardar();reiniciar();toast('Curso creado');abrirCurso(MIOS.length-1)}
-function reiniciar(){Object.assign(CR,{paso:1,items:[],sel:0,obj:null,nf:0,nombre:'',nivel:'',cat:'',desc:'',fasesModo:'auto',fasesT:null})}
+function reiniciar(){Object.assign(CR,{paso:1,items:[],sel:0,obj:null,nf:0,nombre:'',nivel:'',cat:'',desc:'',fasesModo:'auto',fasesT:null,integ:''})}
+/* Ejercicios automáticos para las lecciones de texto (sin IA), hechos con lo que dice cada lección:
+   - completar: frases con un término en **negrita** o en `código` (se quita y hay que escribirlo);
+   - ordenar: listas numeradas de pasos (se barajan).
+   Entre 5 y 10 por lección cuando el texto da para ello; si no, los que salgan (nunca se inventan). */
+function ejerciciosDeTexto(texto,c){const ej=[],usados=new Set();let enCod=false;const cod=/program|c[oó]digo|python|javascript|sql|html|css|git|linux|terminal/i.test(c.t+' '+(c.cat||''));
+ const lineas=texto.split('\n');
+ for(const raw of lineas){if(ej.length>=10)break;if(/^```/.test(raw)){enCod=!enCod;continue}if(enCod||/^\s*(\||#|>|!|<)/.test(raw))continue;
+  const linea=raw.replace(/^\s*([-*+] |\d+\. )/,'').trim(),m=/\*\*([^*]{2,40})\*\*|`([^`]{2,30})`/.exec(linea);if(!m)continue;
+  const pal=linea.replace(/[*`]/g,'').split(/\s+/).length;if(pal<6||pal>45||/:$/.test(linea))continue;
+  const term=(m[1]||m[2]).trim();if(/[\[\]|]/.test(term)||term.split(/\s+/).length>4)continue;
+  const txt=(linea.slice(0,m.index)+'[['+term+']]'+linea.slice(m.index+m[0].length)).replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1');
+  if(usados.has(term.toLowerCase()))continue;usados.add(term.toLowerCase());ej.push({tipo:'huecos',p:'Completa con el término de la lección',txt,auto:1,...(cod&&m[2]?{cod:true}:{})})}
+ // listas numeradas de 3 a 6 pasos -> ordenar
+ let lista=[];const fin=()=>{if(lista.length>=3&&lista.length<=6&&ej.length<10)ej.push({tipo:'ordenar',p:'Ordena los pasos como en la lección',items:lista.map(x=>x.replace(/[*`]/g,'').slice(0,120)),auto:1});lista=[]};
+ for(const raw of lineas){const m=/^\s*\d+\.\s+(.+)/.exec(raw);if(m)lista.push(m[1].trim());else if(raw.trim())fin()}fin();
+ return ej.slice(0,10)}
 
 /* ----- vista previa de un tramo ----- */
 let PV=null;
@@ -217,7 +236,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-cr]');if(!
  else if(a==='nf'){leer3();CR.nf=Math.max(1,Math.min(12,(CR.nf||3)+ +b.dataset.d));CR.fasesT=null;pintar()}
  else if(a==='crear'){leer3();crear()}});
 function guardarTitulos(){const v=vAct();if(!v||!v.cortes)return;document.querySelectorAll('[data-crt]').forEach(inp=>{const i=+inp.dataset.crt,t=inp.value.trim();if(t&&v.cortes[i])v.cortes[i].t=t.slice(0,90)})}
-function leer3(){const n=$('#crNom'),d=$('#crDesc'),c=$('#crCat');if(n)CR.nombre=n.value;if(d)CR.desc=d.value;if(c)CR.cat=c.value;
+function leer3(){const n=$('#crNom'),d=$('#crDesc'),c=$('#crCat');if(n)CR.nombre=n.value;if(d)CR.desc=d.value;if(c)CR.cat=c.value;const gi=$('#crInteg');if(gi)CR.integ=gi.value;
  const fs=[...document.querySelectorAll('[data-crf]')];if(fs.length)CR.fasesT=fs.map(x=>x.value.trim())}
 document.addEventListener('keydown',e=>{if(S.v!=='crear')return;if(e.key==='Enter'&&e.target.id==='crUrl'){e.preventDefault();document.querySelector('[data-cr=anadir]').click()}
  if(e.key==='Enter'&&e.target.matches('[data-crt]'))e.target.blur()});

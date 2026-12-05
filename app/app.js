@@ -60,7 +60,8 @@ const etqNivel=c=>`<span class="nv n${NIVELES.indexOf(nivelDe(c))}">${nivelDe(c)
 const todos=()=>[...CATALOGO,...COMUNIDAD];
 let MIOS=st.get('mios',[]);
 const guardar=()=>st.set('mios',MIOS);
-let CFG={tema:'oscuro',texto:'normal',sonidos:true,auto:false,vel:'1',tramo:10,cartel:true,mov:true,hora:true,meta:1,...st.get('cfg',{})};
+let CFG={tema:'oscuro',texto:'normal',sonidos:true,auto:false,vel:'1',tramo:5,cartel:true,mov:true,hora:true,meta:1,...st.get('cfg',{})};
+if(!st.get('cfg083',0)){if(CFG.tramo>=10)CFG.tramo=5;st.set('cfg083',1);st.set('cfg',CFG)}
 let DIAS=st.get('dias',{});        // {"2026-12-02": nº de lecciones completadas ese día}
 let OBJ=st.get('obj',{});          // {"2026-12-02": objetivo que había ese día al cumplirlo}
 let VAL=st.get('val',{});          // {idCurso: 1..5}
@@ -90,7 +91,15 @@ const hm=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
 const reloj=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hoyISO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const miniatura=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
-const portada=c=>c.tipo==='texto'&&!c.img?`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`:c.img?`background-image:url(${c.img})`:c.vid?`background-image:url(${miniatura(c.vid)})`:`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`;
+/* Portadas: miniatura del vídeo o imagen del curso; si no hay, una portada propia con la categoría y el título */
+const PAL_CAT={'Programación':['#2f5fd0','#1d3f99'],'Ajedrez':['#3b3b46','#1f1f27'],'Idiomas':['#0f8f8a','#0a6460'],'Matemáticas':['#c2410c','#8a2d07'],'Ciberseguridad':['#14532d','#0b3a1f'],'Historia':['#8a5a1c','#5c3a10'],'Lengua y literatura':['#7c2d5a','#561e3e'],'Ciencias':['#0e7490','#0a5266'],'Datos e IA':['#5b3fd0','#3d28a0'],'Sistemas y nube':['#1e40af','#152c7a']};
+function portadaPropia(c){const[a,b]=PAL_CAT[c.cat]||[fc(c.t.length)[0],fc(c.t.length+3)[0]],t=String(c.t||'').replace(/[<>&"]/g,'');
+ const pal=t.split(/\s+/),L=[];let cur='';for(const w of pal){if((cur+' '+w).trim().length>20&&cur){L.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)L.push(cur);
+ const lin=L.slice(0,3);if(L.length>3)lin[2]=lin[2].replace(/\s*\S*$/,'')+'…';const y0=180-lin.length*30;
+ const cat=String(c.sub||(c.cat==='Mío'?'Curso propio':c.cat)||'Curso').toUpperCase().replace(/[<>&"]/g,'');
+ const svg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 225'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient><pattern id='p' width='22' height='22' patternUnits='userSpaceOnUse'><circle cx='2' cy='2' r='1.3' fill='#fff' opacity='.12'/></pattern></defs><rect width='400' height='225' fill='url(#g)'/><rect width='400' height='225' fill='url(#p)'/><circle cx='370' cy='20' r='90' fill='#fff' opacity='.06'/><text x='24' y='38' font-family='Nunito,Segoe UI,sans-serif' font-size='13' font-weight='800' letter-spacing='1.5' fill='#fff' opacity='.75'>${cat}</text>${lin.map((l,i)=>`<text x='24' y='${y0+i*30}' font-family='Nunito,Segoe UI,sans-serif' font-size='25' font-weight='900' fill='#fff'>${l}</text>`).join('')}<rect x='24' y='196' width='36' height='4' rx='2' fill='#fff' opacity='.8'/></svg>`;
+ return`background-image:url(data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29')})`}
+const portada=c=>c.img?`background-image:url(${c.img}),${portadaPropia(c).slice(17)}`:c.vid?`background-image:url(${miniatura(c.vid)})`:portadaPropia(c);// si la imagen no carga, se ve la portada propia debajo
 const nota=(c,g)=>st.get('n.'+c.id+'.'+g,'');
 
 /* ---------- aviso de logro (diana) ---------- */
@@ -379,8 +388,12 @@ V.ajustes=()=>{const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button 
 function tarjetaCat(c){const ya=MIOS.some(m=>m.id===c.id);
  return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}">${durB(c)}</div><div class="bd"><span class="tag">${c.tipo==='texto'?'Lectura · ':''}${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>
  <span class="meta" style="margin-top:auto;padding-top:6px">${etqNivel(c)} ${c.fases.length} fases · ${total(c)} lecciones${c.votos?` · ★ ${c.media}`:''}${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`}
-function tarjetaMia(c){const i=MIOS.indexOf(c);return`<button class="card" data-abrir="${i}"><div class="thumb" style="${portada(c)}">${terminado(c)?'<span class="hecho">Completado</span>':''}${esTxt(c)?'<span class="dur">Lectura</span>':`<span class="dur">${hm(minTot(c))}</span>`}</div><div class="bd"><span class="tag">${esc(c.cat)}${c.pausa?' · Pausado':''}</span><h4>${esc(c.t)}</h4>
- <div class="prow" style="margin-top:auto;padding-top:8px"><div class="pbar"><i style="width:${pct(c)}%"></i></div>${pct(c)}%</div></div></button>`}
+function tarjetaMia(c){const i=MIOS.indexOf(c),P=plano(c),n=P.length,h=hechas(c),fin=terminado(c),g=Math.min(actual(c),n-1),sig=P[g];
+ const cat=c.cat==='Mío'||!c.cat?'Curso propio':c.cat;
+ return`<button class="card mio" data-abrir="${i}"><div class="thumb" style="${portada(c)}">${fin?'<span class="hecho">Completado</span>':''}<span class="dur">${esTxt(c)?'Lectura':hm(minTot(c))}</span></div>
+ <div class="bd"><span class="tag">${esc(cat)}${c.pausa?' · Pausado':''}</span><h4>${esc(c.t)}</h4>
+  <p class="mio-sig">${fin?'Has terminado el curso':sig?`<span>${h?'Sigue con':'Empieza con'}</span> ${esc(sig.t)}`:''}</p>
+  <div class="mio-pie"><div class="pbar"><i style="width:${pct(c)}%"></i></div><small>${h}/${n} lecciones</small></div></div></button>`}
 
 /* ---------- camino ---------- */
 function camino(){const el=$('#path');if(!el)return;const c=MIOS[S.c],f=c.fases[S.f],off=inicioFase(c,S.f),act=actual(c),p=c.prog||[];
