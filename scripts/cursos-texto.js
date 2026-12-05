@@ -62,8 +62,14 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
     }
   }
   c.dur = c.fases.reduce((a, fa) => a + fa.lec.reduce((b, L) => b + L.dur * 60, 0), 0);
+  c._parte = H.parte || '6';
   cursos.push(c);
 }
-fs.writeFileSync(path.join(__dirname, '..', 'app', 'catalogo-6.json'), JSON.stringify({ version: 7, cursos }));
+// cada curso va al archivo de su cabecera «parte» (6 por defecto); así los nuevos no reescriben los anteriores
+const VERS = { '6': 7, '8': 8 };
+for (const p of [...new Set(cursos.map(c => c._parte))]) {
+  const lista = cursos.filter(c => c._parte === p).map(c => { const x = { ...c }; delete x._parte; return x });
+  fs.writeFileSync(path.join(__dirname, '..', 'app', `catalogo-${p}.json`), JSON.stringify({ version: VERS[p] || 8, cursos: lista }));
+}
 const nl = cursos.reduce((a, c) => a + c.fases.reduce((b, f) => b + f.lec.length, 0), 0);
 console.log(`cursos de lectura: ${cursos.length} cursos, ${nl} lecciones`);
