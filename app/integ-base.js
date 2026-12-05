@@ -45,7 +45,7 @@ function porTema(c){const cat=c.cat||'',sub=c.sub||'',t=tx(c);
   if(sub==='Desarrollo web'&&/react|vue|angular|next\.?js|svelte/i.test(t))return'web'}
  return null}
 // Cada curso solo tiene su propia práctica. Solo en los cursos propios (sin categoría del catálogo) se puede elegir otra.
-const propio=c=>!c.cat||c.cat==='Mío';
+const propio=c=>!!c.mio||!c.cat||c.cat==='Mío';
 function detectar(c){if(!c)return null;if(c.integ==='no')return null;if(propio(c)&&c.integ&&lista.some(x=>x.id===c.integ))return c.integ;return porTema(c)}
 const H={}; // montadores registrados por cada herramienta
 /* Tema de la lección para elegir ejercicios, sin IA: primero el tema que el usuario fijó en el editor
@@ -55,7 +55,11 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 function temaLeccion(id,ctx){const T=TEMAS[id]||[],L=ctx.L||{},c=ctx.c||{};
  if(L.tema&&L.tema!=='auto'){const f=T.find(x=>x.k===L.tema);if(f)return f}
  const busca=txt=>{const t=norm(txt);if(!t)return null;return T.find(x=>x.re&&x.re.test(t))||null};
- return busca(L.t)||busca((c.temas||[]).join(' · '))||busca(c.t)||null}
+ // sin pistas en el título: los temas del curso van en el orden del vídeo, así que a cada lección le toca
+ // el tema que corresponde a su posición dentro del curso (y si ese no tiene ejercicios, el más cercano)
+ const pos=()=>{const ts=c.temas||[];if(!ts.length)return null;const tot=(c.fases||[]).reduce((n,f)=>n+(f.lec||[]).length,0)||1,g=Math.max(0,Math.min(tot-1,ctx.g|0)),
+  i=Math.min(ts.length-1,Math.floor(g*ts.length/tot));for(let d=0;d<ts.length;d++){const r=busca(ts[i+d])||busca(ts[i-d]);if(r)return r}return null};
+ return busca(L.t)||busca(L.cap)||pos()||busca(c.t)||null}
 window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn,temas)=>{H[id]=fn;if(temas)TEMAS[id]=temas},temas:id=>TEMAS[id]||[],temaLeccion};
 
 /* ----- panel en la lección ----- */
