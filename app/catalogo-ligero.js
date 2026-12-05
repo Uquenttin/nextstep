@@ -6,7 +6,7 @@ const esLigero=c=>!!c.ligero&&!c.fases.some(f=>f.lec.length);
 function prepararCatalogo(){for(const c of CATALOGO){if(c._prep)continue;c._prep=1;
  if(c.fases.some(f=>f.n&&!f.lec.length)){c.ligero=true;c.vid=c.vid||(c.fuente?null:c.id);c.n=c.fases.reduce((a,f)=>a+f.n,0);c.nivel=NIVELES.includes(c.nivel)?c.nivel:'Principiante';
   if(!c.desc){c.descAuto=true;c.desc=c.lang==='en'?`A course by ${c.autor} in ${c.n} lessons and ${hm(Math.round(c.dur/60))} of video, organised following the chapters published by the creator.`:`Curso de ${c.autor} en ${c.n} lecciones y ${hm(Math.round(c.dur/60))} de vídeo, organizado según los capítulos que publicó el autor.`}
-  c.temas=c.temas||[];const g=st.get('cf2.'+c.id,null);if(g)Object.assign(c,g)}}}
+  c.temas=c.temas||[];const g=st.get('cf3.'+c.id,null);if(g)Object.assign(c,g)}}}
 const EMOJI=/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}⏺✅]/gu;
 function limpiarTitulo(t){t=(t||'').replace(EMOJI,'').replace(/^[\s\-|·:—–]+|[\s\-|·:—–]+$/g,'').replace(/^\d{1,3}\s*[-.)]\s*/,'').trim();
  if(t.length>3&&t===t.toUpperCase()&&/[A-ZÁÉÍÓÚÑ]/.test(t))t=t.charAt(0)+t.slice(1).toLowerCase();return t.slice(0,80)||'Lección'}
@@ -17,14 +17,15 @@ async function completar(c){if(!esLigero(c))return c;if(!NS)throw new Error('Abr
  const esc=await NS.escenas(c.vid).catch(()=>null);
  let lec=PARTICION.lecciones({dur:x.dur,caps,escenas:esc},{objetivo:CFG.tramo,titulo:c.t,parte:c.lang==='en'?'Part':'Parte',intro:c.lang==='en'?'Introduction':'Introducción'});
  lec.forEach(conDur);lec.forEach(l=>{delete l.src;delete l.vid});
- const cuentas=c.fases.map(f=>f.n);let fases;
- if(cuentas.reduce((a,b)=>a+b,0)===lec.length){let i=0;fases=cuentas.map(n=>({lec:lec.slice(i,i+=n)}))}else fases=repartir(lec,c.fases.length).map(f=>({lec:f.lec}));
- const P=c.lang==='en'?'Part':'Parte';fases.forEach((f,i)=>f.t=c.fases[i]&&c.fases[i].t||`${P} ${i+1}: ${f.lec[0].t.slice(0,40)}`);
+ // fases cortas: entre 3 y 6 lecciones por fase (unos 20-30 minutos), así cada fase se hace llevadera
+ const cuentas=c.fases.map(f=>f.n),nF=Math.max(c.fases.length,Math.ceil(lec.length/5));let fases;
+ if(nF===c.fases.length&&cuentas.reduce((a,b)=>a+b,0)===lec.length){let i=0;fases=cuentas.map(n=>({lec:lec.slice(i,i+=n)}))}else fases=repartir(lec,nF).map(f=>({lec:f.lec}));
+ const P=c.lang==='en'?'Part':'Parte';fases.forEach((f,i)=>f.t=(nF===c.fases.length&&c.fases[i]&&c.fases[i].t)||`${P} ${i+1}: ${f.lec[0].t.replace(/ \(\d+\/\d+\)$/,'').slice(0,40)}`);
  const paso=Math.max(1,Math.floor(lec.length/6)),temas=[];
  for(let i=0;i<lec.length&&temas.length<6;i+=paso){const t=lec[i].t.replace(/ \(\d+\/\d+\)$/,'');if(!temas.includes(t)&&!/^(intro|introducción|introduction|presentación|conclus|outro|despedida|próximos pasos)/i.test(t))temas.push(t)}
  const dur=x.dur||c.dur,datos={fases,temas:c.temas.length?c.temas:temas,dur,n:lec.length,ligero:false,yt:{vistas:x.vistas||0,megusta:x.megusta||''}};
  if(c.descAuto)datos.desc=c.lang==='en'?`A course by ${c.autor} in ${lec.length} lessons and ${hm(Math.round(dur/60))} of video. It covers ${datos.temas.slice(0,3).join(', ')} and more, following the chapters published by the creator.`:`Curso de ${c.autor} en ${lec.length} lecciones y ${hm(Math.round(dur/60))} de vídeo. Recorre ${datos.temas.slice(0,3).join(', ').toLowerCase()} y más, siguiendo los capítulos que publicó el autor.`;
- st.set('cf2.'+c.id,datos);Object.assign(c,datos);return c}
+ st.set('cf3.'+c.id,datos);Object.assign(c,datos);return c}
 
 // Las tarjetas muestran el número de lecciones aunque el curso aún no esté completo
 tarjetaCat=function(c){const ya=MIOS.some(m=>m.id===c.id),n=total(c)||c.n||0;
@@ -49,3 +50,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-add],[data
 const _pintar=pintar;
 pintar=function(){prepararCatalogo();_pintar()};
 if(CATALOGO.length)pintar();
+
+/* 0.8.3: los cursos de vídeo que ya estaban en «Mis cursos» sin empezar se reparten en lecciones más cortas
+   (unos 5 minutos) y fases de 3 a 6 lecciones. Los cursos con progreso o editados a mano no se tocan. */
+(()=>{if(st.get('corto083',0))return;let n=0;
+ for(const c of MIOS){if(c.tipo==='texto'||c.propio||c.editado||(c.prog||[]).some(Boolean)||!c.fases||!c.fases.length)continue;
+  const P=c.fases.flatMap(f=>f.lec);if(!P.length||P.some(l=>l.texto!=null||l.a==null||l.b==null))continue;
+  const T=(CFG.tramo||5)*60,lec=[];
+  for(const l of P){const L=l.b-l.a,k=L>T*1.7?Math.round(L/T):1,s=L/k,t0=l.t.replace(/ \(\d+\/\d+\)$/,'');
+   for(let i=0;i<k;i++){const x={...l,a:Math.round(l.a+i*s),b:Math.round(l.a+(i+1)*s),t:k>1?`${t0} (${i+1}/${k})`:l.t};delete x.preguntas;if(i===0&&l.preguntas)x.preguntas=l.preguntas;x.dur=Math.max(1,Math.round((x.b-x.a)/60));lec.push(x)}}
+  if(lec.length===P.length&&c.fases.every(f=>f.lec.length<=6))continue;
+  const nF=Math.max(1,Math.ceil(lec.length/5)),F=repartir(lec,nF),P0=c.lang==='en'?'Part':'Parte';
+  F.forEach((f,i)=>f.t=`${P0} ${i+1}: ${f.lec[0].t.replace(/ \(\d+\/\d+\)$/,'').slice(0,40)}`);c.fases=F;c.prog=[];n++}
+ st.set('corto083',1);if(n)guardar()})();

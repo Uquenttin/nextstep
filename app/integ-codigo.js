@@ -174,8 +174,11 @@ function montarCodigo(lang){return(el,ctx)=>{
  const poner=v=>{if(web){for(const k of['html','css','js']){D[k]=v[k]||'';eds[k].dispatch({changes:{from:0,to:eds[k].state.doc.length,insert:D[k]}})}ejecutarWeb()}else{D.codigo=v;eds.main.dispatch({changes:{from:0,to:eds.main.state.doc.length,insert:v}})}};
  const hechos=()=>st.get('px.hechos',{});
  async function nuevoEjC(){const B=(await banco()).filter(x=>x.l===lang);if(!B.length){X2.modo='libre';return pintarEj()}
-  const H=hechos(),pool=X2.modo==='leccion'&&tema?B.filter(x=>x.tema===tema.k):B;const pend=pool.filter(x=>!H[x.id]&&x!==X2.ej);
-  const lista=pend.length?pend:pool.filter(x=>x!==X2.ej);const sig=X2.modo==='leccion'?lista[0]:lista[Math.floor(Math.random()*lista.length)];
+  const H=hechos(),lec=X2.modo==='leccion'&&tema,pool=lec?B.filter(x=>x.tema===tema.k):B;
+  if(lec){X2.req=INTEGRACIONES.metaLeccion(ctx,pool.length);X2.n=INTEGRACIONES.hechosL(ctx).length}
+  const yaL=lec?INTEGRACIONES.hechosL(ctx):[];// en la lección nunca se repite un ejercicio ya resuelto en ella
+  const libres=pool.filter(x=>!yaL.includes(x.id)&&x!==X2.ej),pend=libres.filter(x=>!H[x.id]);
+  const lista=pend.length?pend:libres.length?libres:pool.filter(x=>x!==X2.ej);const sig=lec?lista[0]:lista[Math.floor(Math.random()*lista.length)];
   X2.ej=sig||pool[0];X2.res=null;X2.pista=false;const g=st.get('px.ej.'+X2.ej.id,null);poner(g??X2.ej.ini);out.innerHTML='';estado('');pintarEj()}
  function capturar(codigo,cb){const h=hilo(lang),res=[];let err=null;const corre=()=>{h.oyente=m=>{if(m.t==='sal'&&m.tipo!=='info')res.push(m.tipo+':'+m.x);else if(m.t==='tabla')res.push(JSON.stringify([m.cols,m.filas]));else if(m.t==='error')err=m.x;else if(m.t==='fin')cb(err,res)};h.w.postMessage({lang,codigo,entrada:X2.ej.entrada||'',semilla:SEMILLA})};
   if(lang==='sql'){h.oyente=m=>{if(m.t==='fin')corre()};h.w.postMessage({lang:'sql',reiniciar:true,semilla:SEMILLA})}else corre()}
@@ -185,14 +188,14 @@ function montarCodigo(lang){return(el,ctx)=>{
   capturar(D.codigo,(err,a)=>{if(err){X2.res=null;veredicto(false,'Tu código da un error: '+String(err).split('\n').slice(-1)[0]);return}
    capturar(e.sol,(e2,b)=>{const norm=x=>x.map(y=>y.replace(/\s+$/,'')).join('\n').trim();const ok=norm(a)===norm(b);
     veredicto(ok,ok?'':(a.length?'La salida no es la esperada. Revisa el enunciado.':'Tu código no muestra nada todavía.'));if(lang==='sql'){const h=hilo('sql');h.oyente=oyente;h.w.postMessage({lang:'sql',reiniciar:true,semilla:SEMILLA})}})})}
- function veredicto(ok,msg){const H=hechos();if(ok&&!H[X2.ej.id]){H[X2.ej.id]=1;st.set('px.hechos',H)}if(ok&&X2.modo==='leccion'&&!X2.contado){X2.n++;X2.contado=true}
+ function veredicto(ok,msg){const H=hechos();if(ok&&!H[X2.ej.id]){H[X2.ej.id]=1;st.set('px.hechos',H)}if(ok&&X2.modo==='leccion'&&tema&&!X2.contado){X2.n=INTEGRACIONES.anotar(ctx,X2.ej.id);X2.contado=true}
   X2.res=ok?{t:'bien',x:'¡Correcto! Ejercicio resuelto.'}:{t:'mal',x:msg};window.SONIDO&&SONIDO.tocar(ok?'bien':'mal');pintarEj();if(!web)ejecutar()}
  function pintarEj(){const e=X2.ej,H=hechos();
   const tabs=`<div class="seg ide-modos">${tema?`<button class="${X2.modo==='leccion'?'on':''}" data-ej="modo" data-m="leccion">Esta lección</button>`:''}<button class="${X2.modo==='ej'?'on':''}" data-ej="modo" data-m="ej">${tema?'Otros ejercicios':'Ejercicios'}</button><button class="${X2.modo==='libre'?'on':''}" data-ej="modo" data-m="libre">Práctica libre</button></div>`;
   if(X2.modo==='libre'||!e){ejBox.innerHTML=`<div class="ide-ej libre">${tabs}${X2.modo==='libre'?'<p>Escribe y ejecuta lo que quieras. Tu código se guarda solo.</p>':'<p>Preparando ejercicios…</p>'}</div>`;return}
-  const fin=X2.modo==='leccion'&&X2.n>=META_C&&X2.res&&X2.res.t==='bien';
+  const META_L=X2.req||META_C,fin=X2.modo==='leccion'&&X2.n>=META_L&&X2.res&&X2.res.t==='bien';
   ejBox.innerHTML=`<div class="ide-ej">${tabs}
-   <div class="ide-ej-cab">${X2.modo==='leccion'&&tema?`<span class="ide-ej-tema">${esc(tema.n)}</span><span class="aj-pasos">${Array.from({length:META_C},(_,i)=>`<i class="${i<X2.n?'ok':''}"></i>`).join('')}</span>`:`<span class="ide-ej-tema">${esc((TEMAS_C[lang].find(x=>x.k===e.tema)||{}).n||'')}</span>`}${H[e.id]?'<span class="ide-ej-hecho">Resuelto</span>':''}</div>
+   <div class="ide-ej-cab">${X2.modo==='leccion'&&tema?`<span class="ide-ej-tema">${esc(tema.n)}</span><span class="aj-pasos">${Array.from({length:META_L},(_,i)=>`<i class="${i<X2.n?'ok':''}"></i>`).join('')}</span>`:`<span class="ide-ej-tema">${esc((TEMAS_C[lang].find(x=>x.k===e.tema)||{}).n||'')}</span>`}${H[e.id]?'<span class="ide-ej-hecho">Resuelto</span>':''}</div>
    <h4>${esc(e.t)}</h4><p class="ide-ej-en">${esc(e.enun).replace(/`([^`]+)`/g,'<code>$1</code>')}</p>
    ${X2.pista?`<p class="ide-ej-pista"><b>Pista:</b> ${esc(e.pista)}</p>`:''}
    ${X2.res?`<div class="ide-ej-res ${X2.res.t}">${X2.res.t==='bien'&&typeof ci==='function'?ci('diana'):''}${esc(X2.res.x)}</div>`:''}
@@ -207,6 +210,6 @@ function montarCodigo(lang){return(el,ctx)=>{
   if(k==='sig'){X2.contado=false;return nuevoEjC()}});
  if(X2.modo!=='libre')nuevoEjC();else pintarEj();
  return{destruir(){document.removeEventListener('click',okReset);window.removeEventListener('message',alMensaje);clearTimeout(tWeb);if(corriendo)detener();Object.values(eds).forEach(x=>x.destroy());if(lang!=='py')matar(lang)},
-  leccion(c2){ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion(lang,ctx);if((t2&&t2.k)===(tema&&tema.k))return;tema=t2;X2.n=0;if(tema){X2.modo='leccion';X2.ej=null;nuevoEjC()}else{if(X2.modo==='leccion'){X2.modo='ej';nuevoEjC()}else pintarEj()}}}}}
+  leccion(c2){const k0=INTEGRACIONES.claveL(ctx);ctx=Object.assign({},ctx,c2);const t2=INTEGRACIONES.temaLeccion(lang,ctx);if((t2&&t2.k)===(tema&&tema.k)&&k0===INTEGRACIONES.claveL(ctx))return;tema=t2;X2.n=0;X2.req=0;if(tema){X2.modo='leccion';X2.ej=null;nuevoEjC()}else{if(X2.modo==='leccion'){X2.modo='ej';nuevoEjC()}else pintarEj()}}}}}
 ['js','py','sql','web'].forEach(l=>INTEGRACIONES.registrar(l,montarCodigo(l),TEMAS_C[l]));
 })();

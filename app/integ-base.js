@@ -53,13 +53,26 @@ const H={}; // montadores registrados por cada herramienta
 const TEMAS={};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function temaLeccion(id,ctx){const T=TEMAS[id]||[],L=ctx.L||{},c=ctx.c||{};
- if(L.tema==='no')return null;
+ if(!T.length||L.tema==='no')return null;
  if(L.tema&&L.tema!=='auto'){const f=T.find(x=>x.k===L.tema);if(f)return f}
  const busca=txt=>{const t=norm(txt);if(!t)return null;return T.find(x=>x.re&&x.re.test(t))||null};
- // Solo ejercicios que de verdad tratan lo de esta lección: el tema elegido a mano o el que se reconoce en su título o
- // capítulo. Si no se reconoce ninguno, no se inventa: la práctica queda en «Otros ejercicios» o «Práctica libre».
- return busca(L.t)||busca(L.cap)||null}
-window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn,temas)=>{H[id]=fn;if(temas)TEMAS[id]=temas},temas:id=>TEMAS[id]||[],temaLeccion};
+ const propia=busca(L.t)||busca(L.cap);if(propia)return propia;
+ // Si el título no dice el tema, la lección sigue con el de la anterior (los cursos avanzan en orden);
+ // al principio del curso se usa el tema más básico. Así toda lección con práctica tiene sus ejercicios.
+ const P=c.fases?plano(c):[],g=ctx.g!=null?ctx.g:P.indexOf(L);
+ for(let i=g-1;i>=0;i--){const x=P[i];if(x.tema==='no')continue;if(x.tema&&x.tema!=='auto'){const f=T.find(y=>y.k===x.tema);if(f)return f}const f=busca(x.t)||busca(x.cap);if(f)return f}
+ return T.find(x=>x.base)||T[T.length-1]}
+/* ----- objetivo de cada lección: de 5 a 10 ejercicios distintos del tema, sin repetir -----
+   Las lecciones cortas piden 5; las largas, hasta 10 (uno por cada 2 minutos y medio de vídeo).
+   Se guardan los ejercicios resueltos en cada lección para no repetirlos y para el requisito de «Siguiente». */
+const LX=st.get('exl',{}),REQ={};
+const claveL=ctx=>ctx.c.id+'.'+(ctx.g!=null?ctx.g:S.l);
+function metaLeccion(ctx,pool){const L=ctx.L||{},min=((L.b??(L.dur||0)*60)-(L.a||0))/60||L.dur||8;
+ const r=Math.max(5,Math.min(10,Math.round(min/2.5)));return REQ[claveL(ctx)]=Math.max(1,Math.min(r,pool==null?r:pool))}
+const hechosL=ctx=>LX[claveL(ctx)]||[];
+function anotar(ctx,id){const k=claveL(ctx),a=LX[k]=LX[k]||[];if(!a.includes(id)){a.push(id);st.set('exl',LX)}return a.length}
+const progreso=k=>REQ[k]!=null?{req:REQ[k],hechos:Math.min((LX[k]||[]).length,REQ[k])}:null;
+window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn,temas)=>{H[id]=fn;if(temas)TEMAS[id]=temas},temas:id=>TEMAS[id]||[],temaLeccion,metaLeccion,hechosL,anotar,progreso,claveL};
 
 /* ----- panel en la lección ----- */
 const PR=()=>st.get('prac',{abierta:true,amplia:false});
