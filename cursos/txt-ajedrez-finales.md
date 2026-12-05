@@ -61,7 +61,7 @@ Regla de las 50 jugadas => 50 jugadas sin capturas ni movimientos de peón
 V: En el final el rey debe ir al centro. // Con las damas cambiadas ya no corre peligro.
 F: Rey y alfil contra rey es una victoria fácil. // Es tablas: no hay material para dar mate.
 
-## Lección: Mate con dama y con torre {tema=mateIn2}
+## Lección: Mate con dama y con torre {tema=no}
 ### Mate con dama
 La dama sola no puede dar mate: necesita la ayuda de su rey. El método:
 1. Con la dama, **reduce la caja** del rey enemigo: colócala a un salto de caballo de él para encerrarlo en filas o columnas cada vez más pequeñas.
@@ -160,7 +160,7 @@ F: Los peones pasados conviene dejarlos quietos. // El consejo clásico es que d
 [huecos] Completa el consejo clásico.
 Los peones [[pasados]] deben avanzar.
 
-## Lección: La oposición {tema=zugzwang}
+## Lección: La oposición {tema=pawnEndgame}
 La **oposición** es la idea más importante de los finales de reyes y peones. Dos reyes están en oposición cuando están **en la misma fila o columna con una sola casilla entre ellos**:
 
 !tablero 8/8/8/4k3/8/4K3/4P3/8 w - - 0 1 | Los reyes están en oposición en la columna e
