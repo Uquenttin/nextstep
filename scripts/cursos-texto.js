@@ -66,7 +66,7 @@ for (const f of fs.readdirSync(dir).filter(x => x.endsWith('.md')).sort()) {
   cursos.push(c);
 }
 // cada curso va al archivo de su cabecera «parte» (6 por defecto); así los nuevos no reescriben los anteriores
-const VERS = { '6': 7, '8': 8 };
+const VERS = { '6': 7, '8': 9 };
 for (const p of [...new Set(cursos.map(c => c._parte))]) {
   const lista = cursos.filter(c => c._parte === p).map(c => { const x = { ...c }; delete x._parte; return x });
   fs.writeFileSync(path.join(__dirname, '..', 'app', `catalogo-${p}.json`), JSON.stringify({ version: VERS[p] || 8, cursos: lista }));
