@@ -11,4 +11,5 @@ for (const f of ['pyodide.mjs', 'pyodide.asm.mjs', 'pyodide.asm.wasm', 'python_s
   fs.copyFileSync(nm('pyodide/' + f), path.join(dest, 'pyodide', f));
 for (const f of ['sql-wasm.js', 'sql-wasm.wasm']) fs.copyFileSync(nm('sql.js/dist/' + f), path.join(dest, 'sqljs', f));
 require('esbuild').buildSync({ entryPoints: [path.join(__dirname, 'cm-entrada.js')], bundle: true, minify: true, format: 'iife', globalName: 'TERCEROS', outfile: path.join(dest, 'terceros.js'), legalComments: 'external', target: 'chrome120' });
+require('./cursos-texto.js'); // cursos/*.md → app/catalogo-6.json
 require('./ajedrez.js')().then(() => console.log('vendor listo'));
