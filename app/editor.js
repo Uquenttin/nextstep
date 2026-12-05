@@ -35,7 +35,7 @@ V.editar=()=>{const c=curso();if(!c)return'';validarSel();if(!E.sel){const P=pla
     <input class="ed2-fn" value="${esc(f.t)}" data-rf2="${fi}" aria-label="Nombre de la fase" spellcheck="false"><small>${f.lec.length} · ${hm(durF(f))}</small>
     <span class="ed2-acc"><button class="ico-b" data-e="subirF" data-f="${fi}" title="Subir fase" ${fi?'':'disabled'}>${ic('arriba')}</button><button class="ico-b" data-e="bajarF" data-f="${fi}" title="Bajar fase" ${fi<c.fases.length-1?'':'disabled'}>${ic('abajo')}</button><button class="ico-b" data-e="borrarF" data-f="${fi}" title="Quitar fase">${ic('papelera2')}</button></span></header>
    <ol class="ed2-ls">${f.lec.map((l,li)=>{const on=E.sel&&E.sel[0]===fi&&E.sel[1]===li,h=(c.prog||[])[ini+li];
-    return`<li class="ed2-l ${on?'on':''}" draggable="true" data-l2="${fi}.${li}" tabindex="0"><span class="ed2-asa" aria-hidden="true">${ic('asa')}</span><span class="ed2-n ${h?'h':''}">${ini+li+1}</span><span class="ed2-t">${esc(l.t)}</span><small>${l.dur} min</small></li>`}).join('')||'<li class="ed2-vacia">Arrastra lecciones aquí</li>'}</ol></section>`}).join('');
+    return`${li?`<li class="ed2-ins-l" aria-hidden="false"><button data-e="insertar" data-f="${fi}" data-i="${li}" title="Crear una parte nueva entre estas dos">${ic('mas')}<span>Nueva parte aquí</span></button></li>`:''}<li class="ed2-l ${on?'on':''}" draggable="true" data-l2="${fi}.${li}" tabindex="0"><span class="ed2-asa" aria-hidden="true">${ic('asa')}</span><span class="ed2-n ${h?'h':''}">${ini+li+1}</span><span class="ed2-t">${esc(l.t)}</span><small>${l.dur} min</small></li>`}).join('')||'<li class="ed2-vacia">Arrastra lecciones aquí</li>'}</ol></section>`}).join('');
  return`<div class="top"><div class="in"><button class="back" data-a="finEditar" aria-label="Volver">${ic('atras')}</button><h2>Editar curso</h2>
   <span class="ed2-hist"><button class="ico-b" data-e="deshacer" title="Deshacer (Ctrl+Z)" ${E.antes.length?'':'disabled'}>${ic('deshacer')}</button><button class="ico-b" data-e="rehacer" title="Rehacer (Ctrl+Y)" ${E.despues.length?'':'disabled'}>${ic('rehacer')}</button></span>
   <button class="btn pri sm" data-a="finEditar">Listo</button></div></div>
@@ -84,7 +84,7 @@ function inspector(c){if(!E.sel)return`<div class="panel ed2-ins ed2-nada">Este 
    <label class="ed2-chk"><input type="checkbox" data-e="vecina" ${E.vecina?'checked':''}> Ajustar también las lecciones vecinas para no dejar huecos</label>
   </div>`:`<p class="ed2-ay">Esta lección usa el vídeo completo (${l.dur} min).</p>`}
   ${(()=>{const id=INTEGRACIONES.detectar(c),T=id?INTEGRACIONES.temas(id):[];if(!T.length)return'';const auto=INTEGRACIONES.temaLeccion(id,{c,L:{...l,tema:null}});
-   return`<label class="ed2-tema"><span>Ejercicios de esta lección</span><select data-e="tema"><option value="auto" ${!l.tema||l.tema==='auto'?'selected':''}>Automático${auto?' · '+esc(auto.n):' · sin tema'}</option>${T.map(x=>`<option value="${x.k}" ${l.tema===x.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`})()}
+   return`<label class="ed2-tema"><span>Ejercicios de esta lección</span><select data-e="tema"><option value="auto" ${!l.tema||l.tema==='auto'?'selected':''}>Automático${auto?' · '+esc(auto.n):' · sin tema'}</option><option value="no" ${l.tema==='no'?'selected':''}>Ninguno · solo los ejercicios de la lección</option>${T.map(x=>`<option value="${x.k}" ${l.tema===x.k?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label>`})()}
   ${l.texto!=null?`<div class="campo ed2-txt"><label for="ed2tx">Texto de la lección</label><textarea id="ed2tx" rows="12" data-el="texto" spellcheck="true">${esc(l.texto)}</textarea><p class="ed2-ay">Usa ### para apartados, **negrita**, listas con -, código entre \`comillas\`, tablas con | y diagramas de ajedrez con !tablero seguido de la posición FEN.</p></div>`
    :`<div class="campo"><label for="ed2ap">Apuntes para el alumno <small>(opcional)</small></label><textarea id="ed2ap" rows="4" data-el="apunte" placeholder="Un resumen, enlaces o lo más importante de esta lección. Se muestra debajo del vídeo.">${esc(l.apunte||'')}</textarea></div>`}
   <div class="campo ed2-qs"><label>Preguntas de repaso <small>(${(l.preguntas||[]).length})</small></label>
@@ -120,6 +120,17 @@ function fijarTiempo(k,s,sinRecordar){const c=curso(),[fi,li]=E.sel,l=c.fases[fi
 function partir(){const c=curso(),[fi,li]=E.sel,x=c.fases[fi].lec[li];
  let m=null;if(x.a!=null&&x.b!=null){m=E._pos!=null&&E._pos>x.a+20&&E._pos<x.b-20?E._pos:Math.round((x.a+x.b)/2)}
  cambiar(()=>{const h=m!=null?minDe(m-x.a):Math.floor(x.dur/2);const a={...x,t:x.t,dur:h,b:m??x.b},z={...x,t:x.t+' (continuación)',dur:m!=null?minDe(x.b-m):x.dur-h,a:m??x.a};if(m!=null){a.af=z.af=1}c.fases[fi].lec.splice(li,1,a,z)},'Lección partida en dos')}
+/* Crea una parte nueva entre dos lecciones de la misma fase. Si las dos vienen del mismo vídeo, la nueva parte se queda con
+   la mitad final de la primera y la mitad inicial de la segunda, sin huecos: luego se ajustan las tres con la barra. */
+function insertar(fi,pos){const c=curso(),f=c.fases[fi],x=f.lec[pos-1],y=f.lec[pos];if(!x||!y)return;
+ const vx=x.vid||x.url||c.vid,vy=y.vid||y.url||c.vid,tiempos=x.a!=null&&x.b!=null&&y.a!=null&&y.b!=null&&vx===vy&&x.texto==null&&y.texto==null;
+ cambiar(()=>{let n;
+  if(tiempos){const ma=Math.round((x.a+x.b)/2),mb=Math.round((y.a+y.b)/2),ini=x.b-ma<20?x.b:ma,fin=mb-y.a<20?y.a:mb;
+   n={...structuredClone(x),t:'Nueva parte',a:ini,b:Math.max(fin,ini+20),af:1};delete n.preguntas;delete n.apunte;delete n.tema;
+   if(ini<x.b){x.b=ini;x.dur=minDe(x.b-x.a);x.af=1}if(fin>y.a){y.a=fin;y.dur=minDe(y.b-y.a);y.af=1}n.dur=minDe(n.b-n.a);E.vecina=true}
+  else if(x.texto!=null||y.texto!=null)n={t:'Nueva parte',texto:'### Introducción\nEscribe aquí el contenido de esta parte.',dur:5,a:0,b:300};
+  else{n={...structuredClone(x),t:'Nueva parte'};delete n.preguntas;delete n.apunte;delete n.tema}
+  delete n._p;f.lec.splice(pos,0,n);E.sel=[fi,pos];E.tab='leccion'},tiempos?'Parte creada entre las dos: ajusta los tiempos con la barra':'Parte nueva creada')}
 function unir(){const c=curso(),[fi,li]=E.sel;cambiar(()=>{const f=c.fases[fi],x=f.lec[li],y=f.lec[li+1];x.dur+=y.dur;if(x.b!=null&&y.b!=null&&(x.vid||x.url)===(y.vid||y.url))x.b=y.b;x._p=x._p&&y._p?x._p:'';f.lec.splice(li+1,1)},'Lecciones unidas')}
 function borrarL(){const c=curso();if(total(c)<2)return toast('Un curso necesita al menos una lección');const[fi,li]=E.sel,t=c.fases[fi].lec[li].t;cambiar(()=>c.fases[fi].lec.splice(li,1),'“'+t.slice(0,40)+'” quitada')}
 function mover(de,a,pos){const c=curso();cambiar(()=>{const[x]=c.fases[de[0]].lec.splice(de[1],1);let p=pos??c.fases[a].lec.length;if(a===de[0]&&p>de[1])p--;c.fases[a].lec.splice(p,0,x);E.sel=[a,p]})}
@@ -172,12 +183,13 @@ document.addEventListener('click',e=>{if(S.v!=='editar')return;const b=e.target.
   case'ver':return ver();
   case'irA':cerrarPrev();E.sel=d.g.split('.').map(Number);return pintar();
   case'partir':cerrarPrev();return partir();
+  case'insertar':cerrarPrev();return insertar(+d.f,+d.i);
   case'unir':cerrarPrev();return unir();
   case'borrarL':cerrarPrev();return borrarL();
   case'vecina':E.vecina=b.checked;return;
   case'lang':recordar();c.lang=d.v;guardar();return pintar();
   case'nuevaLec':{const fi=E.sel?E.sel[0]:c.fases.length-1,pos=E.sel?E.sel[1]+1:c.fases[fi].lec.length;return cambiar(()=>{c.fases[fi].lec.splice(pos,0,{t:'Nueva lección',texto:'### Introducción\nEscribe aquí el contenido de la lección.',dur:5,a:0,b:300});E.sel=[fi,pos]},'Lección de lectura añadida')}
-  case'duplicar':{if(!E.sel)return;const[fi,li]=E.sel;return cambiar(()=>{const x=structuredClone(c.fases[fi].lec[li]);x.t+=' (copia)';c.fases[fi].lec.splice(li+1,0,x);E.sel=[fi,li+1]},'Lección duplicada')}
+  case'duplicar':{if(!E.sel)return;const[fi,li]=E.sel;return cambiar(()=>{const x=structuredClone(c.fases[fi].lec[li]);x.t+=' (copia)';delete x._p;c.fases[fi].lec.splice(li+1,0,x);E.sel=[fi,li+1]},'Lección duplicada')}
   case'qNueva':case'qBorrar':case'qOpcion':{if(!E.sel)return;const[fi,li]=E.sel,L=c.fases[fi].lec[li];recordar();L.preguntas=L.preguntas||[];
    if(d.e==='qNueva')L.preguntas.push({p:'',ops:['','',''],ok:0});else if(d.e==='qBorrar')L.preguntas.splice(+d.i,1);else L.preguntas[+d.i].ops.push('');
    if(!L.preguntas.length)delete L.preguntas;guardar();return pintar()}
