@@ -69,7 +69,7 @@ const sq=(f,r)=>'abcdefgh'[f]+(r+1);
 function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<p class="prac-vacio">No se pudo cargar el tablero.</p>';return}
  let tema=INTEGRACIONES.temaLeccion('ajedrez',ctx);
  const A={modo:tema?'leccion':(st.get('aj.modo','ej')==='libre'?'libre':'ej'),ses:{n:0},g:new X.Chess(),sel:null,ult:null,girado:false,ej:null,paso:0,fallo:false,hecho:false,msj:null,pista:null,anim:false,promo:null,hist:[]};
- const perfil=()=>st.get('aj.perfil',{elo:ELO0[ctx.nivel]||1000,res:{},n:0});
+ const perfil=()=>(()=>{const q=st.get('aj.perfil',null);if(q&&!q.g2){q.g2=1;q.elo=1500;q.rd=500;q.vol=.09;q.jug={};st.set('aj.perfil',q)}return q||{g2:1,elo:1500,rd:500,vol:.09,res:{},jug:{},n:0}})();
  el.innerHTML=`<div class="aj"><div class="aj-izq"><div class="aj-tab" id="ajTab" role="grid" aria-label="Tablero de ajedrez"></div><div class="aj-promo" id="ajPromo" hidden></div></div><div class="aj-der" id="ajDer"></div></div>`;
  const tab=el.querySelector('#ajTab'),der=el.querySelector('#ajDer');
 
@@ -97,7 +97,7 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   der.innerHTML=`${tabs}
    ${A.modo==='leccion'&&tema?`<div class="aj-ses"><span>${esc(tema.n)}</span><div class="aj-pasos">${Array.from({length:META},(_,i)=>`<i class="${i<A.ses.n?'ok':''}"></i>`).join('')}</div></div>`:''}
    <div class="aj-ej"><span class="aj-k">${esc(e.t)}</span><h3>Juegan ${lado}${e.t.startsWith('Mate')?': da '+e.t.toLowerCase():': encuentra la mejor jugada'}</h3>
-    <div class="aj-nivel"><div><small>Tu nivel</small><b>${Math.round(p.elo)}${A.delta?`<em class="${A.delta>0?'sube':'baja'}">${A.delta>0?'+':''}${A.delta}</em>`:''}</b></div><div><small>Dificultad</small><b>${e.r}</b></div><div><small>Resueltos</small><b>${total}</b></div></div></div>
+    <div class="aj-nivel"><div><small>Tu nivel</small><b>${Math.round(p.elo)}${(p.rd||500)>110?'?':''}${A.delta?`<em class="${A.delta>0?'sube':'baja'}">${A.delta>0?'+':''}${A.delta}</em>`:''}</b></div><div><small>Dificultad</small><b>${e.r}</b></div><div><small>Resueltos</small><b>${total}</b></div></div></div>
    <div class="aj-msj ${A.msj?A.msj.t:''}" aria-live="polite">${A.msj?`${A.msj.t==='bien'?(A.hecho&&typeof ci==='function'?ci('diana'):ICO.ok):A.msj.t==='mal'?ICO.x:''}<span>${esc(A.msj.x)}</span>`:'<span>Mueve una pieza arrastrándola o tocando la pieza y luego la casilla.</span>'}</div>
    ${A.modo==='leccion'&&A.ses.n>=META&&A.hecho?`<div class="aj-fin-ses"><b>Has practicado esta lección</b><span>Puedes seguir con más ejercicios del tema o probar otros.</span></div>`:''}
    <div class="aj-ctrl">${A.hecho&&A.modo==='leccion'&&A.ses.n>=META?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Más de este tema</button><button class="btn sm" data-aj="modo" data-m="ej">Otros ejercicios</button>`:A.hecho?`<button class="btn pri sm" data-aj="siguiente">${ICO.sig}Siguiente ejercicio</button><button class="btn sm" data-aj="repetir">${ICO.inicio}Repetir</button>`:`<button class="btn sm" data-aj="pista">${ICO.pista}Pista</button><button class="btn sm" data-aj="solucion">${ICO.ver}Ver solución</button><button class="btn sm ghost" data-aj="siguiente">Saltar</button>`}</div>`}
@@ -108,7 +108,14 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
   const claves=A.modo==='leccion'&&tema?(tema.g||[tema.k]):null,F=claves?B.filter(x=>(x.temas||[]).some(t=>claves.includes(t))):B;
   let e=repetir&&A.ej;if(!e){const pend=F.filter(x=>!p.res[x.fen]).sort((a,b)=>Math.abs(a.r-p.elo)-Math.abs(b.r-p.elo));const lst=(pend.length?pend:F.slice().sort((a,b)=>Math.abs(a.r-p.elo)-Math.abs(b.r-p.elo))).slice(0,4);e=lst[Math.floor(Math.random()*lst.length)]}
   A.gen=(A.gen||0)+1;Object.assign(A,{anim:false,promo:null,rep:!!repetir,ej:e,paso:0,fallo:false,hecho:false,msj:null,pista:null,sel:null,ult:null,delta:0,marca:null});A.g=new X.Chess(e.fen);A.girado=A.g.turn()==='b';pintarTodo()}
- function puntuar(gana){if(A.rep)return;const p=perfil(),e=A.ej;const esp=1/(1+Math.pow(10,(e.r-p.elo)/400)),K=p.n<10?48:24;const d=Math.round(K*((gana?1:0)-esp));p.elo=Math.max(400,Math.min(2600,p.elo+d));p.n++;if(gana)p.res[e.fen]=1;st.set('aj.perfil',p);A.delta=d}
+ /* Puntuación de puzles igual que en Lichess: Glicko-2 (tau 0,75). Se empieza en 1500 con desviación 500; solo cuenta el
+    primer intento de cada problema; fallar, pedir pista o ver la solución cuenta como derrota; repetir no puntúa. Mientras la
+    desviación sea alta (más de 110) la puntuación es provisional y se muestra con «?». */
+ function glicko(r,rd,vol,ro,rdo,s){const Q=173.7178,mu=(r-1500)/Q,ph=rd/Q,muj=(ro-1500)/Q,phj=rdo/Q,g=1/Math.sqrt(1+3*phj*phj/(Math.PI*Math.PI)),E=1/(1+Math.exp(-g*(mu-muj))),v=1/(g*g*E*(1-E)),De=v*g*(s-E),a=Math.log(vol*vol),tau=.75,eps=1e-6,f=x=>Math.exp(x)*(De*De-ph*ph-v-Math.exp(x))/(2*Math.pow(ph*ph+v+Math.exp(x),2))-(x-a)/(tau*tau);
+  let A1=a,B;if(De*De>ph*ph+v)B=Math.log(De*De-ph*ph-v);else{let k=1;while(f(a-k*tau)<0)k++;B=a-k*tau}let fA=f(A1),fB=f(B),n=0;while(Math.abs(B-A1)>eps&&n++<100){const C=A1+(A1-B)*fA/(fB-fA),fC=f(C);if(fC*fB<=0){A1=B;fA=fB}else fA/=2;B=C;fB=fC}
+  const nv=Math.exp(A1/2),pst=Math.sqrt(ph*ph+nv*nv),nph=1/Math.sqrt(1/(pst*pst)+1/v),nmu=mu+nph*nph*g*(s-E);return{r:nmu*Q+1500,rd:Math.min(500,Math.max(45,nph*Q)),vol:Math.min(.1,nv)}}
+ function puntuar(gana){if(A.rep)return;const p=perfil(),e=A.ej;p.jug=p.jug||{};if(p.jug[e.fen]){A.delta=0;return}
+  const n=glicko(p.elo,p.rd||500,p.vol||.09,e.r,e.rd||80,gana?1:0),d=Math.round(Math.max(400,Math.min(3000,n.r))-p.elo);p.elo+=d;p.rd=n.rd;p.vol=n.vol;p.n++;p.jug[e.fen]=gana?1:-1;if(gana)p.res[e.fen]=1;st.set('aj.perfil',p);A.delta=d}
  function jugarEj(m){const e=A.ej,esperada=e.sol[A.paso],uci=m.from+m.to+(m.promotion||'');
   const ultimo=A.paso===e.sol.length-1;let ok=uci===esperada;
   if(!ok&&ultimo&&e.t.startsWith('Mate')){const g=new X.Chess(A.g.fen());try{g.move(m);ok=g.isCheckmate()}catch(_){}}
@@ -129,17 +136,22 @@ function montar(el,ctx){const X=window.TERCEROS;if(!X||!X.Chess){el.innerHTML='<
  function mostrarPromo(){const d=el.querySelector('#ajPromo'),c=A.g.turn();d.hidden=false;d.innerHTML=`<div><p>Corona el peón</p><div>${['q','r','b','n'].map(t=>`<button data-promo="${t}" aria-label="${NOM[t]}">${pieza(t,c)}</button>`).join('')}</div></div>`}
  const propia=s=>{const p=A.g.get(s);return p&&p.color===A.g.turn()};
  let drag=null;
- tab.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-sq]');if(!c||A.anim)return;const s=c.dataset.sq;
+ tab.addEventListener('dragstart',e=>e.preventDefault());
+ tab.addEventListener('pointerdown',e=>{if(e.button>0||!e.isPrimary)return;if(drag)drag.fin(null);const c=e.target.closest('[data-sq]');if(!c||A.anim)return;e.preventDefault();const s=c.dataset.sq;
   if(A.sel&&A.sel!==s&&!propia(s)){intentar(A.sel,s)||(A.sel=null,pintarTab());return}
   if(!propia(s)){A.sel=null;return pintarTab()}
   A.sel=s;pintarTab();const svg=tab.querySelector(`[data-sq="${s}"] .pz`);if(!svg)return;
   const R=tab.querySelector(`[data-sq="${s}"]`).getBoundingClientRect();const fl=svg.cloneNode(true);fl.classList.add('aj-vuela');fl.style.width=R.width+'px';fl.style.height=R.height+'px';document.body.append(fl);
   const mover=ev=>{fl.style.transform=`translate(${ev.clientX-R.width/2}px,${ev.clientY-R.height/2}px)`;const o=tab.querySelector('.sobre');o&&o.classList.remove('sobre');const t=document.elementFromPoint(ev.clientX,ev.clientY);const k=t&&t.closest&&t.closest('#ajTab [data-sq]');k&&k.classList.add('sobre')};
-  drag={s,fl,movido:false,x:e.clientX,y:e.clientY};mover(e);tab.querySelector(`[data-sq="${s}"] .pz`).style.opacity=.25;
-  const mv=ev=>{if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>4)drag.movido=true;mover(ev)};
-  const up=ev=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);fl.remove();const t=document.elementFromPoint(ev.clientX,ev.clientY),k=t&&t.closest&&t.closest('#ajTab [data-sq]');const d=drag;drag=null;
-   if(d.movido&&k&&k.dataset.sq!==d.s){if(!intentar(d.s,k.dataset.sq)){A.sel=null;pintarTab()}}else pintarTab()};
-  addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  const pid=e.pointerId,atenuar=()=>{const p=tab.querySelector(`[data-sq="${s}"] .pz`);if(p)p.style.opacity=.25};
+  drag={s,fl,movido:false,x:e.clientX,y:e.clientY};mover(e);atenuar();
+  try{tab.setPointerCapture(pid)}catch(_){}
+  const mv=ev=>{if(ev.pointerId!==pid||!drag)return;if(Math.hypot(ev.clientX-drag.x,ev.clientY-drag.y)>4)drag.movido=true;atenuar();mover(ev)};
+  const fin=ev=>{if(!drag||drag.fl!==fl)return;const d=drag;drag=null;removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',cancel,true);removeEventListener('blur',cancel);try{tab.releasePointerCapture(pid)}catch(_){}fl.remove();const o=tab.querySelector('.sobre');o&&o.classList.remove('sobre');
+   const t=ev&&document.elementFromPoint(ev.clientX,ev.clientY),k=t&&t.closest&&t.closest('#ajTab [data-sq]');
+   if(ev&&d.movido&&k&&k.dataset.sq!==d.s){if(!intentar(d.s,k.dataset.sq)){A.sel=null;pintarTab()}}else pintarTab()};
+  const up=ev=>{if(ev.pointerId===pid)fin(ev)},cancel=()=>fin(null);drag.fin=fin;
+  addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',cancel,true);addEventListener('blur',cancel)});
  el.addEventListener('click',e=>{const pb=e.target.closest('[data-promo]');if(pb){const{de,a}=A.promo;A.promo=null;el.querySelector('#ajPromo').hidden=true;intentar(de,a,pb.dataset.promo);return}
   const b=e.target.closest('[data-aj]');if(!b||b.disabled)return;const k=b.dataset.aj;
   if(k==='modo'){A.gen=(A.gen||0)+1;A.anim=false;A.modo=b.dataset.m;if(A.modo!=='leccion')st.set('aj.modo',A.modo);A.sel=null;A.marca=null;if(A.modo!=='libre')return nuevoEj();A.g=new X.Chess(A.libreFen||undefined);A.ult=null;A.girado=false;A.inicioNegras=A.g.turn()==='b';A.numIni=A.g.moveNumber();return pintarTodo()}
