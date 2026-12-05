@@ -19,7 +19,9 @@
 | OpenStax (Rice University), libros en inglés 2e y cálculo en español | CC BY-NC-SA 4.0 | Se muestran sin modificar el sentido, con atribución, y sin uso comercial. **Si NextStep pasara a cobrar, habría que retirarlos.** |
 | OpenStax, libros en español (precálculo, física, química, estadística) | CC BY 4.0 | Con atribución |
 | OWASP Cheat Sheet Series y WSTG | CC BY-SA 4.0 | Curso adaptado y traducido; se publica también bajo CC BY-SA 4.0 y cita la fuente |
-| Wikipedia (historia de España y de Francia) | CC BY-SA 4.0 | Resumen adaptado; se publica bajo CC BY-SA 4.0 y enlaza al artículo |
+| Wikipedia (historia de España y de Francia, literatura española) | CC BY-SA 4.0 | Resumen adaptado; se publica bajo CC BY-SA 4.0 y enlaza al artículo |
+| TypeScript Handbook (Microsoft) | CC BY 4.0 | Curso adaptado y traducido, con atribución |
+| A Tour of Go (The Go Authors) | BSD-3-Clause | Curso adaptado y traducido, con atribución |
 
 ## Lo que se ha descartado por no ser legal adaptarlo
 - **Plan de estudios de freeCodeCamp**: tiene copyright (solo el código de su plataforma es BSD-3). Se usan únicamente sus vídeos de YouTube insertados.
