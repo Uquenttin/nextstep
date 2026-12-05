@@ -137,8 +137,8 @@
 .aj-nivel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .aj-nivel>div{background:var(--s2);border:1px solid var(--bd);border-radius:12px;padding:8px 12px}
 .aj-nivel small{display:block;color:var(--mu);font-size:11.5px;font-weight:700}
-.aj-nivel b{font:900 18px Nunito,system-ui,sans-serif;display:flex;align-items:baseline;gap:6px}
-.aj-nivel em{font:800 12px Nunito,system-ui,sans-serif;font-style:normal}.aj-nivel em.sube{color:var(--ok)}.aj-nivel em.baja{color:#e5484d}
+.aj-nivel>div{min-width:0}.aj-nivel b{font:900 18px Nunito,system-ui,sans-serif;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0}
+.aj-nivel em{white-space:nowrap;flex-shrink:0;font:800 12px Nunito,system-ui,sans-serif;font-style:normal}.aj-nivel em.sube{color:var(--ok)}.aj-nivel em.baja{color:#e5484d}
 .aj-msj{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--s2);color:var(--mu);font-size:14px;min-height:22px}
 .aj-msj svg{width:20px;height:20px;flex:none}
 .aj-msj.bien{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);font-weight:700}

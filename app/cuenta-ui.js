@@ -47,7 +47,7 @@ formPublicar=function(i){if(NS&&CUENTA.activo&&CUENTA.dentro&&CUENTA.perfilListo
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="uGuardar"]');if(!b||b.disabled)return;const campo=$('#'+b.dataset.campo);if(!campo)return;
  b.disabled=true;NS.cuenta.usuario(campo.value).then(r=>{b.disabled=false;if(!r.ok)return toast(r.error);CUENTA=r.datos;toast('Nombre de usuario guardado: @'+CUENTA.usuario);
-  if(b.dataset.campo==='uMod'){cerrar();return formPublicar(S.pub)}if(S.v==='bienvenida')S.paso++;pintar()})});
+  if(b.dataset.campo==='uMod'){cerrar();return formPublicar(S.pub)}if(b.dataset.campo==='uPerfil')cerrar();if(S.v==='bienvenida')S.paso++;pintar()})});
 
 // Enter en los campos de cuenta (también dentro del onboarding)
 const _pintarC=pintar;
