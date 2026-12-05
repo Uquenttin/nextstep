@@ -83,10 +83,9 @@ function redAutor(c){if(c.autorRed)return c.autorRed;const u=urlAutor(c)||'';ret
 function pedirCanal(c){if(!c.vid||c.autorUrl||c.canal||CANAL[c.vid]!=null||!navigator.onLine)return;CANAL[c.vid]='';
  fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent('https://www.youtube.com/watch?v='+c.vid)}`).then(r=>r.ok?r.json():null).then(j=>{if(j&&/^https:\/\/www\.youtube\.com\//.test(j.author_url||'')){CANAL[c.vid]=j.author_url;st.set('canales',CANAL);pintar()}else delete CANAL[c.vid]}).catch(()=>{delete CANAL[c.vid]})}
 function creador(c){const u=urlAutor(c);if(!u)pedirCanal(c);return u?`<a class="creador" href="${esc(u)}" target="_blank" rel="noopener" title="Abrir ${esc(redAutor(c))}">${esc(c.autor)}</a>`:`<span class="creador sin">${esc(c.autor)}</span>`}
-function sigue(c){if(!c.autor||c.autor==='Tú'||c.propio)return'';const u=urlAutor(c);if(!u)pedirCanal(c);
- return`<div class="sigue">${ic('corazon')}<span>Si te gusta el contenido de <b>${esc(c.autor)}</b>, ${u?`síguele en <a href="${esc(u)}" target="_blank" rel="noopener">${esc(redAutor(c))}</a>`:'búscale en sus redes'} y apoya su trabajo.</span></div>`}
-const esTxt=c=>c.tipo==='texto'||!!(c.fases&&c.fases.length&&c.fases.every(f=>f.lec.every(l=>l.texto!=null)));
-const durB=c=>esTxt(c)?'<span class="dur">Lectura</span>':`${durB(c)}`;
+function sigue(c){if(!c.autor||c.autor==='Tú'||c.propio)return'';return`<p class="por-autor">Por ${creador(c)}</p>`}
+const esTxt=c=>c.tipo==='texto'||!!(c.fases&&c.fases.length&&c.fases.some(f=>f.lec.length)&&c.fases.every(f=>f.lec.every(l=>l.texto!=null||l.os)));
+const durB=c=>esTxt(c)?'<span class="dur">Lectura</span>':`<span class="dur">${hm(Math.round((c.dur||0)/60))}</span>`;
 const hm=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
 const reloj=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hoyISO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -202,7 +201,6 @@ V.ficha=()=>{const c=todos().find(x=>x.id===S.fid);const ya=MIOS.findIndex(m=>m.
   <div style="display:flex;gap:10px;margin:24px 0;flex-wrap:wrap">${ya>=0?`<button class="btn pri" data-abrir="${ya}">Ir al curso</button>`:`<button class="btn pri" data-add="${c.id}">Añadir a mis cursos</button>`}
    ${c.fuente?`<a class="btn" href="${esc(c.fuente)}" target="_blank" rel="noopener" data-ext>${ic('ext')}${c.fuenteT?'Material original: '+esc(c.fuenteT):'Ver en '+(/archive\.org/.test(c.fuente)?'Internet Archive':'PeerTube')}</a>`:c.vid?`<a class="btn" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener" data-ext>${ic('ext')}Ver en YouTube</a>`:''}${c.remoto&&c.mio?'<button class="btn ghost" data-a="despublicar">Quitar del catálogo</button>':''}</div>
   ${c.yt&&c.yt.vistas?`<div class="panel" style="margin-bottom:14px"><span class="kicker">En YouTube</span><div class="datos" style="margin:10px 0 6px"><span><b>${c.yt.vistas.toLocaleString('es-ES')}</b>visualizaciones</span>${c.yt.megusta?`<span><b>${esc(c.yt.megusta)}</b>Me gusta</span>`:''}</div><a class="btn sm ghost" style="padding:0" href="https://www.youtube.com/watch?v=${esc(c.vid)}" target="_blank" rel="noopener">Leer los comentarios en YouTube</a></div>`:''}
-  ${sigue(c)}
   ${panelValoracion(c,ya,v)}
  </div></div></div>`};
 
@@ -215,7 +213,7 @@ V.curso=()=>{const c=MIOS[S.c],f=c.fases[S.f];c.vis=Date.now();guardar();const[p
   ${S.f<c.fases.length-1?`<div style="text-align:center;margin:10px 0 40px"><button class="btn" data-fase="${S.f+1}" style="background:${fc(S.f+1)[0]};border-color:${fc(S.f+1)[1]};border-bottom-color:${fc(S.f+1)[1]};color:#fff">Siguiente fase: ${esc(c.fases[S.f+1].t)}</button></div>`:''}
  </div>
  <aside class="lado">
-  ${c.autor&&!c.propio?`<div class="panel"><span class="kicker">Creado por</span><p style="margin:8px 0 0;font-size:15px">${creador(c)}</p>${sigue(c)}</div>`:''}
+  ${c.autor&&!c.propio?`<div class="panel"><span class="kicker">Creado por</span><p style="margin:8px 0 0;font-size:15px">${creador(c)}</p></div>`:''}
   <div class="panel"><span class="kicker">Progreso</span><div class="prow" style="margin-top:10px"><div class="pbar"><i style="width:${pct(c)}%"></i></div>${pct(c)}%</div>
    <p style="margin:10px 0 0;color:var(--mu);font-size:14px">${hechas(c)} de ${total(c)} lecciones${esTxt(c)?(hechas(c)>=total(c)?' · terminado':''):' · '+(minRest(c)?'quedan '+hm(minRest(c)):'terminado')}</p></div>
   <div class="panel"><span class="kicker">Fases</span><div class="fases">${c.fases.map((x,i)=>{const d=hechasFase(c,i),full=d===x.lec.length;
