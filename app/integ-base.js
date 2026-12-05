@@ -53,13 +53,12 @@ const H={}; // montadores registrados por cada herramienta
 const TEMAS={};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function temaLeccion(id,ctx){const T=TEMAS[id]||[],L=ctx.L||{},c=ctx.c||{};
+ if(L.tema==='no')return null;
  if(L.tema&&L.tema!=='auto'){const f=T.find(x=>x.k===L.tema);if(f)return f}
  const busca=txt=>{const t=norm(txt);if(!t)return null;return T.find(x=>x.re&&x.re.test(t))||null};
- // sin pistas en el título: los temas del curso van en el orden del vídeo, así que a cada lección le toca
- // el tema que corresponde a su posición dentro del curso (y si ese no tiene ejercicios, el más cercano)
- const pos=()=>{const ts=c.temas||[];if(!ts.length)return null;const tot=(c.fases||[]).reduce((n,f)=>n+(f.lec||[]).length,0)||1,g=Math.max(0,Math.min(tot-1,ctx.g|0)),
-  i=Math.min(ts.length-1,Math.floor(g*ts.length/tot));for(let d=0;d<ts.length;d++){const r=busca(ts[i+d])||busca(ts[i-d]);if(r)return r}return null};
- return busca(L.t)||busca(L.cap)||pos()||busca(c.t)||null}
+ // Solo ejercicios que de verdad tratan lo de esta lección: el tema elegido a mano o el que se reconoce en su título o
+ // capítulo. Si no se reconoce ninguno, no se inventa: la práctica queda en «Otros ejercicios» o «Práctica libre».
+ return busca(L.t)||busca(L.cap)||null}
 window.INTEGRACIONES={lista,detectar,propio,porTema,ICON,registrar:(id,fn,temas)=>{H[id]=fn;if(temas)TEMAS[id]=temas},temas:id=>TEMAS[id]||[],temaLeccion};
 
 /* ----- panel en la lección ----- */
@@ -95,4 +94,4 @@ document.addEventListener('focusin',e=>{const p=e.target.closest&&e.target.close
  const _t=tarjetaCat;tarjetaCat=function(c){const h=_t(c),id=I.detectar(c);if(!id)return h;const x=I.lista.find(i=>i.id===id);
   return h.replace('<div class="thumb"',`<div class="thumb"`).replace('</div><div class="bd">',`<span class="prac-sello" title="Incluye práctica: ${esc(x.n)}">${x.icono}${esc(x.corto)}</span></div><div class="bd">`)};
  const _f=V.ficha;V.ficha=()=>{const h=_f(),c=todos().find(x=>x.id===S.fid),id=c&&I.detectar(c);if(!id)return h;const x=I.lista.find(i=>i.id===id);
-  return h.replace('<h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3>',`<div class="prac-ficha"><span class="prac-ic">${x.icono}</span><div><b>Incluye práctica: ${esc(x.n)}</b><small>${esc(x.d)}, junto al vídeo de cada lección. Funciona sin internet.</small></div></div><h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3>`)}})();
+  return h.replace('<h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3>',`<div class="prac-ficha"><span class="prac-ic">${x.icono}</span><div><b>Incluye práctica: ${esc(x.n)}</b><small>${esc(x.d)}${c.tipo==='texto'?', junto al texto de cada lección':', junto al vídeo de cada lección'}. Funciona sin internet.</small></div></div><h3 style="font-size:16px;margin-bottom:10px">Qué aprenderás</h3>`)}})();
