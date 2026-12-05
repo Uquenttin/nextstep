@@ -119,7 +119,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .prev h4{font-size:15px;margin:14px 0 6px;outline:0}.prev h4:focus,.prev span:focus{background:var(--s3);border-radius:6px}
 .prev ol{margin:0;padding-left:22px;font-size:14px}.prev li{padding:4px 0}.prev li span{outline:0}.prev li small{color:var(--fa);margin-left:8px}
 .vacio{border:1px dashed var(--bd2);border-radius:18px;padding:36px;text-align:center;color:var(--mu)}
-.aj{max-width:760px;display:flex;flex-direction:column;gap:18px}
+.cfg{max-width:760px;display:flex;flex-direction:column;gap:18px}
+.cfg .fila{flex-wrap:wrap;row-gap:10px}.cfg .fila>span:first-child{flex:1 1 240px;min-width:0}.cfg .fila>.seg{flex:0 0 auto;max-width:100%;overflow-x:auto}
 .aj h3{font-size:17px;margin-bottom:4px}
 .fila{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;border-top:1px solid var(--bd)}.fila:first-of-type{border-top:0}
 .fila b{display:block;font:800 15px Nunito,system-ui,sans-serif}.fila small{color:var(--mu);font-size:13px}
