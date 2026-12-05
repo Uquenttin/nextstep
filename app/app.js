@@ -80,7 +80,7 @@ const hm=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+m%60+' min':''}`:`${m} min`;
 const reloj=s=>{s=Math.max(0,Math.round(s));const h=s/3600|0,m=(s%3600)/60|0,x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 const hoyISO=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const miniatura=v=>`https://i.ytimg.com/vi/${v}/mqdefault.jpg`;
-const portada=c=>c.tipo==='texto'?`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`:c.img?`background-image:url(${c.img})`:c.vid?`background-image:url(${miniatura(c.vid)})`:`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`;
+const portada=c=>c.tipo==='texto'&&!c.img?`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`:c.img?`background-image:url(${c.img})`:c.vid?`background-image:url(${miniatura(c.vid)})`:`background:linear-gradient(135deg,${fc(c.t.length)[0]},${fc(c.t.length+3)[0]})`;
 const nota=(c,g)=>st.get('n.'+c.id+'.'+g,'');
 
 /* ---------- aviso de logro (diana) ---------- */
@@ -111,7 +111,7 @@ const setc=(k,v)=>{CFG[k]=v;st.set('cfg',CFG);aplicar();pintar()};
 function lateral(){const n=[['inicio','casa','Inicio'],['cursos','libro','Mis cursos'],['catalogo','brujula','Catálogo'],['crear','mas','Crear curso'],['notas','notas','Mis notas'],['ajustes','ajustes','Configuración']];
  const on=['curso','leccion','editar','repaso'].includes(S.v)?'cursos':S.v==='ficha'?'catalogo':S.v;const r=racha(),hoyOk=hoyN()>=CFG.meta;
  return`<div class="marca"><span>${LOGOS[0].s('var(--ac)')}</span>NextStep</div>
- <div class="racha ${r?'':'off'} ${hoyOk?'hoy':''}" title="Racha de días cumpliendo tu objetivo"><div class="rc-top"><span class="rc-ic">${ci('llama')}</span><span><b>${r}</b><small>${r===1?'día de racha':'días de racha'}</small></span>${HIELO.n?`<span class="rc-hielo" title="Protectores de racha: cubren un día sin estudiar">${ci('hielo')}<b>${HIELO.n}</b></span>`:''}</div><div class="rc-sem">${(()=>{const d=new Date(),w=(d.getDay()+6)%7;return['L','M','X','J','V','S','D'].map((l,i)=>{const x=new Date(d);x.setDate(d.getDate()-w+i);const k=hoyISO(x),f=i>w?'fut':congelado(k)?'hielo':cumplido(k)?'ok':i===w?'hoy':'';return`<i class="${f}" title="${f==='hielo'?'Día salvado por un protector':l}">${f==='hielo'?ci('hielo'):`<em>${l}</em>`}</i>`}).join('')})()}</div>${!hoyOk&&r?'<small class="rc-av">Completa hoy para no perderla</small>':''}</div>
+ <div class="racha ${r?'':'off'} ${hoyOk?'hoy':''}" data-racha role="button" tabindex="0" title="Ver el calendario de tu racha"><div class="rc-top"><span class="rc-ic">${ci('llama')}</span><span><b>${r}</b><small>${r===1?'día de racha':'días de racha'}</small></span>${HIELO.n?`<span class="rc-hielo" title="Protectores de racha: cubren un día sin estudiar">${ci('hielo')}<b>${HIELO.n}</b></span>`:''}</div><div class="rc-sem">${(()=>{const d=new Date(),w=(d.getDay()+6)%7;return['L','M','X','J','V','S','D'].map((l,i)=>{const x=new Date(d);x.setDate(d.getDate()-w+i);const k=hoyISO(x),f=i>w?'fut':congelado(k)?'hielo':cumplido(k)?'ok':i===w?'hoy':'';return`<i class="${f}" title="${f==='hielo'?'Día salvado por un protector':l}">${f==='hielo'?ci('hielo'):`<em>${l}</em>`}</i>`}).join('')})()}</div>${!hoyOk&&r?'<small class="rc-av">Completa hoy para no perderla</small>':''}</div>
  ${n.map(([v,i,t])=>`<button class="nav ${on===v?'on':''}" data-go="${v}">${ci(i)}<span>${t}</span></button>`).join('')}`}
 
 /* ---------- vistas ---------- */
@@ -164,23 +164,25 @@ V.cursos=()=>{const F={curso:c=>!terminado(c)&&!c.pausa,pausa:c=>c.pausa&&!termi
 
 V.catalogo=()=>{const q=S.q.toLowerCase(),T=todos().filter(c=>S.idioma==='todos'||(c.lang||'es')===S.idioma),cats=['Todas',...new Set(T.map(c=>c.cat).sort((a,b)=>a.localeCompare(b,'es'))),...(COMUNIDAD.length?['Comunidad']:[])];
  if(S.cat!=='Todas'&&!cats.includes(S.cat))S.cat='Todas';
- const enCat=T.filter(c=>S.cat==='Todas'||c.cat===S.cat||(S.cat==='Comunidad'&&c.comunidad));
+ const fmt=S.fmt||'todos',T2=T;
+ const enCat=T.filter(c=>(fmt==='todos'||(fmt==='texto')===(c.tipo==='texto'))&&(S.cat==='Todas'||c.cat===S.cat||(S.cat==='Comunidad'&&c.comunidad)));
  const subs=S.cat==='Todas'||S.cat==='Comunidad'?[]:[...new Set(enCat.map(c=>c.sub).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));if(!subs.includes(S.sub))S.sub='';
  const l=enCat.filter(c=>(S.nivel==='Todos'||nivelDe(c)===S.nivel)&&(!S.sub||c.sub===S.sub)&&(c.t+' '+c.autor+' '+(c.sub||'')+' '+c.cat+' '+c.temas.join(' ')).toLowerCase().includes(q));
  const cuenta=c=>c==='Todas'?T.length:c==='Comunidad'?T.filter(x=>x.comunidad).length:T.filter(x=>x.cat===c).length;
  // con "Todas" y sin búsqueda, los cursos se agrupan por categoría
- const grupos=S.cat==='Todas'&&!q&&!S.sub;
+ const grupos=S.cat==='Todas'&&!q&&!S.sub,porSub=S.cat!=='Todas'&&S.cat!=='Comunidad'&&!q&&!S.sub&&subs.length>1;
  const cuerpo=grupos?[...new Set(l.map(c=>c.cat))].sort((a,b)=>a.localeCompare(b,'es')).map(k=>{const xs=l.filter(c=>c.cat===k);return`<section class="cat-g"><div class="cat-h"><h2>${esc(k)}</h2><span>${xs.length} cursos</span><button class="btn sm ghost" data-cat="${esc(k)}">Ver todo</button></div><div class="fila-cat">${xs.slice(0,8).map(tarjetaCat).join('')}</div></section>`}).join('')
+  :porSub?[...subs,''].map(k=>{const xs=l.filter(c=>(c.sub||'')===k);if(!xs.length)return'';return`<section class="cat-g"><div class="cat-h"><h2>${esc(k||'Otros')}</h2><span>${xs.length} cursos</span>${k?`<button class="btn sm ghost vsub" data-sub="${esc(k)}">Ver todo</button>`:''}</div><div class="fila-cat">${xs.slice(0,8).map(tarjetaCat).join('')}</div></section>`}).join('')
   :`<div class="grid">${l.map(tarjetaCat).join('')||'<div class="vacio">No hay cursos con esos filtros.</div>'}</div>`;
  return`<div class="wrap"><div class="head"><div><h1>Catálogo</h1><p>${T.length} cursos gratuitos de YouTube, Internet Archive y más, organizados en lecciones.</p></div><button class="btn" data-a="publicarSel">${ic('publicar')}Publicar un curso</button></div>
- <div class="tools"><label class="search">${ic('buscar')}<input id="q" placeholder="Buscar por tema, curso o autor" value="${esc(S.q)}" aria-label="Buscar"></label><select class="sel-n" id="fNivel" aria-label="Nivel">${['Todos',...NIVELES].map(n=>`<option value="${n}" ${S.nivel===n?'selected':''}>${n==='Todos'?'Todos los niveles':n}</option>`).join('')}</select><div class="seg">${[['todos','Todos'],['es','Español'],['en','English']].map(([k,t])=>`<button class="${S.idioma===k?'on':''}" data-idioma="${k}">${t}</button>`).join('')}</div></div>
+ <div class="tools"><label class="search">${ic('buscar')}<input id="q" placeholder="Buscar por tema, curso o autor" value="${esc(S.q)}" aria-label="Buscar"></label><select class="sel-n" id="fNivel" aria-label="Nivel">${['Todos',...NIVELES].map(n=>`<option value="${n}" ${S.nivel===n?'selected':''}>${n==='Todos'?'Todos los niveles':n}</option>`).join('')}</select><div class="seg" aria-label="Formato">${[['todos','Todo'],['video','Vídeo'],['texto','Lectura']].map(([k,t])=>`<button class="${(S.fmt||'todos')===k?'on':''}" data-fmt="${k}">${t}</button>`).join('')}</div><div class="seg">${[['todos','Todos'],['es','Español'],['en','English']].map(([k,t])=>`<button class="${S.idioma===k?'on':''}" data-idioma="${k}">${t}</button>`).join('')}</div></div>
  <div class="chips cats">${[...new Set(cats)].map(c=>`<button class="chip ${c===S.cat?'on':''}" data-cat="${esc(c)}">${esc(c)}<small>${cuenta(c)}</small></button>`).join('')}</div>
  ${subs.length>1?`<div class="chips subs"><button class="chip ${!S.sub?'on':''}" data-sub="">Todo ${esc(S.cat)}</button>${subs.map(x=>`<button class="chip ${x===S.sub?'on':''}" data-sub="${esc(x)}">${esc(x)}<small>${enCat.filter(c=>c.sub===x).length}</small></button>`).join('')}</div>`:''}
  ${cuerpo}</div>`};
 
 V.ficha=()=>{const c=todos().find(x=>x.id===S.fid);const ya=MIOS.findIndex(m=>m.id===c.id),v=VAL[c.id]||0;
  return`<div class="top"><div class="in"><button class="back" data-go="catalogo" aria-label="Volver">${ic('atras')}</button><h2>Catálogo</h2></div></div>
- <div class="wrap"><div class="ficha"><div><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div>
+ <div class="wrap"><div class="ficha"><div><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div>${c.imgCred?`<p class="cred-img">Imagen: ${esc(c.imgCred.autor)} · ${esc(c.imgCred.lic)} · <a href="${esc(c.imgCred.fuente)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:''}
   <div class="panel temario" style="margin-top:18px"><span class="kicker">Temario</span>${c.fases.map((f,i)=>`<details ${i?'':'open'}><summary><span><span style="color:${fc(i)[0]}">●</span> ${esc(f.t)}</span><small>${f.lec.length} lecciones · ${hm(f.lec.reduce((a,l)=>a+l.dur,0))}</small></summary><ol>${f.lec.map(l=>`<li>${esc(l.t)}</li>`).join('')}</ol></details>`).join('')}</div></div>
  <div><span class="sello">${esc(c.cat)}${c.sub?' · '+esc(c.sub):''}</span> <span class="sello" style="background:var(--s3);color:var(--mu)">${(c.lang||'es')==='en'?'English':'Español'}</span>${c.lic?` <span class="sello" style="background:var(--s3);color:var(--mu)" title="Licencia del contenido">${esc(c.lic)}</span>`:''}${c.comunidad?' <span class="sello" style="background:var(--s3);color:var(--mu)">Comunidad</span>':''}<h1>${esc(c.t)}</h1><span style="color:var(--mu)">${esc(c.autor)}${c.comunidad?' · publicado por '+esc(c.por):''}</span>
   <div class="datos"><span><b>${hm(Math.round(c.dur/60))}</b>de vídeo</span><span><b>${c.fases.length}</b>fases</span><span><b>${total(c)}</b>lecciones</span><span><b>${nivelDe(c)}</b>nivel</span></div>
@@ -221,21 +223,32 @@ function md(t){const lin=String(t).replace(/\r/g,'').split('\n');let h='',i=0;co
   if(/^#{2,3} /.test(l)){const n=l.startsWith('###')?3:2;h+=`<h${n}>${inl(l.replace(/^#+ /,''))}</h${n}>`;i++;continue}
   if(/^> /.test(l)){const b=[];while(i<lin.length&&/^> /.test(lin[i]))b.push(lin[i++].slice(2));h+=`<div class="tx-nota">${inl(b.join(' '))}</div>`;continue}
   if(/^(- |\d+\. )/.test(l)){const ol=/^\d/.test(l),b=[];while(i<lin.length&&/^(- |\d+\. )/.test(lin[i]))b.push(lin[i++].replace(/^(- |\d+\. )/,''));h+=`<${ol?'ol':'ul'}>${b.map(x=>`<li>${inl(x)}</li>`).join('')}</${ol?'ol':'ul'}>`;continue}
+  if(/^!tablero\s/.test(l)){const[fen,pie]=l.replace(/^!tablero\s+/,'').split('|').map(x=>x.trim());h+=tableroFen(fen,pie);i++;continue}
+  if(/^\|.*\|\s*$/.test(l)){const fs=[];while(i<lin.length&&/^\|.*\|\s*$/.test(lin[i]))fs.push(lin[i++]);const cel=f=>f.trim().slice(1,-1).split('|').map(x=>x.trim());const cab=cel(fs[0]),cuerpo=fs.slice(/^\|[\s:|-]+\|$/.test((fs[1]||'').trim())?2:1);
+   h+=`<div class="tx-tabla"><table><thead><tr>${cab.map(x=>`<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${cuerpo.map(f=>`<tr>${cel(f).map(x=>`<td>${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
   if(!l.trim()){i++;continue}
   const b=[];while(i<lin.length&&lin[i].trim()&&!/^(```|#{2,3} |> |- |\d+\. )/.test(lin[i]))b.push(lin[i++]);h+=`<p>${inl(b.join(' '))}</p>`}
  return h}
+// diagrama de ajedrez estático para las lecciones de lectura: !tablero <FEN> | pie de foto
+function tableroFen(fen,pie){const P=window.PIEZAS||{},filas=String(fen).split(' ')[0].split('/'),neg=/\sb(\s|$)/.test(fen);let h='';
+ const g=[];filas.forEach(f=>{const r=[];for(const ch of f){if(/\d/.test(ch))for(let k=0;k<+ch;k++)r.push(null);else r.push(ch)}g.push(r)});
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){const p=(g[i]||[])[j],osc=(i+j)%2===1;h+=`<div class="${osc?'aj-os':'aj-cl'}">${j===0?`<span class="co co-r">${8-i}</span>`:''}${i===7?`<span class="co co-f">${'abcdefgh'[j]}</span>`:''}${p?(P[(p===p.toUpperCase()?'w':'b')+p.toLowerCase()]||''):''}</div>`}
+ return`<figure class="tx-tab"><div class="aj-tab tx-tab-g">${h}</div><figcaption>${neg?'<i class="aj-turno b"></i>Juegan negras':'<i class="aj-turno w"></i>Juegan blancas'}${pie?' · '+esc(pie):''}</figcaption></figure>`}
 let RESP={};
-function vistaTexto(c,P,L){const hecha=(c.prog||[])[S.l],Q=L.preguntas||[],k=c.id+'.'+S.l,R=RESP[k]||(RESP[k]={}),bien=Q.filter((_,i)=>R[i]===Q[i].ok).length;
+function quizHtml(c,L){const Q=L.preguntas.filter(q=>q.p&&q.ops.filter(Boolean).length>1),k=c.id+'.'+S.l,R=RESP[k]||(RESP[k]={}),bien=Q.filter((q)=>R[L.preguntas.indexOf(q)]===q.ok).length;if(!Q.length)return'';
+ return`<section class="tx-quiz"><div class="tx-qh"><h3>Comprueba lo que has aprendido</h3><span>${bien} de ${Q.length}</span></div>${Q.map(q=>{const i=L.preguntas.indexOf(q),r=R[i];return`<div class="tx-q"><p>${md(q.p).replace(/^<p>|<\/p>$/g,'')}</p><div class="tx-ops">${q.ops.map((o,j)=>o?`<button class="tx-op ${r==null?'':j===q.ok?'ok':j===r?'mal':''}" data-q="${i}" data-o="${j}" ${r===q.ok?'disabled':''}>${esc(o).replace(/`([^`]+)`/g,'<code>$1</code>')}</button>`:'').join('')}</div>${r!=null?`<p class="tx-exp ${r===q.ok?'ok':'mal'}">${r===q.ok?ci('diana'):''}${esc(r===q.ok?(q.exp||'¡Correcto!'):'Casi. Vuelve a intentarlo'+(q.pista?': '+q.pista:'.'))}</p>`:''}</div>`}).join('')}</section>`}
+function vistaTexto(c,P,L){const hecha=(c.prog||[])[S.l],Q=L.preguntas||[],k=c.id+'.'+S.l,R=RESP[k]||(RESP[k]={}),bien=Q.filter((_,i)=>R[i]===Q[i].ok).length;const EJ=window.EJTX?EJTX.cuenta(L,k):{n:0,ok:0},todo=bien===Q.length&&EJ.ok===EJ.n;
  return`<div class="top"><div class="in"><button class="back" data-a="volverCurso" aria-label="Volver">${ic('atras')}</button><h2>${esc(L.t)}<span style="display:block;font:600 13px 'Nunito Sans',system-ui,sans-serif;color:var(--mu)">${esc(c.t)} · ${esc(c.fases[L.fi].t)} · lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span></h2></div></div>
  <div class="lec"><div>
   <article class="tx-lec"><span class="tx-meta">${ic('libro')}Lectura · ${L.dur} min</span>${md(L.texto)}</article>
   ${Q.length?`<section class="tx-quiz"><div class="tx-qh"><h3>Comprueba lo que has aprendido</h3><span>${bien} de ${Q.length}</span></div>
-   ${Q.map((q,i)=>{const r=R[i];return`<div class="tx-q"><p>${md(q.p).replace(/^<p>|<\/p>$/g,'')}</p><div class="tx-ops">${q.ops.map((o,j)=>`<button class="tx-op ${r==null?'':j===q.ok?'ok':j===r?'mal':''}" data-q="${i}" data-o="${j}" ${r===q.ok?'disabled':''}>${esc(o)}</button>`).join('')}</div>${r!=null?`<p class="tx-exp ${r===q.ok?'ok':'mal'}">${r===q.ok?ci('diana'):''}${esc(r===q.ok?q.exp:'Casi. Vuelve a intentarlo: '+(q.pista||'relee la explicación de arriba.'))}</p>`:''}</div>`}).join('')}</section>`:''}
+   ${Q.map((q,i)=>{const r=R[i];return`<div class="tx-q"><p>${md(q.p).replace(/^<p>|<\/p>$/g,'')}</p><div class="tx-ops">${q.ops.map((o,j)=>`<button class="tx-op ${r==null?'':j===q.ok?'ok':j===r?'mal':''}" data-q="${i}" data-o="${j}" ${r===q.ok?'disabled':''}>${esc(o).replace(/`([^`]+)`/g,'<code>$1</code>')}</button>`).join('')}</div>${r!=null?`<p class="tx-exp ${r===q.ok?'ok':'mal'}">${r===q.ok?ci('diana'):''}${esc(r===q.ok?q.exp:'Casi. Vuelve a intentarlo: '+(q.pista||'relee la explicación de arriba.'))}</p>`:''}</div>`}).join('')}</section>`:''}
+  ${window.EJTX?EJTX.html(L,k):''}
   <div class="pie-lec"><div style="display:flex;gap:6px"><button class="btn ghost" data-a="saltar">Saltar lección</button><button class="btn ghost" data-lec="${S.l-1}" ${S.l>0?'':'disabled'}>Anterior</button></div>
-   <button class="btn ${hecha||bien===Q.length?'pri':''} ${bien===Q.length&&!hecha?'brilla':''}" id="sig" data-a="sig">${S.l+1>=P.length?'Terminar curso':'Siguiente'}</button></div>
+   <button class="btn ${hecha||todo?'pri':''} ${todo&&!hecha?'brilla':''}" id="sig" data-a="sig">${S.l+1>=P.length?'Terminar curso':'Siguiente'}</button></div>
  </div>
  <aside class="panel notas"><span class="kicker">Mis notas</span><textarea id="nota" placeholder="Apunta lo importante de esta lección…">${esc(nota(c,S.l))}</textarea></aside></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest('.tx-op');if(!b||S.v!=='leccion')return;const c=MIOS[S.c],L=plano(c)[S.l],q=L.preguntas[+b.dataset.q],k=c.id+'.'+S.l;
+document.addEventListener('click',e=>{const b=e.target.closest('.tx-op[data-q]');if(!b||S.v!=='leccion')return;const c=MIOS[S.c],L=plano(c)[S.l],q=L.preguntas[+b.dataset.q],k=c.id+'.'+S.l;
  (RESP[k]=RESP[k]||{})[+b.dataset.q]=+b.dataset.o;window.SONIDO&&SONIDO.tocar(+b.dataset.o===q.ok?'bien':'mal');const y=$('#main')?$('#main').scrollTop:0;pintar();if($('#main'))$('#main').scrollTop=y});
 V.leccion=()=>{const c=MIOS[S.c],P=plano(c),L=P[S.l];const hecha=(c.prog||[])[S.l];const vid=L.vid||c.vid;if(L.texto)return vistaTexto(c,P,L);
  return`<div class="top"><div class="in"><button class="back" data-a="volverCurso" aria-label="Volver">${ic('atras')}</button><h2>${esc(L.t)}<span style="display:block;font:600 13px 'Nunito Sans',system-ui,sans-serif;color:var(--mu)">${esc(c.t)} · ${esc(c.fases[L.fi].t)} · lección ${L.li+1} de ${c.fases[L.fi].lec.length}</span></h2>
@@ -258,6 +271,8 @@ V.leccion=()=>{const c=MIOS[S.c],P=plano(c),L=P[S.l];const hecha=(c.prog||[])[S.
      <button class="ico-b" data-a="full" title="Pantalla completa (F)">${ic('full')}</button></div>
     <div class="mapa" title="Lecciones de esta fase">${c.fases[L.fi].lec.map((x,k)=>{const g=inicioFase(c,L.fi)+k;return`<button class="${g===S.l?'on':''} ${(c.prog||[])[g]?'h':''}" style="flex:${Math.max(1,x.dur)}" data-lec="${g}" title="${esc(x.t)} · ${x.dur} min"></button>`}).join('')}</div>
    </div></div>
+  ${L.apunte?`<article class="tx-lec tx-apunte"><span class="tx-meta">${ic('libro')}Apuntes de la lección</span>${md(L.apunte)}</article>`:''}
+  ${(L.preguntas||[]).length?quizHtml(c,L):''}
   <div class="pie-lec"><div style="display:flex;gap:6px"><button class="btn ghost" data-a="saltar">Saltar lección</button>${vid?`<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(vid)}&t=${L.a||0}s" target="_blank" rel="noopener">${ic('ext')}YouTube</a>`:''}</div>
    <button class="btn ${hecha?'pri':''}" id="sig" data-a="sig">${S.l+1>=P.length?'Terminar curso':'Siguiente'}</button></div>
  </div>
@@ -312,18 +327,18 @@ V.editar=()=>{const c=MIOS[S.c];
 V.ajustes=()=>{const seg=(k,ops)=>`<div class="seg">${ops.map(([v,t])=>`<button class="${String(CFG[k])===String(v)?'on':''}" data-cfg="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
  const sw=k=>`<button class="sw ${CFG[k]?'on':''}" data-sw="${k}" role="switch" aria-checked="${!!CFG[k]}"></button>`;
  const fila=(t,d,c)=>`<div class="fila"><span><b>${t}</b><small>${d}</small></span>${c}</div>`;
- return`<div class="wrap"><div class="head"><div><h1>Configuración</h1></div></div><div class="aj">
+ return`<div class="wrap"><div class="head"><div><h1>Configuración</h1></div></div><div class="cfg">
  ${panelCuenta()}
  <div class="panel"><h3>Perfil</h3>${fila('Nombre','Aparece en el saludo del inicio',`<input class="inp" id="cfgNom" value="${esc(st.get('nombre',''))}" placeholder="Tu nombre">`)}${fila('Mostrar la hora','Hora y fecha en el inicio',sw('hora'))}</div>
  <div class="panel"><h3>Objetivo diario</h3>${fila('Lecciones al día','Cumplirlo cada día mantiene tu racha. Las lecciones saltadas no cuentan.',seg('meta',[[1,'1'],[2,'2'],[3,'3'],[5,'5']]))}</div>
  <div class="panel"><h3>Apariencia</h3>${fila('Tema','',seg('tema',[['oscuro','Oscuro'],['claro','Claro']]))}${fila('Tamaño del texto','',seg('texto',[['pequeño','Pequeño'],['normal','Normal'],['grande','Grande']]))}${fila('Animaciones','Cartel que bota, brillo al terminar',sw('mov'))}</div>
- <div class="panel"><h3>Lecciones</h3>${fila('Velocidad inicial','Puedes cambiarla también dentro de cada lección',seg('vel',[['0.75','0,75×'],['1','1×'],['1.25','1,25×'],['1.5','1,5×'],['2','2×']]))}${fila('Pasar sola a la siguiente','Al terminar el tramo, abre la siguiente lección',sw('auto'))}${fila('Sonidos','Aviso al terminar una lección',sw('sonidos'))}${fila('Cartel Siguiente','Sobre la lección actual del camino',sw('cartel'))}</div>
+ <div class="panel"><h3>Lecciones</h3>${fila('Velocidad inicial','Puedes cambiarla también dentro de cada lección',seg('vel',[['0.75','0,75×'],['1','1×'],['1.25','1,25×'],['1.5','1,5×'],['2','2×']]))}${fila('Pasar sola a la siguiente','Al terminar el tramo, abre la siguiente lección',sw('auto'))}${fila('Sonidos','Movimientos de ajedrez, aciertos, fallos y fin de lección',sw('sonidos'))}${fila('Cartel Siguiente','Sobre la lección actual del camino',sw('cartel'))}</div>
  <div class="panel"><h3>Crear cursos</h3>${fila('Duración de cada tramo','Para vídeos largos sin capítulos',seg('tramo',[[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min']]))}</div>
  <div class="panel"><h3>Datos</h3>${fila('Copia de seguridad','Guarda tus cursos, progreso, notas y racha en un archivo',`<div style="display:flex;gap:8px"><button class="btn sm" data-a="exportar">Exportar</button><button class="btn sm" data-a="importar">Importar</button></div>`)}${fila('Restablecer progreso','Todas las lecciones vuelven a estar sin hacer',`<button class="btn sm" data-a="reset" style="color:#e5484d">Restablecer</button>`)}${fila('Volver a ver la bienvenida','',`<button class="btn sm" data-a="bienvenida">Ver</button>`)}</div>
  <div class="panel" id="actuPanel"></div><p class="nota" id="ver">NextStep</p><p class="nota">Piezas de ajedrez: «rhosGFX» de RhosGFX (CC0), vía lichess.</p></div></div>`};
 
 function tarjetaCat(c){const ya=MIOS.some(m=>m.id===c.id);
- return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div><div class="bd"><span class="tag">${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>
+ return`<button class="card" data-ficha="${c.id}"><div class="thumb" style="${portada(c)}"><span class="dur">${hm(Math.round(c.dur/60))}</span></div><div class="bd"><span class="tag">${c.tipo==='texto'?'Lectura · ':''}${esc(c.cat)} · ${(c.lang||'es')==='en'?'English':'Español'}${c.comunidad?' · Comunidad':''}</span><h4>${esc(c.t)}</h4><span class="autor">${esc(c.autor)}</span>
  <span class="meta" style="margin-top:auto;padding-top:6px">${etqNivel(c)} ${c.fases.length} fases · ${total(c)} lecciones${c.votos?` · ★ ${c.media}`:''}${ya?' · <b style="color:var(--ok)">En tus cursos</b>':''}</span></div></button>`}
 function tarjetaMia(c){const i=MIOS.indexOf(c);return`<button class="card" data-abrir="${i}"><div class="thumb" style="${portada(c)}">${terminado(c)?'<span class="hecho">Completado</span>':''}<span class="dur">${hm(minTot(c))}</span></div><div class="bd"><span class="tag">${esc(c.cat)}${c.pausa?' · Pausado':''}</span><h4>${esc(c.t)}</h4>
  <div class="prow" style="margin-top:auto;padding-top:8px"><div class="pbar"><i style="width:${pct(c)}%"></i></div>${pct(c)}%</div></div></button>`}
